@@ -1,9 +1,7 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
-import { getStorage } from 'firebase/storage';
 
-// Same Firebase project the original TapDrop Studio uses.
+// Firebase is used for sign-in only. Files and links live on Vercel Blob via /api.
 const config = {
   apiKey: 'AIzaSyDLtQ20hgAySBY1V6n-kIuGpj_PBipxkTw',
   authDomain: 'tapdropio.firebaseapp.com',
@@ -14,16 +12,13 @@ const config = {
   measurementId: 'G-V6S19GDQH8'
 };
 
-let app = null, auth = null, db = null, storage = null;
-if (typeof window !== 'undefined') try {
-  app = getApps().length ? getApp() : initializeApp(config);
-  auth = getAuth(app);
-  db = getFirestore(app);
-  storage = getStorage(app);
-  storage.maxUploadRetryTime = 15000;
-  storage.maxOperationRetryTime = 15000;
-} catch (e) {
-  console.warn('Firebase unavailable, running in local mode', e);
+let app = null, auth = null;
+if (typeof window !== 'undefined') {
+  try {
+    app = getApps().length ? getApp() : initializeApp(config);
+    auth = getAuth(app);
+  } catch (e) {
+    console.warn('Firebase auth unavailable', e);
+  }
 }
-
-export { app, auth, db, storage };
+export { app, auth };

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Copy, Check, Trash2, Eye, Lock, Clock, ExternalLink, RefreshCw, Plus, QrCode, LogOut, Crown } from 'lucide-react';
 import { useAuth } from '../lib/auth.jsx';
-import { listMyDrops, deleteDrop, replaceFiles, linkFor, updateDrop, hashPassword } from '../lib/store.js';
+import { listMyDrops, deleteDrop, replaceFiles, linkFor, updateDrop } from '../lib/store.js';
 import { Link, navigate } from '../lib/router.jsx';
 import UploadWidget from './UploadWidget.jsx';
 import { Qr, fmtBytes } from './ui.jsx';
@@ -89,7 +89,7 @@ function Row({ d, onChange }) {
           <a href={url} target="_blank" rel="noreferrer" className="text-sm text-lime hover:underline">/d/{d.slug}</a>
           <div className="mt-1 flex flex-wrap gap-3 text-xs text-zinc-500">
             <span>{d.files.length} file{d.files.length > 1 ? 's' : ''} · {fmtBytes(size)}</span>
-            {d.passwordHash && <span className="inline-flex items-center gap-1"><Lock size={11} />Password</span>}
+            {d.hasPassword && <span className="inline-flex items-center gap-1"><Lock size={11} />Password</span>}
             {d.expiresAt && <span className="inline-flex items-center gap-1"><Clock size={11} />{Date.now() > d.expiresAt ? 'Expired' : `Expires ${new Date(d.expiresAt).toLocaleDateString()}`}</span>}
             {d.maxViews && <span>{d.views}/{d.maxViews} opens</span>}
             {d.storage === 'local' && <span className="text-amber-300">This browser only</span>}
@@ -106,9 +106,9 @@ function Row({ d, onChange }) {
           <IconBtn title="Replace file (same link)" onClick={() => fileRef.current.click()}><RefreshCw size={16} className={busy ? 'animate-spin' : ''} /></IconBtn>
           <IconBtn title="Add files" onClick={() => appendRef.current.click()}><Plus size={16} /></IconBtn>
           <IconBtn title="Password" onClick={() => {
-            const pw = prompt(d.passwordHash ? 'New password (leave empty to remove):' : 'Set a password:');
+            const pw = prompt(d.hasPassword ? 'New password (leave empty to remove):' : 'Set a password:');
             if (pw === null) return;
-            act(async () => updateDrop(d, { passwordHash: pw ? await hashPassword(pw) : null }));
+            act(() => updateDrop(d, { password: pw }));
           }}><Lock size={16} /></IconBtn>
           <IconBtn title="Delete" danger onClick={() => confirm(`Delete /d/${d.slug}? Anyone with the link will lose access.`) && act(() => deleteDrop(d))}><Trash2 size={16} /></IconBtn>
           <input ref={fileRef} type="file" className="sr-only" onChange={(e) => e.target.files.length && act(() => replaceFiles(d, [...e.target.files]))} />

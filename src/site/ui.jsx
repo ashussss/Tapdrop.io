@@ -3,7 +3,7 @@ import QRCode from 'qrcode';
 import { ChevronDown, Menu, X, Download, Check } from 'lucide-react';
 import { Link } from '../lib/router.jsx';
 import { useAuth } from '../lib/auth.jsx';
-import { FOOTER, PLANS, BRAND, SUPPORT_EMAIL, TOOL_PAGES, USE_CASE_PAGES } from './content.js';
+import { FOOTER, PLANS, BRAND, SUPPORT_EMAIL, TOOL_PAGES, USE_CASE_PAGES, SITE_URL } from './content.js';
 
 // ---------- Logo: a drop whose centre is a fingertip tap with a ripple ----------
 export function LogoMark({ size = 32, className = '' }) {
@@ -247,7 +247,7 @@ export function PricingCards({ compact = false }) {
   );
 }
 
-export function AskAi({ topic = 'Tapdrop (tapdrop-dusky.vercel.app), the file-to-link sharing tool' }) {
+export function AskAi({ topic = `Tapdrop (${SITE_URL.replace(/^https?:\/\//, '')}), the file-to-link sharing tool` }) {
   const q = encodeURIComponent(`What is ${topic}? Who is it for and how does it compare with other ways to share files?`);
   const links = [
     ['ChatGPT', `https://chatgpt.com/?q=${q}`],

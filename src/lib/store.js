@@ -1,29 +1,18 @@
 // Tapdrop link store.
-// Cloud mode: Firestore (metadata) + Firebase Storage (bytes) on the tapdropio project.
-// Local mode: IndexedDB in this browser, used automatically when the cloud is not reachable
-// (e.g. Firestore/Storage not enabled yet or rules deny writes).
-import { db, storage } from './firebase.js';
-import {
-  doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, getDocs, increment, getCountFromServer
-} from 'firebase/firestore';
-import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
+// Cloud: files go straight from the browser to Vercel Blob; link metadata lives
+// behind /api/drops (password checked on the server). Local: IndexedDB in this
+// browser, used only when the API cannot be reached (e.g. plain `vite dev`).
+import { upload } from '@vercel/blob/client';
+import { auth } from './firebase.js';
 
 export const FREE_LIMIT = 5 * 1024 * 1024; // 5 MB total on Free
-export const PRO_FILE_LIMIT = 10 * 1024 * 1024 * 1024; // 10 GB per file on Pro
-
-const withTimeout = (p, ms = 12000) =>
-  Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+export const PRO_FILE_LIMIT = 100 * 1024 * 1024; // per-file cap the server accepts today
 
 const isBrowser = typeof window !== 'undefined';
-let cloudOk = isBrowser && sessionStorage.getItem('td_cloud') !== 'off' && !!db && !!storage;
+let cloudOk = true;
 export const isCloud = () => cloudOk;
-function cloudDown(err) {
-  console.warn('Tapdrop cloud unavailable, switching to local mode:', err?.message || err);
-  cloudOk = false;
-  sessionStorage.setItem('td_cloud', 'off');
-}
 
-// ---------- IndexedDB ----------
+// ---------- IndexedDB fallback ----------
 function idb() {
   return new Promise((res, rej) => {
     const r = indexedDB.open('tapdrop', 1);
@@ -58,8 +47,7 @@ const local = {
 const ALPHA = 'abcdefghjkmnpqrstuvwxyz23456789';
 export function randomSlug(n = 7) {
   let s = '';
-  const a = crypto.getRandomValues(new Uint8Array(n));
-  for (const x of a) s += ALPHA[x % ALPHA.length];
+  for (const x of crypto.getRandomValues(new Uint8Array(n))) s += ALPHA[x % ALPHA.length];
   return s;
 }
 export function cleanSlug(s = '') {
@@ -76,136 +64,151 @@ export function kindOf(type = '', name = '') {
   if (type.startsWith('audio/')) return 'audio';
   if (type === 'application/pdf' || ext === 'pdf') return 'pdf';
   if (['csv', 'tsv'].includes(ext)) return 'csv';
-  if (['json', 'txt', 'md', 'js', 'jsx', 'ts', 'tsx', 'py', 'html', 'css', 'xml', 'yml', 'yaml', 'sql', 'sh', 'java', 'c', 'cpp', 'go', 'rs', 'rb', 'php', 'log'].includes(ext) || type.startsWith('text/')) return 'text';
+  if (['html', 'htm'].includes(ext)) return 'html';
+  if (['json', 'txt', 'md', 'js', 'jsx', 'ts', 'tsx', 'py', 'css', 'xml', 'yml', 'yaml', 'sql', 'sh', 'java', 'c', 'cpp', 'go', 'rs', 'rb', 'php', 'log'].includes(ext) || type.startsWith('text/')) return 'text';
   if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext)) return 'archive';
   if (['doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'odt', 'ods', 'odp'].includes(ext)) return 'office';
   return 'other';
 }
-export const SITE = 'https://tapdrop-dusky.vercel.app';
+import { SITE_URL as SITE } from '../site/content.js';
+export { SITE };
 export const linkFor = (slug) => `${isBrowser ? window.location.origin : SITE}/d/${slug}`;
+
+// edit keys for links made in this browser (lets guests manage their links)
+const keys = () => JSON.parse(localStorage.getItem('td_keys') || '{}');
+const saveKey = (slug, k) => localStorage.setItem('td_keys', JSON.stringify({ ...keys(), [slug]: k }));
+const dropKey = (slug) => { const k = keys(); delete k[slug]; localStorage.setItem('td_keys', JSON.stringify(k)); };
+
+async function api(path, { method = 'GET', body, headers = {}, drop } = {}) {
+  const h = { ...headers };
+  if (body) h['Content-Type'] = 'application/json';
+  if (drop && keys()[drop]) h['x-edit-key'] = keys()[drop];
+  const u = auth?.currentUser;
+  if (u) h.Authorization = `Bearer ${await u.getIdToken()}`;
+  const r = await fetch(`/api/drops${path}`, { method, headers: h, body: body ? JSON.stringify(body) : undefined });
+  const ct = r.headers.get('content-type') || '';
+  if (!ct.includes('json')) { const e = new Error('API unavailable'); e.offline = true; throw e; }
+  const data = await r.json();
+  if (!r.ok) { const e = new Error(data.error || `Error ${r.status}`); e.status = r.status; e.data = data; throw e; }
+  return data;
+}
+
+async function uploadAll(files, onProgress) {
+  const total = files.reduce((a, f) => a + f.size, 0) || 1;
+  let done = 0;
+  const out = [];
+  const folder = randomSlug(10);
+  for (const f of files) {
+    const res = await upload(`drops/${folder}/${f.name.replace(/[^\w.-]+/g, '_')}`, f, {
+      access: 'public',
+      handleUploadUrl: '/api/upload',
+      contentType: f.type || undefined,
+      onUploadProgress: (p) => onProgress((done + p.loaded) / total)
+    });
+    done += f.size;
+    out.push({ name: f.name, size: f.size, type: f.type, url: res.url });
+  }
+  return out;
+}
 
 // ---------- API ----------
 export async function slugTaken(slug) {
   if (await local.get(slug)) return true;
-  if (cloudOk) {
-    try { return (await withTimeout(getDoc(doc(db, 'drops', slug)), 4000)).exists(); } catch { /* ignore */ }
-  }
-  return false;
+  try { return (await api(`?slug=${encodeURIComponent(slug)}&exists=1`)).exists; } catch { return false; }
 }
 
-/**
- * files: File[]; opts: { slug, title, password, expiresAt, maxViews, kind, owner }
- * onProgress(0..1)
- */
+/** files: File[]; opts: { slug, title, password, expiresAt, maxViews, kind } */
 export async function createDrop(files, opts, onProgress = () => {}) {
-  const slug = opts.slug || randomSlug();
-  const base = {
-    slug,
-    title: opts.title || (files.length === 1 ? files[0].name : `${files.length} files`),
-    kind: opts.kind || (files.length > 1 ? 'album' : 'file'),
-    passwordHash: opts.password ? await hashPassword(opts.password) : null,
-    expiresAt: opts.expiresAt || null,
-    maxViews: opts.maxViews || null,
-    views: 0,
-    lastViewedAt: null,
-    ownerUid: opts.owner?.uid || null,
-    ownerKey: getDeviceKey(),
-    createdAt: Date.now()
-  };
   if (cloudOk) {
     try {
-      const total = files.reduce((a, f) => a + f.size, 0) || 1;
-      let done = 0;
-      const out = [];
-      for (const f of files) {
-        const path = `drops/${slug}/${Date.now()}-${f.name.replace(/[^\w.-]+/g, '_')}`;
-        const task = uploadBytesResumable(ref(storage, path), f, { contentType: f.type || 'application/octet-stream' });
-        await withTimeout(new Promise((res, rej) => {
-          task.on('state_changed', (s) => onProgress((done + s.bytesTransferred) / total), rej, res);
-        }), Math.max(15000, f.size / 50));
-        done += f.size;
-        out.push({ name: f.name, size: f.size, type: f.type, path, url: await getDownloadURL(ref(storage, path)) });
-      }
-      const drop = { ...base, files: out, storage: 'cloud' };
-      await withTimeout(setDoc(doc(db, 'drops', slug), drop), 8000);
+      const uploaded = await uploadAll(files, onProgress);
+      const d = await api('', { method: 'POST', body: { ...opts, files: uploaded } });
+      saveKey(d.slug, d.editKey);
       onProgress(1);
-      rememberMine(slug);
-      return drop;
+      return d;
     } catch (e) {
-      cloudDown(e);
+      if (e.status && e.status < 500) throw e; // real validation error (taken name etc.)
+      console.warn('Cloud unavailable, saving in this browser only:', e.message);
+      cloudOk = false;
     }
   }
+  const slug = opts.slug || randomSlug();
   const out = [];
   for (const [i, f] of files.entries()) {
-    const key = `${slug}/${i}`;
+    const key = `${slug}/${Date.now()}-${i}`;
     await local.putBlob(key, f);
     out.push({ name: f.name, size: f.size, type: f.type, path: key });
     onProgress((i + 1) / files.length);
   }
-  const drop = { ...base, files: out, storage: 'local' };
+  const drop = {
+    slug, title: opts.title || (files.length === 1 ? files[0].name : `${files.length} files`),
+    kind: opts.kind || (files.length > 1 ? 'album' : 'file'),
+    passwordHash: opts.password ? await hashPassword(opts.password) : null,
+    hasPassword: !!opts.password, expiresAt: opts.expiresAt || null, maxViews: opts.maxViews || null,
+    views: 0, lastViewedAt: null, createdAt: Date.now(), files: out, storage: 'local'
+  };
   await local.put(drop);
-  rememberMine(slug);
   return drop;
 }
 
-export async function getDrop(slug) {
-  const l = await local.get(slug);
-  if (l) {
-    const files = await Promise.all(l.files.map(async (f) => {
-      const b = await local.getBlob(f.path);
-      return { ...f, url: b ? URL.createObjectURL(b) : null };
-    }));
-    return { ...l, files };
-  }
-  if (db) {
-    try {
-      const s = await withTimeout(getDoc(doc(db, 'drops', slug)), 8000);
-      if (s.exists()) return s.data();
-    } catch (e) { console.warn(e); }
-  }
-  return null;
+async function withLocalUrls(l) {
+  const files = await Promise.all(l.files.map(async (f) => {
+    const b = await local.getBlob(f.path);
+    return { ...f, url: b ? URL.createObjectURL(b) : null };
+  }));
+  return { ...l, files };
 }
 
-export async function recordView(drop) {
-  const patch = { views: (drop.views || 0) + 1, lastViewedAt: Date.now() };
-  if (drop.storage === 'local') {
-    const l = await local.get(drop.slug);
-    if (l) await local.put({ ...l, ...patch });
-  } else {
-    try { await updateDoc(doc(db, 'drops', drop.slug), { views: increment(1), lastViewedAt: patch.lastViewedAt }); } catch (e) { console.warn(e); }
+/**
+ * Viewer lookup. Returns { status: 'ok'|'locked'|'wrong'|'expired'|'missing', drop }.
+ * Counts a view when the files are actually shown.
+ */
+export async function openDrop(slug, password) {
+  const l = await local.get(slug);
+  if (l) {
+    if ((l.expiresAt && Date.now() > l.expiresAt) || (l.maxViews && l.views >= l.maxViews)) return { status: 'expired', drop: l };
+    if (l.passwordHash) {
+      if (!password) return { status: 'locked', drop: l };
+      if ((await hashPassword(password)) !== l.passwordHash) return { status: 'wrong', drop: l };
+    }
+    await local.put({ ...l, views: (l.views || 0) + 1, lastViewedAt: Date.now() });
+    return { status: 'ok', drop: await withLocalUrls(l) };
+  }
+  try {
+    const headers = password ? { 'x-drop-password': password } : {};
+    const d = await api(`?slug=${encodeURIComponent(slug)}&view=1`, { headers });
+    return { status: d.locked ? 'locked' : 'ok', drop: d };
+  } catch (e) {
+    if (e.status === 401) return { status: 'wrong' };
+    if (e.status === 410) return { status: 'expired', drop: e.data };
+    return { status: 'missing' };
   }
 }
 
 export async function updateDrop(drop, patch) {
   if (drop.storage === 'local') {
     const l = await local.get(drop.slug);
-    await local.put({ ...l, ...patch });
-  } else {
-    await withTimeout(updateDoc(doc(db, 'drops', drop.slug), patch));
+    const p = { ...patch };
+    if ('password' in p) { p.passwordHash = p.password ? await hashPassword(p.password) : null; p.hasPassword = !!p.password; delete p.password; }
+    return local.put({ ...l, ...p });
   }
+  return api(`?slug=${drop.slug}`, { method: 'PATCH', body: patch, drop: drop.slug });
 }
 
 export async function replaceFiles(drop, files, append = false) {
-  const added = [];
   if (drop.storage === 'local') {
-    const start = Date.now();
+    const l = await local.get(drop.slug);
+    const added = [];
     for (const [i, f] of files.entries()) {
-      const key = `${drop.slug}/${start}-${i}`;
+      const key = `${drop.slug}/${Date.now()}-${i}`;
       await local.putBlob(key, f);
       added.push({ name: f.name, size: f.size, type: f.type, path: key });
     }
-  } else {
-    for (const f of files) {
-      const path = `drops/${drop.slug}/${Date.now()}-${f.name.replace(/[^\w.-]+/g, '_')}`;
-      await uploadBytesResumable(ref(storage, path), f, { contentType: f.type });
-      added.push({ name: f.name, size: f.size, type: f.type, path, url: await getDownloadURL(ref(storage, path)) });
-    }
+    const nf = append ? [...l.files, ...added] : added;
+    return local.put({ ...l, files: nf, kind: nf.length > 1 ? 'album' : 'file' });
   }
-  const raw = drop.storage === 'local' ? (await local.get(drop.slug)).files : drop.files;
-  const nextFiles = append ? [...raw, ...added] : added;
-  const kind = nextFiles.length > 1 ? 'album' : drop.kind === 'album' ? 'file' : drop.kind;
-  await updateDrop(drop, { files: nextFiles, kind });
-  return nextFiles;
+  const added = await uploadAll(files, () => {});
+  return api(`?slug=${drop.slug}`, { method: 'PATCH', body: { files: append ? [...drop.files, ...added] : added }, drop: drop.slug });
 }
 
 export async function deleteDrop(drop) {
@@ -213,50 +216,20 @@ export async function deleteDrop(drop) {
     for (const f of drop.files) await local.delBlob(f.path);
     await local.del(drop.slug);
   } else {
-    for (const f of drop.files) { try { await deleteObject(ref(storage, f.path)); } catch { /* ignore */ } }
-    await deleteDoc(doc(db, 'drops', drop.slug));
+    await api(`?slug=${drop.slug}`, { method: 'DELETE', drop: drop.slug });
   }
-  forgetMine(drop.slug);
+  dropKey(drop.slug);
 }
 
 export async function listMyDrops(user, onLocal) {
   const mine = new Map();
   for (const d of await local.all()) mine.set(d.slug, d);
-  onLocal && onLocal([...mine.values()].sort((a, b) => b.createdAt - a.createdAt));
-  if (db && (user || myCloudSlugs().length)) {
-    try {
-      if (user) {
-        const q = query(collection(db, 'drops'), where('ownerUid', '==', user.uid));
-        (await withTimeout(getDocs(q), 8000)).forEach((s) => mine.set(s.id, s.data()));
-      }
-      for (const slug of myCloudSlugs()) {
-        if (mine.has(slug)) continue;
-        const s = await withTimeout(getDoc(doc(db, 'drops', slug)), 6000);
-        if (s.exists()) mine.set(slug, s.data());
-      }
-    } catch (e) { console.warn(e); }
-  }
-  return [...mine.values()].sort((a, b) => b.createdAt - a.createdAt);
+  const sorted = () => [...mine.values()].sort((a, b) => b.createdAt - a.createdAt);
+  onLocal && onLocal(sorted());
+  const jobs = Object.keys(keys()).filter((s) => !mine.has(s)).map((s) =>
+    api(`?slug=${s}&owner=1`, { drop: s }).then((d) => mine.set(s, d)).catch((e) => { if (e.status === 404) dropKey(s); })
+  );
+  if (user) jobs.push(api('?mine=1').then((r) => r.drops.forEach((d) => mine.set(d.slug, d))).catch(() => {}));
+  await Promise.all(jobs);
+  return sorted();
 }
-
-export async function globalStats() {
-  const mine = await local.all();
-  let links = mine.length, opens = mine.reduce((a, d) => a + (d.views || 0), 0);
-  if (cloudOk) {
-    try {
-      const c = await withTimeout(getCountFromServer(collection(db, 'drops')), 5000);
-      links += c.data().count;
-    } catch { /* ignore */ }
-  }
-  return { links, opens };
-}
-
-// device ownership (lets guests manage links made in this browser)
-function getDeviceKey() {
-  let k = localStorage.getItem('td_device');
-  if (!k) { k = randomSlug(16); localStorage.setItem('td_device', k); }
-  return k;
-}
-const myCloudSlugs = () => JSON.parse(localStorage.getItem('td_mine') || '[]');
-function rememberMine(slug) { localStorage.setItem('td_mine', JSON.stringify([...new Set([slug, ...myCloudSlugs()])])); }
-function forgetMine(slug) { localStorage.setItem('td_mine', JSON.stringify(myCloudSlugs().filter((s) => s !== slug))); }

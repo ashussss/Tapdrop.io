@@ -52,7 +52,7 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
     if (busy) return;
     setErr('');
     if (!files.length) return setErr('Add a file first.');
-    if (overPro) return setErr('Each file can be at most 10 GB.');
+    if (overPro) return setErr('Each file can be at most 100 MB for now.');
     if (overFree) return setErr(`Free links hold up to 5 MB. This is ${fmtBytes(total)}.`);
     if (!user && !skipAuth) return setAskAuth(true);
     setAskAuth(false);
@@ -68,8 +68,7 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
         password: password || null,
         expiresAt: EXP_MS[expiry] ? Date.now() + EXP_MS[expiry] : null,
         maxViews: Number(maxViews) > 0 ? Number(maxViews) : null,
-        owner: user
-      }, setProgress);
+        }, setProgress);
       setResult(drop);
     } catch (e) {
       setErr(e.message || 'Upload failed. Try again.');
@@ -256,7 +255,7 @@ export function ResultCard({ drop, onAgain }) {
     <div className="rounded-[28px] border border-lime/40 bg-surface p-6 text-center">
       <div className="mx-auto mb-2 grid h-12 w-12 place-items-center rounded-full bg-lime text-ink"><Check /></div>
       <h3 className="font-display text-2xl font-extrabold text-white">Your link is live</h3>
-      <p className="text-sm text-zinc-400">{drop.files.length} file{drop.files.length > 1 ? 's' : ''}{drop.passwordHash ? ' · password on' : ''}{drop.expiresAt ? ` · expires ${new Date(drop.expiresAt).toLocaleDateString()}` : ''}{drop.maxViews ? ` · ${drop.maxViews} opens max` : ''}</p>
+      <p className="text-sm text-zinc-400">{drop.files.length} file{drop.files.length > 1 ? 's' : ''}{drop.hasPassword ? ' · password on' : ''}{drop.expiresAt ? ` · expires ${new Date(drop.expiresAt).toLocaleDateString()}` : ''}{drop.maxViews ? ` · ${drop.maxViews} opens max` : ''}</p>
       <div className="mt-5 flex items-center gap-2 rounded-2xl border border-line bg-ink p-2 pl-4">
         <span className="truncate text-left flex-1 text-white font-medium">{url.replace(/^https?:\/\//, '')}</span>
         <button onClick={copy} className="btn-lime px-4 py-2">{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? 'Copied' : 'Copy'}</button>

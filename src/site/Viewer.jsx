@@ -1,54 +1,50 @@
 import React, { useEffect, useState } from 'react';
 import { Lock, Download, Clock, FileQuestion, Loader2 } from 'lucide-react';
-import { getDrop, recordView, hashPassword, kindOf } from '../lib/store.js';
+import { openDrop, kindOf } from '../lib/store.js';
 import { Link } from '../lib/router.jsx';
 import { LogoMark, fmtBytes } from './ui.jsx';
 
 export default function Viewer({ slug }) {
-  const [drop, setDrop] = useState(undefined);
-  const [unlocked, setUnlocked] = useState(false);
+  const [state, setState] = useState({ status: 'loading' });
   const [pw, setPw] = useState('');
   const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     document.querySelector('meta[name=robots]')?.setAttribute('content', 'noindex, nofollow');
-    getDrop(slug).then((d) => { setDrop(d); if (d) document.title = `${d.title} · Tapdrop`; });
+    openDrop(slug).then((r) => { setState(r); if (r.drop?.title) document.title = `${r.drop.title} · Tapdrop`; });
   }, [slug]);
 
-  const blocked = drop && ((drop.expiresAt && Date.now() > drop.expiresAt) || (drop.maxViews && drop.views >= drop.maxViews));
-  const open = drop && !blocked && (!drop.passwordHash || unlocked);
-
-  useEffect(() => {
-    if (!open) return;
-    const k = `td_seen_${slug}`;
-    if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); recordView(drop); }
-  }, [open]);
-
-  if (drop === undefined) return <Shell><Loader2 className="mx-auto animate-spin text-lime" /></Shell>;
-  if (!drop) return (
+  const { status, drop } = state;
+  if (status === 'loading') return <Shell><Loader2 className="mx-auto animate-spin text-lime" /></Shell>;
+  if (status === 'missing') return (
     <Shell>
       <FileQuestion className="mx-auto text-zinc-500" size={40} />
       <h1 className="mt-4 font-display text-3xl font-bold text-white">Link not found</h1>
-      <p className="mt-2 text-zinc-400">It may have been deleted, or it was shared from a browser that kept it offline.</p>
+      <p className="mt-2 text-zinc-400">It may have been deleted, or the address has a typo.</p>
+      <Link to="/" className="btn-lime mt-6">Share your own file</Link>
     </Shell>
   );
-  if (blocked) return (
+  if (status === 'expired') return (
     <Shell>
       <Clock className="mx-auto text-zinc-500" size={40} />
       <h1 className="mt-4 font-display text-3xl font-bold text-white">This link has expired</h1>
       <p className="mt-2 text-zinc-400">Ask the sender for a fresh one.</p>
     </Shell>
   );
-  if (!open) return (
+  if (status === 'locked' || status === 'wrong') return (
     <Shell>
       <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-lime text-ink"><Lock /></div>
       <h1 className="mt-4 font-display text-2xl font-bold text-white">This file is password protected</h1>
       <form className="mt-6 space-y-3" onSubmit={async (e) => {
         e.preventDefault();
-        if ((await hashPassword(pw)) === drop.passwordHash) setUnlocked(true); else setErr('Wrong password.');
+        setBusy(true); setErr('');
+        const r = await openDrop(slug, pw);
+        setBusy(false);
+        if (r.status === 'ok') setState(r); else setErr(r.status === 'wrong' ? 'Wrong password.' : 'Could not open this link.');
       }}>
         <input type="password" autoFocus className="inp-box" placeholder="Password" value={pw} onChange={(e) => setPw(e.target.value)} />
-        <button className="btn-lime w-full py-3">Unlock</button>
+        <button className="btn-lime w-full py-3" disabled={busy}>{busy ? 'Checking…' : 'Unlock'}</button>
         {err && <p className="text-sm text-red-400">{err}</p>}
       </form>
     </Shell>
@@ -81,7 +77,7 @@ function FileView({ f, album }) {
   const k = kindOf(f.type, f.name);
   const [text, setText] = useState(null);
   useEffect(() => {
-    if (!f.url || !['text', 'csv'].includes(k)) return;
+    if (!f.url || !['text', 'csv', 'html'].includes(k)) return;
     fetch(f.url).then((r) => r.text()).then((t) => setText(t.slice(0, 400000))).catch(() => setText(false));
   }, [f.url]);
   const box = 'rounded-2xl border border-line bg-surface overflow-hidden';
@@ -102,7 +98,7 @@ function FileView({ f, album }) {
     </div>
   );
   if (k === 'pdf') return <div className={box}><iframe title={f.name} src={f.url} className="w-full h-[80vh] bg-white" /><div className="p-2.5">{dl}</div></div>;
-  if (f.name.match(/\.html?$/i)) return <div className={box}><iframe title={f.name} src={f.url} sandbox="allow-scripts allow-forms allow-popups" className="w-full h-[80vh] bg-white" /><div className="p-2.5">{dl}</div></div>;
+  if (k === 'html' && text) return <div className={box}><iframe title={f.name} srcDoc={text} sandbox="allow-scripts allow-forms allow-popups" className="w-full h-[80vh] bg-white" /><div className="p-2.5">{dl}</div></div>;
   if (k === 'csv' && text) {
     const rows = text.trim().split(/\r?\n/).slice(0, 500).map((r) => r.split(f.name.endsWith('.tsv') ? '\t' : ','));
     return (

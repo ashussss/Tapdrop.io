@@ -6,7 +6,7 @@ import { Section, Faq, PricingCards, FinalCta, Qr } from './ui.jsx';
 import { Link, navigate } from '../lib/router.jsx';
 import { useAuth, authError } from '../lib/auth.jsx';
 import {
-  PAGES, CONTROLS, HOME_FAQ, FACTS, LEGAL, USE_CASE_PAGES, TOOL_PAGES, COMPARE_PAGES, pageFaq, SUPPORT_EMAIL, UPDATED, PLANS, questionFor
+  PAGES, CONTROLS, HOME_FAQ, FACTS, LEGAL, USE_CASE_PAGES, TOOL_PAGES, COMPARE_PAGES, pageFaq, SUPPORT_EMAIL, UPDATED, PLANS, questionFor, SITE_URL
 } from './content.js';
 
 // ---------- Landing template (tools, use cases, compare, hosting) ----------
@@ -102,7 +102,7 @@ function CompareTable({ rival }) {
 }
 
 function QrTool() {
-  const [v, setV] = useState('https://tapdrop-dusky.vercel.app');
+  const [v, setV] = useState(SITE_URL);
   return (
     <div className="rounded-[28px] border border-line bg-surface p-6 text-center">
       <label className="block text-left text-sm text-zinc-400 mb-2" htmlFor="qr-in">URL or text</label>
@@ -259,7 +259,7 @@ export function AuthPage({ mode, query }) {
   const { google, login, signup, reset, user } = useAuth();
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
-  const [err, setErr] = useState('');
+  const [err, setErr] = useState(() => (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('td_auth_err')) || '');
   const [note, setNote] = useState('');
   const plan = query.get('plan');
   const done = () => {

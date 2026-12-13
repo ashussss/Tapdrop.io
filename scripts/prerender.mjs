@@ -10,7 +10,7 @@ const ssr = await import(pathToFileURL(resolve('dist-ssr/entry-server.js')).href
 const { render, headFor, ALL_PATHS, content } = ssr;
 const { SITE_URL, BRAND, FACTS, PAGES, LEGAL, STATIC_ROUTES, HOME_FAQ, PLANS, STEPS, UPDATED, SUPPORT_EMAIL, pageFaq, questionFor } = content;
 
-const template = readFileSync(resolve(dist, 'index.html'), 'utf8');
+const template = readFileSync(resolve(dist, 'index.html'), 'utf8').replaceAll('https://tapdrop-dusky.vercel.app', SITE_URL);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 function page(path, html, head) {

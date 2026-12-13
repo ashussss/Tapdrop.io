@@ -1,7 +1,8 @@
 // All marketing copy and page data for Tapdrop lives here, so the prerenderer,
 // sitemap and llms.txt are generated from the same source as the UI.
 
-export const SITE_URL = 'https://tapdrop-dusky.vercel.app';
+// Set VITE_SITE_URL in Vercel (e.g. https://tapdrop.io) when the custom domain is live.
+export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://tapdrop-dusky.vercel.app').replace(/\/$/, '');
 export const BRAND = 'Tapdrop';
 export const TAGLINE = 'Drop any file, get a link anyone can open in one tap.';
 export const UPDATED = '2026-12-13';

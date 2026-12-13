@@ -3,8 +3,7 @@ import { ArrowRight, Bot, Terminal, Sparkles, ShieldCheck, Zap, Smartphone } fro
 import UploadWidget from './UploadWidget.jsx';
 import { Section, Faq, PricingCards, FinalCta, Qr } from './ui.jsx';
 import { Link } from '../lib/router.jsx';
-import { globalStats } from '../lib/store.js';
-import { CONTROLS, SHARE_TABS, JOBS, AUDIENCES, STEPS, HOME_FAQ, SCENARIOS } from './content.js';
+import { SITE_URL, CONTROLS, SHARE_TABS, JOBS, AUDIENCES, STEPS, HOME_FAQ, SCENARIOS } from './content.js';
 
 const FORMATS = ['PDF', 'JPG', 'PNG', 'HEIC', 'MP4', 'MOV', 'MP3', 'WAV', 'DOCX', 'PPTX', 'XLSX', 'CSV', 'JSON', 'HTML', 'ZIP', 'TXT', 'MD', 'WEBP', 'GIF', 'M4A', 'JS', 'PY', 'SVG', 'WEBM'];
 
@@ -30,8 +29,6 @@ export default function Home() {
 }
 
 function Hero() {
-  const [stats, setStats] = useState(null);
-  useEffect(() => { globalStats().then(setStats).catch(() => {}); }, []);
   return (
     <section className="relative overflow-hidden">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_70%_0%,rgba(198,255,0,.16),transparent_60%)]" />
@@ -48,9 +45,6 @@ function Hero() {
             <li className="flex items-center gap-2"><Smartphone size={16} className="text-lime" />Opens on any phone</li>
             <li className="flex items-center gap-2"><ShieldCheck size={16} className="text-lime" />You control access</li>
           </ul>
-          {stats && stats.links > 0 && (
-            <p className="mt-6 text-sm text-zinc-500"><span className="text-white font-semibold">{stats.links.toLocaleString()}</span> links shared so far</p>
-          )}
         </div>
         <UploadWidget />
       </div>
@@ -123,7 +117,7 @@ function Controls() {
         <div className="rounded-3xl border border-line bg-gradient-to-br from-surface to-ink p-8 grid place-items-center min-h-[320px]">
           <div className="w-full max-w-sm rounded-2xl border border-line bg-ink p-6 text-center">
             <p className="text-xs uppercase tracking-widest text-zinc-500">{cur.title}</p>
-            {cur.id === 'qr' ? <div className="mt-4"><Qr value="https://tapdrop-dusky.vercel.app" size={150} /></div> : <p className="mt-4 font-mono text-xl text-lime break-all">{cur.demo}</p>}
+            {cur.id === 'qr' ? <div className="mt-4"><Qr value={SITE_URL} size={150} /></div> : <p className="mt-4 font-mono text-xl text-lime break-all">{cur.demo}</p>}
             <div className="mt-5 h-2 rounded-full bg-surface overflow-hidden"><div className="h-full w-2/3 bg-lime" /></div>
           </div>
         </div>
