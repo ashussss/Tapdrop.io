@@ -141,7 +141,7 @@ export function Pricing() {
   const faq = HOME_FAQ.filter((f) => /cost|expire|private|differ/i.test(f.q)).concat([
     { q: 'Can I cancel Pro anytime?', a: 'Yes. Cancel from your account and keep Pro until the end of the period you paid for.' },
     { q: 'Is there a refund?', a: 'Yes. Ask within 14 days of your first payment for a full refund.' },
-    { q: 'What happens to my links if I downgrade?', a: 'Existing links keep working. New uploads follow the Free 5 MB limit.' }
+    { q: 'What happens to my links if I downgrade?', a: 'Existing links keep working. New uploads follow the Free 1 GB limit.' }
   ]);
   return (
     <>
@@ -155,7 +155,7 @@ export function Pricing() {
           <table className="w-full text-sm">
             <thead className="bg-surface"><tr><th className="p-4 text-left text-zinc-300">Feature</th><th className="p-4 text-zinc-300">Free</th><th className="p-4 text-lime">Pro</th></tr></thead>
             <tbody>
-              {[['Price', '₹0', `₹${PLANS.monthly.price}/mo or ₹${PLANS.yearly.price}/yr`], ['Storage', '5 MB', '200 GB'], ['Max file size', '5 MB', '10 GB'], ['Links', 'Unlimited within 5 MB', 'Unlimited'], ['Passwords, expiry, open limits', '✓', '✓'], ['Custom link names', '✓', '✓'], ['QR codes', '✓', '✓'], ['Open tracking', '✓', '✓'], ['Photo albums', '✓', '✓'], ['HTML page hosting', '—', '✓']].map(([a, b, c]) => (
+              {[['Price', '₹0', `₹${PLANS.monthly.price}/mo or ₹${PLANS.yearly.price}/yr`], ['Storage', '1 GB', '10 GB'], ['Max file size', '100 MB', '100 MB'], ['Links', 'Unlimited within 1 GB', 'Unlimited within 10 GB'], ['Passwords, expiry, open limits', '✓', '✓'], ['Custom link names', '✓', '✓'], ['QR codes', '✓', '✓'], ['Open tracking', '✓', '✓'], ['Photo albums', '✓', '✓'], ['HTML page hosting', '—', '✓']].map(([a, b, c]) => (
                 <tr key={a} className="border-t border-line"><td className="p-4 text-zinc-200">{a}</td><td className="p-4 text-center text-zinc-400">{b}</td><td className="p-4 text-center text-white">{c}</td></tr>
               ))}
             </tbody>

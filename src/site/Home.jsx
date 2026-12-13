@@ -203,7 +203,7 @@ export function HowItWorks() {
           </li>
         ))}
       </ol>
-      <p className="mt-6 text-sm text-zinc-500">Free covers 5 MB of uploads. Bigger files need Pro, from ₹167 a month billed yearly.</p>
+      <p className="mt-6 text-sm text-zinc-500">Free gives you 1 GB of storage. Pro gives you 10 GB, from ₹167 a month billed yearly.</p>
     </Section>
   );
 }
@@ -300,7 +300,7 @@ function FormatGrid() {
 }
 
 function FactsBar() {
-  const facts = [['40+', 'file types preview in the browser'], ['10 GB', 'per file on Pro'], ['0', 'apps your viewer installs'], ['5', 'link controls, all free']];
+  const facts = [['40+', 'file types preview in the browser'], ['1 GB', 'free storage, 10 GB on Pro'], ['0', 'apps your viewer installs'], ['5', 'link controls, all free']];
   return (
     <div className="border-y border-line bg-surface/60">
       <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-10 md:grid-cols-4">

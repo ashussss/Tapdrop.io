@@ -48,7 +48,7 @@ export default function Dashboard({ query }) {
       )}
 
       <div className="mt-6 grid gap-3 sm:grid-cols-4">
-        {[['Links', drops?.length ?? '–'], ['Total opens', totalViews], ['Storage used', fmtBytes(used)], ['Plan', plan === 'free' ? 'Free · 5 MB' : 'Pro']].map(([l, v]) => (
+        {[['Links', drops?.length ?? '–'], ['Total opens', totalViews], ['Storage used', fmtBytes(used)], ['Plan', plan === 'free' ? 'Free · 1 GB' : 'Pro · 10 GB']].map(([l, v]) => (
           <div key={l} className="rounded-2xl border border-line bg-surface p-5"><p className="text-xs uppercase tracking-widest text-zinc-500">{l}</p><p className="mt-1 font-display text-2xl font-bold text-white">{v}</p></div>
         ))}
       </div>

@@ -3,8 +3,15 @@
 // Local: IndexedDB, only read for old links that were saved in this browser.
 import * as cloud from './cloud.js';
 
-export const FREE_LIMIT = 5 * 1024 * 1024; // 5 MB total on Free
-export const PRO_FILE_LIMIT = 25 * 1024 * 1024; // per-file cap on the Firestore store
+const GB = 1024 ** 3, MB = 1024 ** 2;
+export const FREE_QUOTA = 1 * GB;   // total storage per Free account
+export const PRO_QUOTA = 10 * GB;   // total storage per Pro account
+export const FILE_LIMIT = 100 * MB; // per-file cap (files are streamed back from Firestore pieces)
+export const GUEST_LIMIT = 25 * MB; // per link without an account
+export const quotaFor = (isPro) => (isPro ? PRO_QUOTA : FREE_QUOTA);
+// kept for older imports
+export const FREE_LIMIT = FREE_QUOTA;
+export const PRO_FILE_LIMIT = FILE_LIMIT;
 
 const isBrowser = typeof window !== 'undefined';
 export const isCloud = () => true;
@@ -165,4 +172,10 @@ export async function listMyDrops(user, onLocal) {
   if (user) jobs.push(cloud.mine().then((list) => list.forEach((d) => mine.set(d.slug, d))).catch((e) => console.warn(e)));
   await Promise.all(jobs);
   return sorted();
+}
+
+/** Bytes the signed-in user already stores across all their links. */
+export async function storageUsed() {
+  const list = await cloud.mine();
+  return list.reduce((a, d) => a + (d.files || []).reduce((x, f) => x + (f.size || 0), 0), 0);
 }

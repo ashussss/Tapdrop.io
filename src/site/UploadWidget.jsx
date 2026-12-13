@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { UploadCloud, Mic, Images, X, Lock, Clock, Eye, Link2, Copy, Check, ExternalLink, Square, Share2, Loader2, FileIcon } from 'lucide-react';
 import { useAuth, authError } from '../lib/auth.jsx';
-import { createDrop, cleanSlug, slugTaken, linkFor, FREE_LIMIT, PRO_FILE_LIMIT, isCloud } from '../lib/store.js';
+import { createDrop, cleanSlug, slugTaken, linkFor, FILE_LIMIT, GUEST_LIMIT, quotaFor, storageUsed, isCloud } from '../lib/store.js';
 import { Link } from '../lib/router.jsx';
 import { Qr, fmtBytes } from './ui.jsx';
 
@@ -45,17 +45,27 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
   };
 
   const total = files.reduce((a, f) => a + f.size, 0);
-  const overFree = !isPro && total > FREE_LIMIT;
-  const overPro = files.some((f) => f.size > PRO_FILE_LIMIT);
+  const quota = quotaFor(isPro);
+  const overFree = total > quota;
+  const overPro = files.some((f) => f.size > FILE_LIMIT);
 
   async function publish(skipAuth = false) {
     if (busy) return;
     setErr('');
     if (!files.length) return setErr('Add a file first.');
-    if (overPro) return setErr('Each file can be at most 25 MB for now.');
-    if (overFree) return setErr(`Free links hold up to 5 MB. This is ${fmtBytes(total)}.`);
+    if (overPro) return setErr(`Each file can be at most ${fmtBytes(FILE_LIMIT)} for now.`);
+    if (overFree) return setErr(`Your ${isPro ? 'Pro' : 'Free'} plan holds ${fmtBytes(quota)} in total. This upload is ${fmtBytes(total)}.`);
     if (!user && !skipAuth) return setAskAuth(true);
     setAskAuth(false);
+    if (!user && total > GUEST_LIMIT) return setErr(`Without an account a link can hold ${fmtBytes(GUEST_LIMIT)}. Sign in free to use your ${fmtBytes(quota)} of storage.`);
+    if (user) {
+      try {
+        const used = await storageUsed();
+        if (used + total > quota) {
+          return setErr(`You are using ${fmtBytes(used)} of your ${fmtBytes(quota)}. This upload needs ${fmtBytes(total)} more. Delete old links or upgrade${isPro ? '' : ' to Pro (10 GB)'}.`);
+        }
+      } catch { /* if the check fails, let the upload try */ }
+    }
     let slug = cleanSlug(name);
     if (name && slug.length < 3) return setErr('Link names need at least 3 letters or numbers.');
     setBusy(true);
@@ -105,7 +115,7 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
             <div className="mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-lime text-ink">{tab === 'album' ? <Images /> : <UploadCloud />}</div>
             <p className="font-display text-lg font-bold text-white">{tab === 'album' ? 'Drop photos for one album link' : 'Drop files here'}</p>
             <p className="text-sm text-zinc-400 mt-1">or <span className="text-lime underline">choose from your device</span> · paste with Ctrl+V</p>
-            <p className="text-xs text-zinc-500 mt-3">PDF, images, video, audio, docs, code, CSV, ZIP, HTML · Free up to 5 MB</p>
+            <p className="text-xs text-zinc-500 mt-3">PDF, images, video, audio, docs, code, CSV, ZIP, HTML · Free 1 GB · Pro 10 GB</p>
             <input ref={inputRef} type="file" multiple className="sr-only" accept={tab === 'album' ? 'image/*,video/*' : accept} onChange={(e) => add(e.target.files)} />
           </label>
         )}
@@ -140,7 +150,7 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
             </div>
             {overFree && (
               <p className="rounded-xl bg-amber-400/10 border border-amber-400/30 px-3 py-2 text-sm text-amber-200">
-                {fmtBytes(total)} is over the 5 MB Free limit. <Link to="/pricing" className="underline font-semibold">Pro</Link> takes files up to 10 GB.
+                {fmtBytes(total)} is over your {fmtBytes(quota)} plan. <Link to="/pricing" className="underline font-semibold">Pro</Link> gives you 10 GB.
               </p>
             )}
           </div>

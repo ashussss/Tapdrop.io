@@ -221,7 +221,7 @@ export function PricingCards({ compact = false }) {
           <p className="mt-1 text-zinc-400 text-sm">For the odd file. No card.</p>
           <p className="mt-6 font-display text-5xl font-extrabold text-white">₹0</p>
           <ul className="mt-6 space-y-2.5 text-sm text-zinc-300 flex-1">
-            {['5 MB of uploads', 'Passwords, expiry and open limits', 'Custom link names', 'QR code for every link', 'Open tracking'].map(tick)}
+            {['1 GB of storage', 'Files up to 100 MB', 'Passwords, expiry and open limits', 'Custom link names', 'QR code for every link', 'Open tracking'].map(tick)}
           </ul>
           <Link to="/signup" className="btn-ghost mt-8 w-full">Start free</Link>
         </div>
@@ -232,7 +232,7 @@ export function PricingCards({ compact = false }) {
           <p className="mt-6 font-display text-5xl font-extrabold text-white">₹{yearly ? pro.perMonth : pro.price}<span className="text-lg text-zinc-400 font-medium">/mo</span></p>
           <p className="text-xs text-zinc-500 mt-1">{yearly ? `₹${PLANS.yearly.price.toLocaleString('en-IN')} billed yearly` : 'Billed monthly, cancel anytime'}</p>
           <ul className="mt-6 space-y-2.5 text-sm text-zinc-300 flex-1">
-            {['Unlimited links', '200 GB storage', 'Files up to 10 GB each', 'HTML page hosting', 'Everything in Free'].map(tick)}
+            {['Unlimited links', '10 GB storage', 'Files up to 100 MB', 'HTML page hosting', 'Everything in Free'].map(tick)}
           </ul>
           <Link to={`/signup?plan=${yearly ? 'yearly' : 'monthly'}`} className="btn-lime mt-8 w-full">Go Pro</Link>
         </div>
