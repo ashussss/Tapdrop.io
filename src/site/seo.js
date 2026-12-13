@@ -1,0 +1,103 @@
+// Per-route <head> data: title, description, canonical, robots and JSON-LD.
+// Used by the build-time prerenderer and by the client on navigation.
+import {
+  SITE_URL, BRAND, PAGES, STATIC_ROUTES, LEGAL, HOME_FAQ, STEPS, PLANS, FACTS, pageFaq, UPDATED, SUPPORT_EMAIL, questionFor
+} from './content.js';
+
+const ORG = {
+  '@type': 'Organization',
+  '@id': `${SITE_URL}/#org`,
+  name: BRAND,
+  url: SITE_URL,
+  logo: `${SITE_URL}/icon-512.png`,
+  email: SUPPORT_EMAIL,
+  description: FACTS[0]
+};
+
+const APP = {
+  '@type': 'SoftwareApplication',
+  '@id': `${SITE_URL}/#app`,
+  name: BRAND,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Web browser',
+  url: SITE_URL,
+  description: 'Turn any file into a short link and QR code people open in one tap. Passwords, expiry, view limits and open tracking on every plan.',
+  publisher: { '@id': `${SITE_URL}/#org` },
+  featureList: ['File to link', 'Photo album links', 'Voice note recording', 'Password protection', 'Link expiry', 'View limits', 'QR codes', 'Open tracking', 'Custom link names', 'Replace file keep link', 'HTML page hosting'],
+  offers: [
+    { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'Pro Monthly', price: String(PLANS.monthly.price), priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'Pro Yearly', price: String(PLANS.yearly.price), priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'Lifetime', price: String(PLANS.lifetime.price), priceCurrency: 'USD' }
+  ]
+};
+
+const faqLd = (items) => ({
+  '@type': 'FAQPage',
+  mainEntity: items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } }))
+});
+const howTo = (name) => ({
+  '@type': 'HowTo',
+  name,
+  totalTime: 'PT1M',
+  step: STEPS.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.t, text: s.d }))
+});
+const crumbs = (list) => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: list.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE_URL + path }))
+});
+const webPage = (path, title, desc) => ({
+  '@type': 'WebPage', '@id': SITE_URL + path, url: SITE_URL + path, name: title, description: desc,
+  dateModified: UPDATED, isPartOf: { '@id': `${SITE_URL}/#website` }, about: { '@id': `${SITE_URL}/#app` }, inLanguage: 'en'
+});
+const WEBSITE = { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, url: SITE_URL, name: BRAND, publisher: { '@id': `${SITE_URL}/#org` } };
+
+const hub = { usecase: ['Use cases', '/use-cases'], tool: ['Tools', '/tools'], hosting: ['Tools', '/tools'], compare: ['Compare', '/compare'] };
+
+export function headFor(path) {
+  const page = PAGES.find((p) => p.path === path);
+  if (page) {
+    const desc = page.sub.length > 155 ? page.sub.slice(0, 152) + '…' : page.sub;
+    return {
+      title: `${page.title} | ${BRAND}`,
+      desc,
+      path,
+      ld: [WEBSITE, ORG, webPage(path, page.title, desc), APP, howTo(questionFor(page)), faqLd([{ q: questionFor(page), a: page.answer }, ...pageFaq(page)]), crumbs([['Home', '/'], hub[page.kind], [page.nav, path]])]
+    };
+  }
+  if (LEGAL[path]) {
+    const t = LEGAL[path].title;
+    return { title: `${t} | ${BRAND}`, desc: `${BRAND} ${t.toLowerCase()}: ${LEGAL[path].body[0][1]}`.slice(0, 155), path, ld: [WEBSITE, webPage(path, t, t)] };
+  }
+  const s = STATIC_ROUTES.find((r) => r.path === path);
+  if (s) {
+    const ld = [WEBSITE, ORG, webPage(path, s.title, s.desc)];
+    if (path === '/') ld.push(APP, howTo('How to share a file as a link with Tapdrop'), faqLd(HOME_FAQ));
+    if (path === '/faq') ld.push(faqLd(HOME_FAQ));
+    if (path === '/pricing') ld.push(APP);
+    if (path === '/about') ld.push({ '@type': 'AboutPage', url: SITE_URL + path, mainEntity: { '@id': `${SITE_URL}/#org` } });
+    return { title: s.title, desc: s.desc, path, ld, noindex: s.noindex };
+  }
+  return { title: `${BRAND}: File to Link in Seconds`, desc: FACTS[0], path, ld: [], noindex: true };
+}
+
+export function applyHead(path) {
+  const h = headFor(path);
+  if (path.startsWith('/d/')) return;
+  document.title = h.title;
+  const set = (sel, attr, val) => document.querySelector(sel)?.setAttribute(attr, val);
+  set('meta[name=description]', 'content', h.desc);
+  set('meta[property="og:title"]', 'content', h.title);
+  set('meta[property="og:description"]', 'content', h.desc);
+  set('meta[property="og:url"]', 'content', SITE_URL + path);
+  set('meta[name="twitter:title"]', 'content', h.title);
+  set('meta[name="twitter:description"]', 'content', h.desc);
+  set('link[rel=canonical]', 'href', SITE_URL + (path === '/' ? '/' : path));
+  set('meta[name=robots]', 'content', h.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1');
+}
+
+export const ALL_PATHS = [
+  ...STATIC_ROUTES.map((r) => r.path),
+  ...PAGES.map((p) => p.path),
+  ...Object.keys(LEGAL)
+];

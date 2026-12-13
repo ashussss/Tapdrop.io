@@ -1,0 +1,72 @@
+import React, { Suspense, lazy, useEffect } from 'react';
+import { AuthProvider } from '../lib/auth.jsx';
+import { usePath } from '../lib/router.jsx';
+import { Nav, Footer, CookieBanner } from './ui.jsx';
+import Home from './Home.jsx';
+import { Landing, Hub, Pricing, FaqPage, About, Contact, Developers, Legal, AuthPage, NotFound } from './Pages.jsx';
+import Dashboard from './Dashboard.jsx';
+import Viewer from './Viewer.jsx';
+import { PAGES, LEGAL } from './content.js';
+import { applyHead } from './seo.js';
+
+const Studio = lazy(() => import('../legacy/Studio.jsx'));
+
+export function Routes({ pathname, query }) {
+  if (pathname === '/') return <Home />;
+  const page = PAGES.find((p) => p.path === pathname);
+  if (page) return <Landing key={pathname} page={page} />;
+  if (LEGAL[pathname]) return <Legal path={pathname} />;
+  switch (pathname) {
+    case '/pricing': return <Pricing />;
+    case '/faq': return <FaqPage />;
+    case '/about': return <About />;
+    case '/contact': return <Contact />;
+    case '/docs/developers': return <Developers />;
+    case '/use-cases': return <Hub kind="usecase" />;
+    case '/tools': return <Hub kind="tool" />;
+    case '/compare': return <Hub kind="compare" />;
+    case '/login': return <AuthPage mode="login" query={query} />;
+    case '/signup': return <AuthPage mode="signup" query={query} />;
+    case '/dashboard': return <Dashboard query={query} />;
+    default: return <NotFound />;
+  }
+}
+
+// Shared shell, rendered on the server for prerendering and on the client.
+export function Shell({ pathname, query }) {
+  return (
+    <AuthProvider>
+      <div className="min-h-screen flex flex-col">
+        <Nav />
+        <main className="flex-1"><Routes pathname={pathname} query={query} /></main>
+        <Footer />
+      </div>
+    </AuthProvider>
+  );
+}
+
+export default function Root() {
+  const { pathname, query } = usePath();
+  useEffect(() => { applyHead(pathname); }, [pathname]);
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id) setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 50);
+  }, [pathname]);
+
+  if (pathname === '/studio') {
+    return <Suspense fallback={null}><Studio /></Suspense>;
+  }
+  if (pathname.startsWith('/d/')) {
+    return (
+      <AuthProvider>
+        <Viewer slug={decodeURIComponent(pathname.slice(3))} />
+      </AuthProvider>
+    );
+  }
+  return (
+    <>
+      <Shell pathname={pathname} query={query} />
+      <CookieBanner />
+    </>
+  );
+}

@@ -1,0 +1,279 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { UploadCloud, Mic, Images, X, Lock, Clock, Eye, Link2, Copy, Check, ExternalLink, Square, Share2, Loader2, FileIcon } from 'lucide-react';
+import { useAuth, authError } from '../lib/auth.jsx';
+import { createDrop, cleanSlug, slugTaken, linkFor, FREE_LIMIT, PRO_FILE_LIMIT, isCloud } from '../lib/store.js';
+import { Link } from '../lib/router.jsx';
+import { Qr, fmtBytes } from './ui.jsx';
+
+const EXPIRY = [
+  ['never', 'Never'], ['1h', '1 hour'], ['1d', '1 day'], ['7d', '7 days'], ['30d', '30 days']
+];
+const EXP_MS = { '1h': 3600e3, '1d': 864e5, '7d': 6048e5, '30d': 2592e6 };
+
+export default function UploadWidget({ initialTab = 'upload', accept, compact = false }) {
+  const { user, isPro, google, login, signup } = useAuth();
+  const [tab, setTab] = useState(initialTab);
+  const [files, setFiles] = useState([]);
+  const [drag, setDrag] = useState(false);
+  const [name, setName] = useState('');
+  const [password, setPassword] = useState('');
+  const [expiry, setExpiry] = useState('never');
+  const [maxViews, setMaxViews] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [result, setResult] = useState(null);
+  const [askAuth, setAskAuth] = useState(false);
+  const inputRef = useRef();
+
+  // Paste screenshots / files with Ctrl+V
+  useEffect(() => {
+    const onPaste = (e) => {
+      if (result || ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+      const pasted = [...(e.clipboardData?.files || [])];
+      if (pasted.length) { e.preventDefault(); add(pasted); }
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  });
+
+  const add = (list) => {
+    setErr('');
+    let arr = [...list];
+    if (tab === 'album') arr = arr.filter((f) => f.type.startsWith('image/') || f.type.startsWith('video/'));
+    setFiles((prev) => (tab === 'upload' && !compact ? [...prev, ...arr] : [...prev, ...arr]));
+  };
+
+  const total = files.reduce((a, f) => a + f.size, 0);
+  const overFree = !isPro && total > FREE_LIMIT;
+  const overPro = files.some((f) => f.size > PRO_FILE_LIMIT);
+
+  async function publish(skipAuth = false) {
+    if (busy) return;
+    setErr('');
+    if (!files.length) return setErr('Add a file first.');
+    if (overPro) return setErr('Each file can be at most 10 GB.');
+    if (overFree) return setErr(`Free links hold up to 5 MB. This is ${fmtBytes(total)}.`);
+    if (!user && !skipAuth) return setAskAuth(true);
+    setAskAuth(false);
+    let slug = cleanSlug(name);
+    if (name && slug.length < 3) return setErr('Link names need at least 3 letters or numbers.');
+    setBusy(true);
+    try {
+      if (slug && (await slugTaken(slug))) { setBusy(false); return setErr(`"${slug}" is taken. Try another name.`); }
+      const drop = await createDrop(files, {
+        slug: slug || undefined,
+        kind: tab === 'voice' ? 'voice' : files.length > 1 ? 'album' : 'file',
+        title: tab === 'voice' ? 'Voice note' : undefined,
+        password: password || null,
+        expiresAt: EXP_MS[expiry] ? Date.now() + EXP_MS[expiry] : null,
+        maxViews: Number(maxViews) > 0 ? Number(maxViews) : null,
+        owner: user
+      }, setProgress);
+      setResult(drop);
+    } catch (e) {
+      setErr(e.message || 'Upload failed. Try again.');
+    }
+    setBusy(false);
+  }
+
+  function reset() {
+    setFiles([]); setName(''); setPassword(''); setExpiry('never'); setMaxViews(''); setResult(null); setProgress(0); setErr('');
+  }
+
+  if (result) return <ResultCard drop={result} onAgain={reset} />;
+
+  return (
+    <div id="upload" className="relative w-full rounded-[28px] border border-line bg-surface/90 p-3 shadow-[0_30px_80px_-30px_rgba(0,0,0,.8)] scroll-mt-24">
+      <div className="flex gap-1 rounded-2xl bg-ink p-1 text-sm" role="tablist">
+        {[['upload', 'Upload', UploadCloud], ['voice', 'Voice note', Mic], ['album', 'Album', Images]].map(([id, l, I]) => (
+          <button key={id} role="tab" aria-selected={tab === id} onClick={() => { setTab(id); setFiles([]); }} className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl py-2.5 font-medium transition ${tab === id ? 'bg-white text-ink' : 'text-zinc-400 hover:text-white'}`}>
+            <I size={16} />{l}
+          </button>
+        ))}
+      </div>
+
+      <div className="p-3">
+        {tab === 'voice' ? (
+          <VoiceRecorder onDone={(f) => setFiles([f])} />
+        ) : (
+          <label
+            onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
+            onDragLeave={() => setDrag(false)}
+            onDrop={(e) => { e.preventDefault(); setDrag(false); add(e.dataTransfer.files); }}
+            className={`flex flex-col items-center justify-center text-center rounded-2xl border-2 border-dashed cursor-pointer transition px-4 ${compact ? 'py-8' : 'py-12'} ${drag ? 'border-lime bg-lime/5' : 'border-line hover:border-zinc-600'}`}
+          >
+            <div className="mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-lime text-ink">{tab === 'album' ? <Images /> : <UploadCloud />}</div>
+            <p className="font-display text-lg font-bold text-white">{tab === 'album' ? 'Drop photos for one album link' : 'Drop files here'}</p>
+            <p className="text-sm text-zinc-400 mt-1">or <span className="text-lime underline">choose from your device</span> · paste with Ctrl+V</p>
+            <p className="text-xs text-zinc-500 mt-3">PDF, images, video, audio, docs, code, CSV, ZIP, HTML · Free up to 5 MB</p>
+            <input ref={inputRef} type="file" multiple className="sr-only" accept={tab === 'album' ? 'image/*,video/*' : accept} onChange={(e) => add(e.target.files)} />
+          </label>
+        )}
+
+        {files.length > 0 && (
+          <div className="mt-4 space-y-4">
+            <ul className="max-h-40 overflow-auto space-y-1.5">
+              {files.map((f, i) => (
+                <li key={i} className="flex items-center gap-3 rounded-xl bg-ink px-3 py-2 text-sm">
+                  <FileIcon size={16} className="text-lime shrink-0" />
+                  <span className="truncate flex-1 text-zinc-200">{f.name}</span>
+                  <span className="text-zinc-500 text-xs">{fmtBytes(f.size)}</span>
+                  <button onClick={() => setFiles(files.filter((_, j) => j !== i))} aria-label="Remove" className="text-zinc-500 hover:text-white"><X size={14} /></button>
+                </li>
+              ))}
+            </ul>
+            <div className="grid gap-2 sm:grid-cols-2 text-sm">
+              <Field icon={Link2} label="Link name (optional)">
+                <div className="flex items-center"><span className="text-zinc-500">/d/</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="my-proposal" className="inp pl-1" /></div>
+              </Field>
+              <Field icon={Lock} label="Password (optional)">
+                <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Leave empty for none" className="inp" />
+              </Field>
+              <Field icon={Clock} label="Expires">
+                <select value={expiry} onChange={(e) => setExpiry(e.target.value)} className="inp bg-transparent">
+                  {EXPIRY.map(([v, l]) => <option key={v} value={v} className="bg-ink">{l}</option>)}
+                </select>
+              </Field>
+              <Field icon={Eye} label="Max opens (optional)">
+                <input type="number" min="1" value={maxViews} onChange={(e) => setMaxViews(e.target.value)} placeholder="Unlimited" className="inp" />
+              </Field>
+            </div>
+            {overFree && (
+              <p className="rounded-xl bg-amber-400/10 border border-amber-400/30 px-3 py-2 text-sm text-amber-200">
+                {fmtBytes(total)} is over the 5 MB Free limit. <Link to="/pricing" className="underline font-semibold">Pro</Link> takes files up to 10 GB.
+              </p>
+            )}
+          </div>
+        )}
+
+        {err && <p className="mt-3 text-sm text-red-400">{err}</p>}
+
+        {busy ? (
+          <div className="mt-4">
+            <div className="h-2 rounded-full bg-ink overflow-hidden"><div className="h-full bg-lime transition-all" style={{ width: `${Math.max(4, progress * 100)}%` }} /></div>
+            <p className="mt-2 text-center text-sm text-zinc-400 inline-flex w-full justify-center items-center gap-2"><Loader2 size={14} className="animate-spin" />Uploading… {Math.round(progress * 100)}%</p>
+          </div>
+        ) : (
+          <button onClick={() => publish()} disabled={!files.length} className="btn-lime w-full mt-4 py-3.5 text-base disabled:opacity-40 disabled:cursor-not-allowed">
+            {files.length ? 'Get my link' : 'Try it free'}
+          </button>
+        )}
+      </div>
+
+      {askAuth && <AuthPrompt onClose={() => setAskAuth(false)} onGuest={() => publish(true)} google={google} login={login} signup={signup} after={() => publish(true)} />}
+    </div>
+  );
+}
+
+function Field({ icon: I, label, children }) {
+  return (
+    <label className="block rounded-xl border border-line bg-ink px-3 py-2">
+      <span className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-zinc-500"><I size={12} />{label}</span>
+      {children}
+    </label>
+  );
+}
+
+function AuthPrompt({ onClose, onGuest, google, login, signup, after }) {
+  const [email, setEmail] = useState('');
+  const [pw, setPw] = useState('');
+  const [mode, setMode] = useState('signup');
+  const [e, setE] = useState('');
+  const go = async (fn) => { setE(''); try { await fn(); after(); } catch (x) { setE(authError(x)); } };
+  return (
+    <div className="absolute inset-0 z-10 grid place-items-center rounded-[28px] bg-ink/90 backdrop-blur p-4">
+      <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 relative">
+        <button onClick={onClose} className="absolute right-3 top-3 text-zinc-500 hover:text-white" aria-label="Close"><X size={18} /></button>
+        <h3 className="font-display text-xl font-bold text-white">Save it to your account</h3>
+        <p className="text-sm text-zinc-400 mt-1">Free. Lets you track opens and edit the link from any device.</p>
+        <button onClick={() => go(google)} className="btn-ghost w-full mt-5">Continue with Google</button>
+        <div className="my-4 text-center text-xs text-zinc-500">or with email</div>
+        <input className="inp-box" placeholder="you@email.com" value={email} onChange={(x) => setEmail(x.target.value)} />
+        <input className="inp-box mt-2" type="password" placeholder="Password" value={pw} onChange={(x) => setPw(x.target.value)} />
+        <button onClick={() => go(() => (mode === 'signup' ? signup(email, pw) : login(email, pw)))} className="btn-lime w-full mt-3">{mode === 'signup' ? 'Create account & publish' : 'Log in & publish'}</button>
+        <button onClick={() => setMode(mode === 'signup' ? 'login' : 'signup')} className="mt-2 w-full text-xs text-zinc-400 hover:text-white">{mode === 'signup' ? 'Have an account? Log in' : 'New here? Create an account'}</button>
+        {e && <p className="mt-2 text-xs text-red-400">{e}</p>}
+        <button onClick={onGuest} className="mt-4 w-full text-sm text-zinc-300 underline">Skip, publish without an account</button>
+      </div>
+    </div>
+  );
+}
+
+function VoiceRecorder({ onDone }) {
+  const [rec, setRec] = useState(null);
+  const [secs, setSecs] = useState(0);
+  const [url, setUrl] = useState('');
+  const [err, setErr] = useState('');
+  const chunks = useRef([]);
+  useEffect(() => {
+    if (!rec) return;
+    const t = setInterval(() => setSecs((s) => s + 1), 1000);
+    return () => clearInterval(t);
+  }, [rec]);
+  async function start() {
+    setErr('');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mr = new MediaRecorder(stream);
+      chunks.current = [];
+      mr.ondataavailable = (e) => chunks.current.push(e.data);
+      mr.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const type = mr.mimeType || 'audio/webm';
+        const blob = new Blob(chunks.current, { type });
+        const ext = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm';
+        const file = new File([blob], `voice-note-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.${ext}`, { type });
+        setUrl(URL.createObjectURL(blob));
+        onDone(file);
+      };
+      mr.start();
+      setSecs(0);
+      setRec(mr);
+    } catch {
+      setErr('Microphone access was blocked. Allow it in your browser and try again.');
+    }
+  }
+  const stop = () => { rec.stop(); setRec(null); };
+  const mm = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
+  return (
+    <div className="rounded-2xl border-2 border-dashed border-line py-10 flex flex-col items-center text-center">
+      <button onClick={rec ? stop : start} className={`grid h-20 w-20 place-items-center rounded-full transition ${rec ? 'bg-red-500 animate-pulse' : 'bg-lime hover:scale-105'} text-ink`} aria-label={rec ? 'Stop recording' : 'Start recording'}>
+        {rec ? <Square fill="currentColor" /> : <Mic size={30} />}
+      </button>
+      <p className="mt-3 font-display text-lg font-bold text-white">{rec ? `Recording ${mm}` : url ? 'Recorded. Ready to share.' : 'Tap to record a voice note'}</p>
+      {url && !rec && <audio controls src={url} className="mt-3 w-full max-w-xs" />}
+      {err && <p className="mt-2 text-sm text-red-400">{err}</p>}
+    </div>
+  );
+}
+
+export function ResultCard({ drop, onAgain }) {
+  const url = linkFor(drop.slug);
+  const [copied, setCopied] = useState(false);
+  const copy = async () => { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1500); };
+  return (
+    <div className="rounded-[28px] border border-lime/40 bg-surface p-6 text-center">
+      <div className="mx-auto mb-2 grid h-12 w-12 place-items-center rounded-full bg-lime text-ink"><Check /></div>
+      <h3 className="font-display text-2xl font-extrabold text-white">Your link is live</h3>
+      <p className="text-sm text-zinc-400">{drop.files.length} file{drop.files.length > 1 ? 's' : ''}{drop.passwordHash ? ' · password on' : ''}{drop.expiresAt ? ` · expires ${new Date(drop.expiresAt).toLocaleDateString()}` : ''}{drop.maxViews ? ` · ${drop.maxViews} opens max` : ''}</p>
+      <div className="mt-5 flex items-center gap-2 rounded-2xl border border-line bg-ink p-2 pl-4">
+        <span className="truncate text-left flex-1 text-white font-medium">{url.replace(/^https?:\/\//, '')}</span>
+        <button onClick={copy} className="btn-lime px-4 py-2">{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? 'Copied' : 'Copy'}</button>
+      </div>
+      <div className="mt-5 flex justify-center"><Qr value={url} size={170} download={drop.slug} /></div>
+      <div className="mt-5 grid grid-cols-3 gap-2 text-sm">
+        <a href={url} target="_blank" rel="noreferrer" className="btn-ghost"><ExternalLink size={14} />Open</a>
+        <a href={`https://wa.me/?text=${encodeURIComponent(url)}`} target="_blank" rel="noreferrer" className="btn-ghost">WhatsApp</a>
+        <button onClick={() => (navigator.share ? navigator.share({ url, title: drop.title }) : copy())} className="btn-ghost"><Share2 size={14} />Share</button>
+      </div>
+      {!isCloud() && (
+        <p className="mt-4 rounded-xl bg-amber-400/10 border border-amber-400/30 px-3 py-2 text-xs text-amber-200">Cloud storage is offline right now, so this link opens only in this browser. It will sync once cloud storage is switched on.</p>
+      )}
+      <div className="mt-4 flex justify-center gap-4 text-sm">
+        <button onClick={onAgain} className="text-zinc-300 hover:text-white underline">Share another file</button>
+        <Link to="/dashboard" className="text-lime underline">See all my links</Link>
+      </div>
+    </div>
+  );
+}

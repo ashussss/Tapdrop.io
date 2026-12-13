@@ -1,0 +1,20 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Manrope', system-ui, -apple-system, Segoe UI, sans-serif; background: #0A0A0C; }
+.font-display { font-family: 'Bricolage Grotesque', 'Manrope', system-ui, sans-serif; }
+.btn-lime { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border-radius: 9999px; background: #C6FF00; color: #0A0A0C; font-weight: 700; font-size: .875rem; padding: .6rem 1.1rem; transition: transform .15s, background .15s; }
+.btn-lime:hover { background: #d4ff33; transform: translateY(-1px); }
+.btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border-radius: 9999px; border: 1px solid #26262c; color: #e4e4e7; font-weight: 600; font-size: .875rem; padding: .6rem 1.1rem; transition: border-color .15s; }
+.btn-ghost:hover { border-color: #C6FF00; color: #fff; }
+.inp { width: 100%; background: transparent; outline: none; color: #fff; padding: .15rem 0; font-size: .875rem; }
+.inp::placeholder, .inp-box::placeholder { color: #52525b; }
+.inp-box { width: 100%; border-radius: .9rem; border: 1px solid #26262c; background: #0A0A0C; color: #fff; padding: .75rem 1rem; outline: none; }
+.inp-box:focus { border-color: #C6FF00; }
+.grid-dots { background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size: 22px 22px; mask-image: linear-gradient(to bottom, #000, transparent 80%); }
+@keyframes marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+.animate-marquee { animation: marquee 40s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .animate-marquee { animation: none } html { scroll-behavior: auto } }
