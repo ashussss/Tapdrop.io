@@ -1,5 +1,5 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
+import { getAuth, connectAuthEmulator } from 'firebase/auth';
 
 // Firebase is used for sign-in only. Files and links live on Vercel Blob via /api.
 const config = {
@@ -17,6 +17,8 @@ if (typeof window !== 'undefined') {
   try {
     app = getApps().length ? getApp() : initializeApp(config);
     auth = getAuth(app);
+    // Local testing only: VITE_FIREBASE_EMULATORS=1 npm run build
+    if (import.meta.env.VITE_FIREBASE_EMULATORS) connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
   } catch (e) {
     console.warn('Firebase auth unavailable', e);
   }

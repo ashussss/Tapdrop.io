@@ -1,0 +1,77 @@
+rules_version = '2';
+// Tapdrop: link metadata in drops/{slug}, file bytes in chunks/{id}.
+// Paste into Firebase console > Firestore > Rules, or `firebase deploy --only firestore:rules`.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return signedIn() ? request.auth.uid : null; }
+    function live(d) {
+      return (d.expiresAt == null || request.time.toMillis() < d.expiresAt)
+        && (d.maxViews == null || d.views < d.maxViews);
+    }
+    function validSlug(slug) { return slug.matches('^[a-z0-9][a-z0-9-]{2,47}$'); }
+    function validDrop(d, slug) {
+      return d.slug == slug
+        && d.title is string && d.title.size() <= 200
+        && d.kind in ['file', 'album', 'voice']
+        && d.hasPassword is bool
+        && d.files is list && d.files.size() <= 200
+        && (d.expiresAt == null || d.expiresAt is int)
+        && (d.maxViews == null || (d.maxViews is int && d.maxViews > 0))
+        && d.views is int && d.ready is bool;
+    }
+
+    match /drops/{slug} {
+      // Anyone can open a live link; the owner can always see their own.
+      allow get: if resource == null
+        || (resource.data.ownerUid != null && resource.data.ownerUid == me())
+        || live(resource.data);
+      allow list: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      allow create: if validSlug(slug)
+        && validDrop(request.resource.data, slug)
+        && request.resource.data.ownerUid == me()
+        && request.resource.data.views == 0
+        && request.resource.data.ready == false
+        && request.resource.data.files.size() == 0;
+
+      allow update: if
+        // owner edits (cannot hand the link to someone else or reset its opens)
+        (signedIn() && resource.data.ownerUid == request.auth.uid
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.views == resource.data.views
+          && validDrop(request.resource.data, slug))
+        // a guest finishing the upload of a brand-new, empty link
+        || (resource.data.ownerUid == null && resource.data.ready == false
+          && request.resource.data.ownerUid == null
+          && request.resource.data.ready == true
+          && request.resource.data.views == 0
+          && validDrop(request.resource.data, slug))
+        // a viewer counting one open of a live link
+        || (resource.data.ready == true && live(resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views', 'lastViewedAt'])
+          && request.resource.data.views == resource.data.views + 1
+          && request.resource.data.lastViewedAt is int);
+
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      match /private/{doc} {
+        allow read, write: if signedIn()
+          && get(/databases/$(database)/documents/drops/$(slug)).data.ownerUid == request.auth.uid;
+      }
+    }
+
+    // File pieces. Readable only by exact id (the id contains a secret); never listable.
+    match /chunks/{id} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if request.resource.data.data is bytes
+        && request.resource.data.data.size() <= 950000
+        && request.resource.data.ownerUid == me()
+        && request.resource.data.slug is string;
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow update: if false;
+    }
+  }
+}

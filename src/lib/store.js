@@ -1,16 +1,13 @@
 // Tapdrop link store.
-// Cloud: files go straight from the browser to Vercel Blob; link metadata lives
-// behind /api/drops (password checked on the server). Local: IndexedDB in this
-// browser, used only when the API cannot be reached (e.g. plain `vite dev`).
-import { upload } from '@vercel/blob/client';
-import { auth } from './firebase.js';
+// Cloud: Firebase Firestore (see cloud.js), so a link opens on every device.
+// Local: IndexedDB, only read for old links that were saved in this browser.
+import * as cloud from './cloud.js';
 
 export const FREE_LIMIT = 5 * 1024 * 1024; // 5 MB total on Free
-export const PRO_FILE_LIMIT = 100 * 1024 * 1024; // per-file cap the server accepts today
+export const PRO_FILE_LIMIT = 25 * 1024 * 1024; // per-file cap on the Firestore store
 
 const isBrowser = typeof window !== 'undefined';
-let cloudOk = true;
-export const isCloud = () => cloudOk;
+export const isCloud = () => true;
 
 // ---------- IndexedDB fallback ----------
 function idb() {
@@ -74,81 +71,27 @@ import { SITE_URL as SITE } from '../site/content.js';
 export { SITE };
 export const linkFor = (slug) => `${isBrowser ? window.location.origin : SITE}/d/${slug}`;
 
-// edit keys for links made in this browser (lets guests manage their links)
-const keys = () => JSON.parse(localStorage.getItem('td_keys') || '{}');
-const saveKey = (slug, k) => localStorage.setItem('td_keys', JSON.stringify({ ...keys(), [slug]: k }));
-const dropKey = (slug) => { const k = keys(); delete k[slug]; localStorage.setItem('td_keys', JSON.stringify(k)); };
+// Links a guest (not signed in) made in this browser, so "My links" can show them.
+const guestSlugs = () => { try { return JSON.parse(localStorage.getItem('td_guest') || '[]'); } catch { return []; } };
+const addGuest = (slug) => localStorage.setItem('td_guest', JSON.stringify([slug, ...guestSlugs().filter((s) => s !== slug)].slice(0, 200)));
+const dropGuest = (slug) => localStorage.setItem('td_guest', JSON.stringify(guestSlugs().filter((s) => s !== slug)));
 
-async function api(path, { method = 'GET', body, headers = {}, drop } = {}) {
-  const h = { ...headers };
-  if (body) h['Content-Type'] = 'application/json';
-  if (drop && keys()[drop]) h['x-edit-key'] = keys()[drop];
-  const u = auth?.currentUser;
-  if (u) h.Authorization = `Bearer ${await u.getIdToken()}`;
-  const r = await fetch(`/api/drops${path}`, { method, headers: h, body: body ? JSON.stringify(body) : undefined });
-  const ct = r.headers.get('content-type') || '';
-  if (!ct.includes('json')) { const e = new Error('API unavailable'); e.offline = true; throw e; }
-  const data = await r.json();
-  if (!r.ok) { const e = new Error(data.error || `Error ${r.status}`); e.status = r.status; e.data = data; throw e; }
-  return data;
-}
-
-async function uploadAll(files, onProgress) {
-  const total = files.reduce((a, f) => a + f.size, 0) || 1;
-  let done = 0;
-  const out = [];
-  const folder = randomSlug(10);
-  for (const f of files) {
-    const res = await upload(`drops/${folder}/${f.name.replace(/[^\w.-]+/g, '_')}`, f, {
-      access: 'public',
-      handleUploadUrl: '/api/upload',
-      contentType: f.type || undefined,
-      onUploadProgress: (p) => onProgress((done + p.loaded) / total)
-    });
-    done += f.size;
-    out.push({ name: f.name, size: f.size, type: f.type, url: res.url });
-  }
-  return out;
-}
-
-// ---------- API ----------
 export async function slugTaken(slug) {
-  if (await local.get(slug)) return true;
-  try { return (await api(`?slug=${encodeURIComponent(slug)}&exists=1`)).exists; } catch { return false; }
+  if (await local.get(slug).catch(() => null)) return true;
+  try { return await cloud.exists(slug); } catch { return false; }
 }
 
 /** files: File[]; opts: { slug, title, password, expiresAt, maxViews, kind } */
 export async function createDrop(files, opts, onProgress = () => {}) {
-  if (cloudOk) {
-    try {
-      const uploaded = await uploadAll(files, onProgress);
-      const d = await api('', { method: 'POST', body: { ...opts, files: uploaded } });
-      saveKey(d.slug, d.editKey);
-      onProgress(1);
-      return d;
-    } catch (e) {
-      if (e.status && e.status < 500) throw e; // real validation error (taken name etc.)
-      console.warn('Cloud unavailable, saving in this browser only:', e.message);
-      cloudOk = false;
-    }
+  let slug = opts.slug;
+  if (slug) {
+    if (await slugTaken(slug)) throw Object.assign(new Error(`"${slug}" is taken. Try another name.`), { status: 409 });
+  } else {
+    do { slug = randomSlug(); } while (await slugTaken(slug));
   }
-  const slug = opts.slug || randomSlug();
-  const out = [];
-  for (const [i, f] of files.entries()) {
-    const key = `${slug}/${Date.now()}-${i}`;
-    await local.putBlob(key, f);
-    out.push({ name: f.name, size: f.size, type: f.type, path: key });
-    onProgress((i + 1) / files.length);
-  }
-  const drop = {
-    slug, title: opts.title || (files.length === 1 ? files[0].name : `${files.length} files`),
-    kind: opts.kind || (files.length > 1 ? 'album' : 'file'),
-    passwordHash: opts.password ? await hashPassword(opts.password) : null,
-    hasPassword: !!opts.password, expiresAt: opts.expiresAt || null, maxViews: opts.maxViews || null,
-    views: 0, lastViewedAt: null, createdAt: Date.now(), files: out, storage: 'local'
-  };
-  await local.put(drop);
-  return drop;
+  const d = await cloud.create(files, { ...opts, slug }, onProgress);
+  if (!d.ownerUid) addGuest(slug);
+  return d;
 }
 
 async function withLocalUrls(l) {
@@ -159,12 +102,9 @@ async function withLocalUrls(l) {
   return { ...l, files };
 }
 
-/**
- * Viewer lookup. Returns { status: 'ok'|'locked'|'wrong'|'expired'|'missing', drop }.
- * Counts a view when the files are actually shown.
- */
+/** Viewer lookup. Returns { status: 'ok'|'locked'|'wrong'|'expired'|'missing', drop }. */
 export async function openDrop(slug, password) {
-  const l = await local.get(slug);
+  const l = await local.get(slug).catch(() => null);
   if (l) {
     if ((l.expiresAt && Date.now() > l.expiresAt) || (l.maxViews && l.views >= l.maxViews)) return { status: 'expired', drop: l };
     if (l.passwordHash) {
@@ -174,16 +114,10 @@ export async function openDrop(slug, password) {
     await local.put({ ...l, views: (l.views || 0) + 1, lastViewedAt: Date.now() });
     return { status: 'ok', drop: await withLocalUrls(l) };
   }
-  try {
-    const headers = password ? { 'x-drop-password': password } : {};
-    const d = await api(`?slug=${encodeURIComponent(slug)}&view=1`, { headers });
-    return { status: d.locked ? 'locked' : 'ok', drop: d };
-  } catch (e) {
-    if (e.status === 401) return { status: 'wrong' };
-    if (e.status === 410) return { status: 'expired', drop: e.data };
-    return { status: 'missing' };
-  }
+  return cloud.open(slug, password);
 }
+
+export const dropStats = (slug) => cloud.stats(slug);
 
 export async function updateDrop(drop, patch) {
   if (drop.storage === 'local') {
@@ -192,7 +126,7 @@ export async function updateDrop(drop, patch) {
     if ('password' in p) { p.passwordHash = p.password ? await hashPassword(p.password) : null; p.hasPassword = !!p.password; delete p.password; }
     return local.put({ ...l, ...p });
   }
-  return api(`?slug=${drop.slug}`, { method: 'PATCH', body: patch, drop: drop.slug });
+  return cloud.update(drop, patch);
 }
 
 export async function replaceFiles(drop, files, append = false) {
@@ -207,8 +141,7 @@ export async function replaceFiles(drop, files, append = false) {
     const nf = append ? [...l.files, ...added] : added;
     return local.put({ ...l, files: nf, kind: nf.length > 1 ? 'album' : 'file' });
   }
-  const added = await uploadAll(files, () => {});
-  return api(`?slug=${drop.slug}`, { method: 'PATCH', body: { files: append ? [...drop.files, ...added] : added }, drop: drop.slug });
+  return cloud.replace(drop, files, append);
 }
 
 export async function deleteDrop(drop) {
@@ -216,20 +149,20 @@ export async function deleteDrop(drop) {
     for (const f of drop.files) await local.delBlob(f.path);
     await local.del(drop.slug);
   } else {
-    await api(`?slug=${drop.slug}`, { method: 'DELETE', drop: drop.slug });
+    await cloud.remove(drop);
   }
-  dropKey(drop.slug);
+  dropGuest(drop.slug);
 }
 
 export async function listMyDrops(user, onLocal) {
   const mine = new Map();
-  for (const d of await local.all()) mine.set(d.slug, d);
+  for (const d of await local.all().catch(() => [])) mine.set(d.slug, d);
   const sorted = () => [...mine.values()].sort((a, b) => b.createdAt - a.createdAt);
   onLocal && onLocal(sorted());
-  const jobs = Object.keys(keys()).filter((s) => !mine.has(s)).map((s) =>
-    api(`?slug=${s}&owner=1`, { drop: s }).then((d) => mine.set(s, d)).catch((e) => { if (e.status === 404) dropKey(s); })
+  const jobs = guestSlugs().filter((s) => !mine.has(s)).map((s) =>
+    cloud.stats(s).then((r) => { if (r.status === 'ok' && r.d.slug) mine.set(s, { ...r.d, storage: 'cloud', guest: true }); else if (r.status === 'missing') dropGuest(s); })
   );
-  if (user) jobs.push(api('?mine=1').then((r) => r.drops.forEach((d) => mine.set(d.slug, d))).catch(() => {}));
+  if (user) jobs.push(cloud.mine().then((list) => list.forEach((d) => mine.set(d.slug, d))).catch((e) => console.warn(e)));
   await Promise.all(jobs);
   return sorted();
 }

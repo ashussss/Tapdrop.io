@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import { QrCode, Lock, Eye, Timer, Link2, Copy, Check, Download, RefreshCw, Search } from 'lucide-react';
-import { cleanSlug, slugTaken } from '../lib/store.js';
+import { cleanSlug, slugTaken, dropStats } from '../lib/store.js';
 import { SITE_URL } from './content.js';
 
 // Five small, fully client-side tools that live in the footer.
@@ -159,12 +159,10 @@ function TrackerTool() {
     if (slug.length < 3) { setState({ status: 'error', msg: 'Paste a Tapdrop link like tapdrop.io/d/your-name.' }); return; }
     setState({ status: 'loading' });
     try {
-      const r = await fetch(`/api/drops?slug=${encodeURIComponent(slug)}`);
-      const d = await r.json().catch(() => ({}));
-      if (r.status === 404) return setState({ status: 'error', msg: `No link called "${slug}" was found.` });
-      if (r.status === 410) return setState({ status: 'ok', slug, d: { title: d.title, expired: true } });
-      if (!r.ok) return setState({ status: 'error', msg: d.error || 'Could not check that link right now.' });
-      setState({ status: 'ok', slug, d });
+      const r = await dropStats(slug);
+      if (r.status === 'missing') return setState({ status: 'error', msg: `No link called "${slug}" was found.` });
+      if (r.status !== 'ok') return setState({ status: 'error', msg: r.msg || 'Could not check that link right now.' });
+      setState({ status: 'ok', slug, d: r.d });
     } catch {
       setState({ status: 'error', msg: 'Could not reach Tapdrop. Check your connection and try again.' });
     }

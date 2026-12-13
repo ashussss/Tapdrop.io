@@ -52,7 +52,7 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
     if (busy) return;
     setErr('');
     if (!files.length) return setErr('Add a file first.');
-    if (overPro) return setErr('Each file can be at most 100 MB for now.');
+    if (overPro) return setErr('Each file can be at most 25 MB for now.');
     if (overFree) return setErr(`Free links hold up to 5 MB. This is ${fmtBytes(total)}.`);
     if (!user && !skipAuth) return setAskAuth(true);
     setAskAuth(false);
