@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { ChevronDown, Menu, X, Download, Check } from 'lucide-react';
 import { Link } from '../lib/router.jsx';
+import FooterTools from './FooterTools.jsx';
 import { useAuth } from '../lib/auth.jsx';
 import { FOOTER, PLANS, BRAND, SUPPORT_EMAIL, TOOL_PAGES, USE_CASE_PAGES, SITE_URL } from './content.js';
 
@@ -91,6 +92,10 @@ export function Nav() {
 export function Footer() {
   return (
     <footer className="border-t border-line bg-[#070708] mt-24">
+      <div className="mx-auto max-w-6xl px-4 pt-14">
+        <FooterTools />
+        <div className="mt-10 pb-8 border-b border-line"><AskAi /></div>
+      </div>
       <div className="mx-auto max-w-6xl px-4 py-14 grid gap-10 lg:grid-cols-[1.3fr_repeat(5,1fr)]">
         <div className="space-y-4">
           <Logo />
@@ -207,14 +212,14 @@ export function PricingCards({ compact = false }) {
       <div className="flex justify-center mb-8">
         <div className="inline-flex rounded-full border border-line bg-surface p-1 text-sm">
           <button onClick={() => setYearly(false)} className={`px-4 py-1.5 rounded-full ${!yearly ? 'bg-white text-ink font-semibold' : 'text-zinc-400'}`}>Monthly</button>
-          <button onClick={() => setYearly(true)} className={`px-4 py-1.5 rounded-full ${yearly ? 'bg-white text-ink font-semibold' : 'text-zinc-400'}`}>Yearly <span className="text-lime">−50%</span></button>
+          <button onClick={() => setYearly(true)} className={`px-4 py-1.5 rounded-full ${yearly ? 'bg-white text-ink font-semibold' : 'text-zinc-400'}`}>Yearly <span className="text-lime">−44%</span></button>
         </div>
       </div>
       <div className="grid gap-5 md:grid-cols-3 max-w-5xl mx-auto">
         <div className="rounded-3xl border border-line bg-surface p-7 flex flex-col">
           <h3 className="font-display text-xl font-bold text-white">Free</h3>
           <p className="mt-1 text-zinc-400 text-sm">For the odd file. No card.</p>
-          <p className="mt-6 font-display text-5xl font-extrabold text-white">$0</p>
+          <p className="mt-6 font-display text-5xl font-extrabold text-white">₹0</p>
           <ul className="mt-6 space-y-2.5 text-sm text-zinc-300 flex-1">
             {['5 MB of uploads', 'Passwords, expiry and open limits', 'Custom link names', 'QR code for every link', 'Open tracking'].map(tick)}
           </ul>
@@ -224,8 +229,8 @@ export function PricingCards({ compact = false }) {
           <span className="absolute -top-3 left-7 rounded-full bg-lime px-3 py-0.5 text-xs font-bold text-ink">Most picked</span>
           <h3 className="font-display text-xl font-bold text-white">Pro</h3>
           <p className="mt-1 text-zinc-400 text-sm">For people who send work every week.</p>
-          <p className="mt-6 font-display text-5xl font-extrabold text-white">${yearly ? pro.perMonth : pro.price}<span className="text-lg text-zinc-400 font-medium">/mo</span></p>
-          <p className="text-xs text-zinc-500 mt-1">{yearly ? `$${PLANS.yearly.price} billed yearly` : 'Billed monthly, cancel anytime'}</p>
+          <p className="mt-6 font-display text-5xl font-extrabold text-white">₹{yearly ? pro.perMonth : pro.price}<span className="text-lg text-zinc-400 font-medium">/mo</span></p>
+          <p className="text-xs text-zinc-500 mt-1">{yearly ? `₹${PLANS.yearly.price.toLocaleString('en-IN')} billed yearly` : 'Billed monthly, cancel anytime'}</p>
           <ul className="mt-6 space-y-2.5 text-sm text-zinc-300 flex-1">
             {['Unlimited links', '200 GB storage', 'Files up to 10 GB each', 'HTML page hosting', 'Everything in Free'].map(tick)}
           </ul>
@@ -234,7 +239,7 @@ export function PricingCards({ compact = false }) {
         <div className="rounded-3xl border border-line bg-surface p-7 flex flex-col">
           <h3 className="font-display text-xl font-bold text-white">Lifetime</h3>
           <p className="mt-1 text-zinc-400 text-sm">Pay once, keep Pro.</p>
-          <p className="mt-6 font-display text-5xl font-extrabold text-white">${PLANS.lifetime.price}</p>
+          <p className="mt-6 font-display text-5xl font-extrabold text-white">₹{PLANS.lifetime.price}</p>
           <p className="text-xs text-zinc-500 mt-1">One payment</p>
           <ul className="mt-6 space-y-2.5 text-sm text-zinc-300 flex-1">
             {['Everything in Pro', 'No renewals, ever', 'Early access to new features'].map(tick)}
@@ -242,7 +247,7 @@ export function PricingCards({ compact = false }) {
           <Link to="/signup?plan=lifetime" className="btn-ghost mt-8 w-full">Get Lifetime</Link>
         </div>
       </div>
-      {!compact && <p className="text-center text-xs text-zinc-500 mt-6">Prices in USD. 14-day refund on your first payment.</p>}
+      {!compact && <p className="text-center text-xs text-zinc-500 mt-6">Prices in INR. 14-day refund on your first payment.</p>}
     </div>
   );
 }
@@ -272,7 +277,6 @@ export function FinalCta({ title = 'Your file. One link. A few seconds.' }) {
         <p className="mt-4 text-lg text-ink/70">Free to start. Nothing for your recipients to install.</p>
         <Link to="/#upload" className="mt-8 inline-flex rounded-full bg-ink px-7 py-3.5 font-semibold text-white hover:bg-black">Drop a file now</Link>
       </div>
-      <div className="mt-8"><AskAi /></div>
     </section>
   );
 }
