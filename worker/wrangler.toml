@@ -11,8 +11,8 @@ compatibility_date = "2026-12-01"
 # bucket_name = "tapdrop-files"
 
 [vars]
-B2_BUCKET = "tapdrop-files"
-B2_REGION = "us-west-004"
+B2_BUCKET = "tapdrop-files-ashu"
+B2_REGION = "us-east-005"
 FIREBASE_PROJECT = "tapdropio"
 # Sites allowed to call the worker from a browser (comma separated).
 ALLOWED_ORIGINS = "https://tapdrop-dusky.vercel.app,https://tapdrop.in,https://www.tapdrop.in,http://localhost:5173,http://localhost:4173"
