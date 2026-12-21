@@ -2,18 +2,24 @@ import React, { useEffect, useState } from 'react';
 import { Lock, Download, Clock, FileQuestion, Loader2 } from 'lucide-react';
 import { openDrop, kindOf } from '../lib/store.js';
 import { Link } from '../lib/router.jsx';
+import { useAuth } from '../lib/auth.jsx';
+import { savedTxn } from '../lib/paid.js';
 import { LogoMark, fmtBytes } from './ui.jsx';
+import Paywall from './Paywall.jsx';
 
 export default function Viewer({ slug }) {
   const [state, setState] = useState({ status: 'loading' });
   const [pw, setPw] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const { ready, user } = useAuth();
 
   useEffect(() => {
     document.querySelector('meta[name=robots]')?.setAttribute('content', 'noindex, nofollow');
-    openDrop(slug).then((r) => { setState(r); if (r.drop?.title) document.title = `${r.drop.title} · Tapdrop`; });
-  }, [slug]);
+    if (!ready) return; // wait for sign-in state so the seller skips their own paywall
+    // A buyer who already paid on this device goes straight to the file.
+    openDrop(slug, undefined, { unlocked: !!savedTxn(slug) }).then((r) => { setState(r); if (r.drop?.title) document.title = `${r.drop.title} · Tapdrop`; });
+  }, [slug, ready, user?.uid]);
 
   const { status, drop } = state;
   if (status === 'loading') return <Shell><Loader2 className="mx-auto animate-spin text-lime" /></Shell>;
@@ -32,6 +38,7 @@ export default function Viewer({ slug }) {
       <p className="mt-2 text-zinc-400">Ask the sender for a fresh one.</p>
     </Shell>
   );
+  if (status === 'paywall') return <Paywall slug={slug} drop={drop} onUnlocked={setState} />;
   if (status === 'locked' || status === 'wrong') return (
     <Shell>
       <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-lime text-ink"><Lock /></div>

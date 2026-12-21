@@ -6,9 +6,20 @@
 //                              you need the prefix to fetch them.
 //   public link:   prefix = random key stored in the drop doc
 //   password link: prefix = sha256(slug:password), never stored in a readable place
+//   paid link:     prefix = random key in drops/{slug}/paid/key (see the TRUST-BASED note below)
+// drops/{slug}/payments/{utr}  one doc per buyer payment claim (owner can read them)
+//
+// TRUST-BASED PAYMENTS (no server verification yet):
+// a buyer pays the seller over UPI, then types the 12-digit UPI reference (UTR).
+// We record it and unlock the file straight away. Nothing checks with a bank or a
+// payment gateway that the money arrived, and paid/key is readable by anyone who
+// knows where to look, so a determined person can skip the paywall. Each UTR can
+// only be used once per link (Firestore refuses a second create of the same id).
+// To make this real: verify payments on a server (Razorpay/Cashfree webhook or
+// Vercel function with firebase-admin) and only then hand out the key.
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, collection, query, where, getDocs,
-  Bytes, increment
+  Bytes, increment, orderBy
 } from 'firebase/firestore';
 import { app, auth } from './firebase.js';
 
@@ -77,10 +88,16 @@ export async function exists(slug) {
   catch (e) { if ((e.code || '').includes('permission-denied')) return true; throw friendly(e); }
 }
 
-/** opts: { slug, title, password, expiresAt, maxViews, kind } */
+const paidFields = (paid) => paid
+  ? { isPaid: true, price: paid.price, priceInr: paid.priceInr, currency: 'USD', sellerUpi: paid.sellerUpi, sellerName: String(paid.sellerName || '').slice(0, 60) }
+  : { isPaid: false, price: null, priceInr: null, currency: null, sellerUpi: null, sellerName: null };
+
+/** opts: { slug, title, password, expiresAt, maxViews, kind, paid?: { price, priceInr, sellerUpi, sellerName } } */
 export async function create(files, opts, onProgress) {
   const owner = uid();
   const slug = opts.slug;
+  if (opts.paid && !owner) throw new Error('Sign in to sell a file, so you can see who paid.');
+  if (opts.paid && opts.password) throw new Error('A paid link cannot also have a password.');
   const prefix = opts.password ? await passwordPrefix(slug, opts.password) : randomKey();
   // Claim the name first so two uploads cannot take the same link.
   const base = {
@@ -88,7 +105,8 @@ export async function create(files, opts, onProgress) {
     title: String(opts.title || (files.length === 1 ? files[0].name : `${files.length} files`)).slice(0, 200),
     kind: opts.kind || (files.length > 1 ? 'album' : 'file'),
     hasPassword: !!opts.password,
-    key: opts.password ? null : prefix,
+    key: opts.password || opts.paid ? null : prefix,
+    ...paidFields(opts.paid),
     expiresAt: opts.expiresAt || null,
     maxViews: opts.maxViews || null,
     views: 0,
@@ -106,6 +124,7 @@ export async function create(files, opts, onProgress) {
   }
   try {
     if (owner) await setDoc(doc(db(), 'drops', slug, 'private', 'key'), { prefix, ownerUid: owner });
+    if (opts.paid) await setDoc(doc(db(), 'drops', slug, 'paid', 'key'), { prefix, ownerUid: owner });
     const meta = await writeFiles(slug, prefix, files, 0, onProgress, owner);
     const pub = { files: meta, ready: true };
     if (owner) await updateDoc(doc(db(), 'drops', slug), pub);
@@ -128,8 +147,13 @@ async function readFile(prefix, f) {
   return URL.createObjectURL(new Blob(parts, { type: f.type || 'application/octet-stream' }));
 }
 
-/** Returns { status: 'ok'|'locked'|'wrong'|'expired'|'missing', drop } and counts the open. */
-export async function open(slug, password) {
+const filesInfo = (d) => ({ ...d, files: d.files.map(({ name, size, type }) => ({ name, size, type })) });
+
+/**
+ * Returns { status: 'ok'|'locked'|'wrong'|'paywall'|'expired'|'missing', drop } and counts the open.
+ * opts.unlocked: the buyer has already recorded a payment for this paid link.
+ */
+export async function open(slug, password, opts = {}) {
   let snap;
   try { snap = await getDoc(doc(db(), 'drops', slug)); }
   catch (e) {
@@ -141,8 +165,17 @@ export async function open(slug, password) {
   if (!d.ready) return { status: 'missing' };
   if ((d.expiresAt && Date.now() > d.expiresAt) || (d.maxViews && d.views >= d.maxViews)) return { status: 'expired', drop: d };
   let prefix = d.key;
+  if (d.isPaid) {
+    const isOwner = !!uid() && d.ownerUid === uid();
+    if (!isOwner && !opts.unlocked) return { status: 'paywall', drop: filesInfo(d) };
+    try {
+      const k = await getDoc(doc(db(), 'drops', slug, isOwner ? 'private' : 'paid', 'key'));
+      if (!k.exists()) return { status: 'missing' };
+      prefix = k.data().prefix;
+    } catch (e) { return { status: 'missing', error: friendly(e).message }; }
+  }
   if (d.hasPassword) {
-    if (!password) return { status: 'locked', drop: { ...d, files: d.files.map(({ name, size, type }) => ({ name, size, type })) } };
+    if (!password) return { status: 'locked', drop: filesInfo(d) };
     prefix = await passwordPrefix(slug, password);
     const first = d.files[0];
     if (first) {
@@ -153,6 +186,47 @@ export async function open(slug, password) {
   const files = await Promise.all(d.files.map(async (f) => ({ ...f, url: await readFile(prefix, f) })));
   updateDoc(doc(db(), 'drops', slug), { views: increment(1), lastViewedAt: Date.now() }).catch(() => {});
   return { status: 'ok', drop: { ...d, files, storage: 'cloud' } };
+}
+
+/**
+ * Buyer records a UPI payment for a paid link, then gets the files.
+ * TRUST-BASED: the UTR is stored, not verified (see the note at the top of this file).
+ */
+export async function pay(slug, { txn, buyerUpi }) {
+  const s = await getDoc(doc(db(), 'drops', slug));
+  if (!s.exists() || !s.data().isPaid) throw new Error('This link is not for sale.');
+  const d = s.data();
+  try {
+    await setDoc(doc(db(), 'drops', slug, 'payments', txn), {
+      txn,
+      buyerUpi: String(buyerUpi).trim().toLowerCase().slice(0, 300),
+      amountInr: d.priceInr,
+      priceUsd: d.price,
+      createdAt: Date.now(),
+      verified: false
+    });
+  } catch (e) {
+    if ((e.code || '').includes('permission-denied')) throw new Error('This transaction ID was already used for this link, or it is not valid.');
+    throw friendly(e);
+  }
+  return open(slug, null, { unlocked: true });
+}
+
+/** Payments buyers recorded for one of the owner's paid links, newest first. */
+export async function payments(slug) {
+  const s = await getDocs(query(collection(db(), 'drops', slug, 'payments'), orderBy('createdAt', 'desc')));
+  return s.docs.map((x) => x.data());
+}
+
+/** Owner turns selling on (paid = { price, priceInr, sellerUpi, sellerName }) or off (paid = null). */
+export async function setPrice(drop, paid) {
+  if (paid && drop.hasPassword) throw new Error('Remove the password first. A paid link cannot also have a password.');
+  const prefix = await ownerPrefix(drop.slug);
+  if (paid) await setDoc(doc(db(), 'drops', drop.slug, 'paid', 'key'), { prefix, ownerUid: uid() });
+  const p = { ...paidFields(paid), key: paid ? null : prefix };
+  await updateDoc(doc(db(), 'drops', drop.slug), p);
+  if (!paid) await deleteDoc(doc(db(), 'drops', drop.slug, 'paid', 'key')).catch(() => {});
+  return { ...drop, ...p };
 }
 
 /** Public stats for the footer tracker. Does not count as an open. */
@@ -190,6 +264,7 @@ export async function update(drop, patch) {
   if ('maxViews' in patch) p.maxViews = Number(patch.maxViews) || null;
   if ('title' in patch) p.title = String(patch.title).slice(0, 200);
   if ('password' in patch) {
+    if (patch.password && drop.isPaid) throw new Error('Take the price off first. A paid link cannot also have a password.');
     // Re-key every chunk under the new prefix, then drop the old ones.
     const old = await ownerPrefix(slug);
     const next = patch.password ? await passwordPrefix(slug, patch.password) : randomKey();
@@ -201,10 +276,11 @@ export async function update(drop, patch) {
         }
       }
       await setDoc(doc(db(), 'drops', slug, 'private', 'key'), { prefix: next, ownerUid: uid() });
+      if (drop.isPaid) await setDoc(doc(db(), 'drops', slug, 'paid', 'key'), { prefix: next, ownerUid: uid() });
       await deleteChunks(old, drop.files);
     }
     p.hasPassword = !!patch.password;
-    p.key = patch.password ? null : next;
+    p.key = patch.password || drop.isPaid ? null : next;
   }
   await updateDoc(doc(db(), 'drops', slug), p);
   return { ...drop, ...p };
@@ -224,6 +300,11 @@ export async function replace(drop, files, append) {
 export async function remove(drop) {
   const prefix = await ownerPrefix(drop.slug);
   await deleteChunks(prefix, drop.files);
+  if (drop.isPaid || drop.price) {
+    const pays = await getDocs(collection(db(), 'drops', drop.slug, 'payments')).catch(() => null);
+    for (const x of pays?.docs || []) await deleteDoc(x.ref);
+    await deleteDoc(doc(db(), 'drops', drop.slug, 'paid', 'key')).catch(() => {});
+  }
   await deleteDoc(doc(db(), 'drops', drop.slug, 'private', 'key'));
   await deleteDoc(doc(db(), 'drops', drop.slug));
 }

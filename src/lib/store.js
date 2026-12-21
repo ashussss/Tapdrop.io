@@ -88,7 +88,7 @@ export async function slugTaken(slug) {
   try { return await cloud.exists(slug); } catch { return false; }
 }
 
-/** files: File[]; opts: { slug, title, password, expiresAt, maxViews, kind } */
+/** files: File[]; opts: { slug, title, password, expiresAt, maxViews, kind, paid } */
 export async function createDrop(files, opts, onProgress = () => {}) {
   let slug = opts.slug;
   if (slug) {
@@ -110,7 +110,7 @@ async function withLocalUrls(l) {
 }
 
 /** Viewer lookup. Returns { status: 'ok'|'locked'|'wrong'|'expired'|'missing', drop }. */
-export async function openDrop(slug, password) {
+export async function openDrop(slug, password, opts) {
   const l = await local.get(slug).catch(() => null);
   if (l) {
     if ((l.expiresAt && Date.now() > l.expiresAt) || (l.maxViews && l.views >= l.maxViews)) return { status: 'expired', drop: l };
@@ -121,8 +121,13 @@ export async function openDrop(slug, password) {
     await local.put({ ...l, views: (l.views || 0) + 1, lastViewedAt: Date.now() });
     return { status: 'ok', drop: await withLocalUrls(l) };
   }
-  return cloud.open(slug, password);
+  return cloud.open(slug, password, opts);
 }
+
+// ---------- paid links (UPI, trust-based for now; see cloud.js) ----------
+export const payForDrop = (slug, claim) => cloud.pay(slug, claim);
+export const dropPayments = (slug) => cloud.payments(slug);
+export const setDropPrice = (drop, paid) => cloud.setPrice(drop, paid);
 
 export const dropStats = (slug) => cloud.stats(slug);
 

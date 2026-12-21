@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Copy, Check, Trash2, Eye, Lock, Clock, ExternalLink, RefreshCw, Plus, QrCode, LogOut, Crown } from 'lucide-react';
+import { Copy, Check, Trash2, Eye, Lock, Clock, ExternalLink, RefreshCw, Plus, QrCode, LogOut, Crown, IndianRupee, ChevronDown } from 'lucide-react';
 import { useAuth } from '../lib/auth.jsx';
-import { listMyDrops, deleteDrop, replaceFiles, linkFor, updateDrop } from '../lib/store.js';
+import { listMyDrops, deleteDrop, replaceFiles, linkFor, updateDrop, dropPayments, setDropPrice } from '../lib/store.js';
+import { fmtUsd, fmtInr, toInr, cleanPrice, validUpi } from '../lib/paid.js';
 import { Link, navigate } from '../lib/router.jsx';
 import UploadWidget from './UploadWidget.jsx';
 import { Qr, fmtBytes } from './ui.jsx';
@@ -93,6 +94,7 @@ function Row({ d, onChange }) {
             {d.expiresAt && <span className="inline-flex items-center gap-1"><Clock size={11} />{Date.now() > d.expiresAt ? 'Expired' : `Expires ${new Date(d.expiresAt).toLocaleDateString()}`}</span>}
             {d.maxViews && <span>{d.views}/{d.maxViews} opens</span>}
             {d.storage === 'local' && <span className="text-amber-300">This browser only</span>}
+            {d.isPaid && <span className="inline-flex items-center gap-1 text-lime"><IndianRupee size={11} />Selling for {fmtUsd(d.price)} ({fmtInr(d.priceInr)})</span>}
           </div>
         </div>
         <div className="text-center px-3">
@@ -105,6 +107,19 @@ function Row({ d, onChange }) {
           <IconBtn title="Open" onClick={() => window.open(url, '_blank')}><ExternalLink size={16} /></IconBtn>
           <IconBtn title="Replace file (same link)" onClick={() => fileRef.current.click()}><RefreshCw size={16} className={busy ? 'animate-spin' : ''} /></IconBtn>
           <IconBtn title="Add files" onClick={() => appendRef.current.click()}><Plus size={16} /></IconBtn>
+          {d.storage !== 'local' && !d.guest && <IconBtn title={d.isPaid ? 'Change price' : 'Sell on UPI'} onClick={() => {
+            const v = prompt(d.isPaid ? `Price in USD (now ${fmtUsd(d.price)}). Leave empty to stop selling:` : 'Sell this link. Price in USD (for example 5):', d.isPaid ? String(d.price) : '5');
+            if (v === null) return;
+            if (!v.trim()) return act(() => setDropPrice(d, null));
+            const usd = cleanPrice(v);
+            if (!usd) return alert('Price must be between $0.01 and $500.');
+            let upi = d.sellerUpi || localStorage.getItem('td_seller_upi') || '';
+            upi = prompt('UPI ID you get paid on:', upi);
+            if (upi === null) return;
+            if (!validUpi(upi)) return alert('That does not look like a UPI ID (name@bank).');
+            localStorage.setItem('td_seller_upi', upi.trim());
+            act(() => setDropPrice(d, { price: usd, priceInr: toInr(usd), sellerUpi: upi.trim(), sellerName: d.sellerName || '' }));
+          }}><IndianRupee size={16} /></IconBtn>}
           <IconBtn title="Password" onClick={() => {
             const pw = prompt(d.hasPassword ? 'New password (leave empty to remove):' : 'Set a password:');
             if (pw === null) return;
@@ -116,6 +131,50 @@ function Row({ d, onChange }) {
         </div>
       </div>
       {qr && <div className="mt-4 flex justify-center"><Qr value={url} size={160} download={d.slug} /></div>}
+      {(d.isPaid || d.price) && d.storage !== 'local' && !d.guest && <Payments d={d} />}
+    </div>
+  );
+}
+
+// Payments buyers recorded for a paid link. TRUST-BASED: these are what buyers typed,
+// not bank-confirmed, so the seller should match each reference with their UPI app.
+function Payments({ d }) {
+  const [list, setList] = useState(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => { dropPayments(d.slug).then(setList).catch(() => setList([])); }, [d.slug]);
+  const sum = (list || []).reduce((a, p) => a + (p.amountInr || 0), 0);
+  return (
+    <div className="mt-4 rounded-xl border border-line bg-ink">
+      <button onClick={() => setOpen(!open)} className="flex w-full items-center justify-between px-4 py-2.5 text-sm">
+        <span className="text-zinc-300">
+          <IndianRupee size={13} className="inline -mt-0.5 text-lime" /> {list === null ? 'Loading payments…' : `${list.length} payment${list.length === 1 ? '' : 's'} recorded · ${fmtInr(sum)}`}
+        </span>
+        <ChevronDown size={16} className={`text-zinc-500 transition ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && list && (
+        <div className="border-t border-line px-4 py-3 text-sm">
+          {list.length === 0 ? <p className="text-zinc-500">No payments yet. Share the link to start selling.</p> : (
+            <>
+              <div className="overflow-auto">
+                <table className="w-full text-left">
+                  <thead className="text-[11px] uppercase tracking-wider text-zinc-500"><tr><th className="py-1 pr-4">UPI reference</th><th className="py-1 pr-4">Buyer UPI</th><th className="py-1 pr-4">Amount</th><th className="py-1">When</th></tr></thead>
+                  <tbody>
+                    {list.map((p) => (
+                      <tr key={p.txn} className="border-t border-line/60 text-zinc-200">
+                        <td className="py-1.5 pr-4 font-mono">{p.txn}</td>
+                        <td className="py-1.5 pr-4">{p.buyerUpi}</td>
+                        <td className="py-1.5 pr-4">{fmtInr(p.amountInr)}</td>
+                        <td className="py-1.5 text-zinc-500 whitespace-nowrap">{new Date(p.createdAt).toLocaleString()}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-2 text-xs text-amber-200/80">These are what buyers typed. Check each reference against your UPI app or bank statement.</p>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }
