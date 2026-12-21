@@ -10,10 +10,10 @@ const EXPIRY = [
 ];
 const EXP_MS = { '1h': 3600e3, '1d': 864e5, '7d': 6048e5, '30d': 2592e6 };
 
-export default function UploadWidget({ initialTab = 'upload', accept, compact = false }) {
+export default function UploadWidget({ initialTab = 'upload', accept, compact = false, initialFiles }) {
   const { user, isPro, google, login, signup } = useAuth();
   const [tab, setTab] = useState(initialTab);
-  const [files, setFiles] = useState([]);
+  const [files, setFiles] = useState(() => initialFiles || []);
   const [drag, setDrag] = useState(false);
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
