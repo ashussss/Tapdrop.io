@@ -88,7 +88,7 @@ export async function slugTaken(slug) {
   try { return await cloud.exists(slug); } catch { return false; }
 }
 
-/** files: File[]; opts: { slug, title, password, expiresAt, maxViews, kind } */
+/** files: File[]; opts: { slug, title, password, expiresAt, maxViews, maxDownloads, kind } */
 export async function createDrop(files, opts, onProgress = () => {}) {
   let slug = opts.slug;
   if (slug) {
@@ -125,6 +125,8 @@ export async function openDrop(slug, password) {
 }
 
 export const dropStats = (slug) => cloud.stats(slug);
+export const takeDownload = (drop) => cloud.takeDownload(drop);
+export const downloadsLeft = cloud.downloadsLeft;
 
 export async function updateDrop(drop, patch) {
   if (drop.storage === 'local') {

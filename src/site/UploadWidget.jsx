@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { UploadCloud, Mic, Images, X, Lock, Clock, Eye, Link2, Copy, Check, ExternalLink, Square, Share2, Loader2, FileIcon } from 'lucide-react';
+import { UploadCloud, Mic, Images, X, Lock, Clock, Eye, Link2, Copy, Check, ExternalLink, Square, Share2, Loader2, FileIcon, Flame, Hash, Download, Infinity as InfinityIcon } from 'lucide-react';
 import { useAuth, authError } from '../lib/auth.jsx';
 import { createDrop, cleanSlug, slugTaken, linkFor, FILE_LIMIT, GUEST_LIMIT, quotaFor, storageUsed, isCloud } from '../lib/store.js';
 import { Link } from '../lib/router.jsx';
@@ -19,6 +19,9 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
   const [password, setPassword] = useState('');
   const [expiry, setExpiry] = useState('never');
   const [maxViews, setMaxViews] = useState('');
+  // Download limit: 'none' (anyone, any number of times), 'once' (burn link) or 'some' (pick a number).
+  const [dlMode, setDlMode] = useState('none');
+  const [dlCount, setDlCount] = useState('5');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -66,6 +69,8 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
         }
       } catch { /* if the check fails, let the upload try */ }
     }
+    const maxDownloads = dlMode === 'once' ? 1 : dlMode === 'some' ? Math.floor(Number(dlCount)) : null;
+    if (dlMode === 'some' && !(maxDownloads >= 1 && maxDownloads <= 10000)) return setErr('Type how many downloads you want to allow (a number from 1 to 10000).');
     let slug = cleanSlug(name);
     if (name && slug.length < 3) return setErr('Link names need at least 3 letters or numbers.');
     setBusy(true);
@@ -77,8 +82,9 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
         title: tab === 'voice' ? 'Voice note' : undefined,
         password: password || null,
         expiresAt: EXP_MS[expiry] ? Date.now() + EXP_MS[expiry] : null,
-        maxViews: Number(maxViews) > 0 ? Number(maxViews) : null,
-        }, setProgress);
+        maxViews: !maxDownloads && Number(maxViews) > 0 ? Number(maxViews) : null,
+        maxDownloads
+      }, setProgress);
       setResult(drop);
     } catch (e) {
       setErr(e.message || 'Upload failed. Try again.');
@@ -87,7 +93,7 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
   }
 
   function reset() {
-    setFiles([]); setName(''); setPassword(''); setExpiry('never'); setMaxViews(''); setResult(null); setProgress(0); setErr('');
+    setFiles([]); setName(''); setPassword(''); setExpiry('never'); setMaxViews(''); setDlMode('none'); setDlCount('5'); setResult(null); setProgress(0); setErr('');
   }
 
   if (result) return <ResultCard drop={result} onAgain={reset} />;
@@ -144,10 +150,17 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
                   {EXPIRY.map(([v, l]) => <option key={v} value={v} className="bg-ink">{l}</option>)}
                 </select>
               </Field>
-              <Field icon={Eye} label="Max opens (optional)">
-                <input type="number" min="1" value={maxViews} onChange={(e) => setMaxViews(e.target.value)} placeholder="Unlimited" className="inp" />
-              </Field>
+              {dlMode === 'none' ? (
+                <Field icon={Eye} label="Max opens (optional)">
+                  <input type="number" min="1" value={maxViews} onChange={(e) => setMaxViews(e.target.value)} placeholder="Unlimited" className="inp" />
+                </Field>
+              ) : (
+                <div className="rounded-xl border border-line bg-ink px-3 py-2 text-xs text-zinc-500 flex items-center">
+                  Opening the page is free. Only downloads are counted.
+                </div>
+              )}
             </div>
+            <DownloadLimit mode={dlMode} setMode={setDlMode} count={dlCount} setCount={setDlCount} />
             {overFree && (
               <p className="rounded-xl bg-amber-400/10 border border-amber-400/30 px-3 py-2 text-sm text-amber-200">
                 {fmtBytes(total)} is over your {fmtBytes(quota)} plan. <Link to="/pricing" className="underline font-semibold">Pro</Link> gives you 10 GB.
@@ -171,6 +184,50 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
       </div>
 
       {askAuth && <AuthPrompt onClose={() => setAskAuth(false)} onGuest={() => publish(true)} google={google} login={login} signup={signup} after={() => publish(true)} />}
+    </div>
+  );
+}
+
+// "How many times can people download it?" Three big, plain choices.
+function DownloadLimit({ mode, setMode, count, setCount }) {
+  const n = Math.floor(Number(count)) || 0;
+  const choices = [
+    ['none', 'No limit', InfinityIcon],
+    ['once', 'Just once', Flame],
+    ['some', 'Pick a number', Hash]
+  ];
+  return (
+    <div className={`rounded-xl border px-3 py-3 ${mode === 'once' ? 'border-orange-500/50 bg-orange-500/5' : 'border-line bg-ink'}`}>
+      <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-zinc-500"><Download size={12} />How many times can people download it?</p>
+      <div className="mt-2 grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Download limit">
+        {choices.map(([id, label, I]) => (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={mode === id}
+            onClick={() => setMode(id)}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm font-medium transition ${
+              mode === id
+                ? id === 'once' ? 'bg-orange-500 text-white' : 'bg-lime text-ink'
+                : 'border border-line text-zinc-300 hover:text-white hover:border-zinc-500'
+            }`}
+          >
+            <I size={15} />{label}
+          </button>
+        ))}
+      </div>
+      {mode === 'some' && (
+        <div className="mt-2 flex items-center gap-2">
+          <input type="number" min="1" max="10000" inputMode="numeric" value={count} onChange={(e) => setCount(e.target.value)} className="inp-box !w-24 !py-1.5 text-center" aria-label="Number of downloads" />
+          <span className="text-sm text-zinc-300">download{n === 1 ? '' : 's'}</span>
+        </div>
+      )}
+      <p className={`mt-2 text-sm ${mode === 'once' ? 'text-orange-200' : 'text-zinc-400'}`}>
+        {mode === 'none' && 'Anyone with the link can download it, as many times as they want.'}
+        {mode === 'once' && 'Burn link: the first person to download it gets it. Then the link stops working forever, for everyone.'}
+        {mode === 'some' && (n >= 1 ? `The link works for ${n} download${n === 1 ? '' : 's'}. After that, it stops working.` : 'Type a number, like 5.')}
+      </p>
     </div>
   );
 }
@@ -266,6 +323,12 @@ export function ResultCard({ drop, onAgain }) {
       <div className="mx-auto mb-2 grid h-12 w-12 place-items-center rounded-full bg-lime text-ink"><Check /></div>
       <h3 className="font-display text-2xl font-extrabold text-white">Your link is live</h3>
       <p className="text-sm text-zinc-400">{drop.files.length} file{drop.files.length > 1 ? 's' : ''}{drop.hasPassword ? ' · password on' : ''}{drop.expiresAt ? ` · expires ${new Date(drop.expiresAt).toLocaleDateString()}` : ''}{drop.maxViews ? ` · ${drop.maxViews} opens max` : ''}</p>
+      {drop.maxDownloads === 1 && (
+        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-orange-500/15 px-3 py-1 text-sm font-medium text-orange-200"><Flame size={14} />Burn link: works for 1 download, then gone forever</p>
+      )}
+      {drop.maxDownloads > 1 && (
+        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-lime/10 px-3 py-1 text-sm font-medium text-lime"><Download size={14} />Works for {drop.maxDownloads} downloads</p>
+      )}
       <div className="mt-5 flex items-center gap-2 rounded-2xl border border-line bg-ink p-2 pl-4">
         <span className="truncate text-left flex-1 text-white font-medium">{url.replace(/^https?:\/\//, '')}</span>
         <button onClick={copy} className="btn-lime px-4 py-2">{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? 'Copied' : 'Copy'}</button>

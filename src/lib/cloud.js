@@ -12,7 +12,7 @@
 //   password link: prefix = sha256(slug:password), never stored in a readable place
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, collection, query, where, getDocs,
-  Bytes, increment
+  Bytes, increment, runTransaction
 } from 'firebase/firestore';
 import { app, auth } from './firebase.js';
 
@@ -126,7 +126,11 @@ export async function exists(slug) {
   catch (e) { if ((e.code || '').includes('permission-denied')) return true; throw friendly(e); }
 }
 
-/** opts: { slug, title, password, expiresAt, maxViews, kind } */
+/** How many more times a link can be downloaded, or null when there is no limit. */
+export const downloadsLeft = (d) => (d?.maxDownloads ? Math.max(0, d.maxDownloads - (d.downloadCount || 0)) : null);
+const usedUp = (d) => (d.expiresAt && Date.now() > d.expiresAt) || (d.maxViews && d.views >= d.maxViews) || downloadsLeft(d) === 0;
+
+/** opts: { slug, title, password, expiresAt, maxViews, maxDownloads, kind } */
 export async function create(files, opts, onProgress) {
   const owner = uid();
   const slug = opts.slug;
@@ -139,7 +143,11 @@ export async function create(files, opts, onProgress) {
     hasPassword: !!opts.password,
     key: opts.password ? null : prefix,
     expiresAt: opts.expiresAt || null,
-    maxViews: opts.maxViews || null,
+    // A download limit replaces the open limit: opening the page must not use up the link.
+    maxViews: opts.maxDownloads ? null : opts.maxViews || null,
+    maxDownloads: opts.maxDownloads || null, // 1 = burn after one download
+    downloadCount: 0,
+    lastDownloadedAt: null,
     views: 0,
     lastViewedAt: null,
     createdAt: Date.now(),
@@ -197,7 +205,7 @@ export async function open(slug, password) {
   if (!snap.exists()) return { status: 'missing' };
   const d = snap.data();
   if (!d.ready) return { status: 'missing' };
-  if ((d.expiresAt && Date.now() > d.expiresAt) || (d.maxViews && d.views >= d.maxViews)) return { status: 'expired', drop: d };
+  if (usedUp(d)) return { status: 'expired', drop: d };
   let prefix = d.key;
   if (d.hasPassword) {
     if (!password) return { status: 'locked', drop: { ...d, files: d.files.map(({ name, size, type }) => ({ name, size, type })) } };
@@ -211,6 +219,12 @@ export async function open(slug, password) {
       if (!probe || !probe.exists()) return { status: 'wrong', drop: d };
     }
   }
+  if (d.maxDownloads) {
+    // Limited links show no previews: getting the file at all counts as a download (see takeDownload).
+    updateDoc(doc(db(), 'drops', slug), { views: increment(1), lastViewedAt: Date.now() }).catch(() => {});
+    const files = d.files.map(({ name, size, type, r2, idx, chunks }) => ({ name, size, type, r2, idx, chunks }));
+    return { status: 'ok', drop: { ...d, key: null, files, prefix, storage: 'cloud' } };
+  }
   const files = await Promise.all(d.files.map(async (f) => {
     const url = await readFile(slug, prefix, f, !!d.maxViews);
     return { ...f, url, downloadUrl: f.r2 && url && !url.startsWith('blob:') ? r2Url(slug, prefix, f.idx ?? 0, true) : url };
@@ -219,13 +233,57 @@ export async function open(slug, password) {
   return { status: 'ok', drop: { ...d, files, storage: 'cloud' } };
 }
 
+/**
+ * Download every file of a link that has a download limit, and use up one download.
+ * Returns { files: [{ name, url }], left } or { gone: true } when the last download was already taken.
+ */
+export async function takeDownload(drop) {
+  const { slug, prefix } = drop;
+  // 1. Get the bytes while the link is still open.
+  const files = [];
+  for (const f of drop.files) {
+    const url = await readFile(slug, prefix, f, true);
+    if (!url) {
+      files.forEach((x) => URL.revokeObjectURL(x.url));
+      return { gone: true };
+    }
+    files.push({ name: f.name, url });
+  }
+  // 2. Count it. The rules only accept "count + 1" while downloads are left, so two people
+  //    can never both take the last one: the slower one is refused and sees "gone".
+  const ref = doc(db(), 'drops', slug);
+  const fail = (gone) => { files.forEach((x) => URL.revokeObjectURL(x.url)); return gone ? { gone: true } : null; };
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const left = await runTransaction(db(), async (tx) => {
+        const s = await tx.get(ref);
+        const d = s.exists() ? s.data() : null;
+        const used = d?.downloadCount || 0;
+        if (!d || !d.maxDownloads || used >= d.maxDownloads) throw Object.assign(new Error('gone'), { code: 'gone' });
+        tx.update(ref, { downloadCount: used + 1, lastDownloadedAt: Date.now() });
+        return d.maxDownloads - used - 1;
+      });
+      return { files, left };
+    } catch (e) {
+      if (e.code === 'gone') return fail(true);
+      if (!(e.code || '').includes('permission-denied')) { fail(); throw friendly(e); }
+      // Refused: either someone else just took the last download, or the count changed under us.
+      const now = await getDoc(ref).then((x) => (x.exists() ? x.data() : null)).catch(() => null);
+      if (!now || downloadsLeft(now) === 0) return fail(true);
+    }
+  }
+  // Still open but every count was refused: the rules in the Firebase console are older than firestore.rules.
+  fail();
+  throw new Error('Downloads cannot be counted right now. Please tell the sender.');
+}
+
 /** Public stats for the footer tracker. Does not count as an open. */
 export async function stats(slug) {
   try {
     const s = await getDoc(doc(db(), 'drops', slug));
     if (!s.exists() || !s.data().ready) return { status: 'missing' };
     const d = s.data();
-    const expired = (d.expiresAt && Date.now() > d.expiresAt) || (d.maxViews && d.views >= d.maxViews);
+    const expired = usedUp(d);
     return { status: 'ok', d: { ...d, expired } };
   } catch (e) {
     if ((e.code || '').includes('permission-denied')) return { status: 'ok', d: { expired: true } };
@@ -252,6 +310,7 @@ export async function update(drop, patch) {
   const p = {};
   if ('expiresAt' in patch) p.expiresAt = Number(patch.expiresAt) || null;
   if ('maxViews' in patch) p.maxViews = Number(patch.maxViews) || null;
+  if ('maxDownloads' in patch) p.maxDownloads = Number(patch.maxDownloads) || null;
   if ('title' in patch) p.title = String(patch.title).slice(0, 200);
   if ('password' in patch) {
     // Re-key every chunk under the new prefix, then drop the old ones.

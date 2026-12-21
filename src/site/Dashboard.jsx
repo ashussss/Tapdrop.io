@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Copy, Check, Trash2, Eye, Lock, Clock, ExternalLink, RefreshCw, Plus, QrCode, LogOut, Crown } from 'lucide-react';
+import { Copy, Check, Trash2, Eye, Lock, Clock, ExternalLink, RefreshCw, Plus, QrCode, LogOut, Crown, Flame, Download } from 'lucide-react';
 import { useAuth } from '../lib/auth.jsx';
 import { listMyDrops, deleteDrop, replaceFiles, linkFor, updateDrop } from '../lib/store.js';
 import { Link, navigate } from '../lib/router.jsx';
@@ -76,7 +76,8 @@ function Row({ d, onChange }) {
   const [busy, setBusy] = useState(false);
   const fileRef = useRef();
   const appendRef = useRef();
-  const expired = (d.expiresAt && Date.now() > d.expiresAt) || (d.maxViews && d.views >= d.maxViews);
+  const burned = d.maxDownloads && (d.downloadCount || 0) >= d.maxDownloads;
+  const expired = (d.expiresAt && Date.now() > d.expiresAt) || (d.maxViews && d.views >= d.maxViews) || burned;
   const size = d.files.reduce((a, f) => a + f.size, 0);
 
   const act = async (fn) => { setBusy(true); try { await fn(); await onChange(); } catch (e) { alert(e.message); } setBusy(false); };
@@ -92,6 +93,8 @@ function Row({ d, onChange }) {
             {d.hasPassword && <span className="inline-flex items-center gap-1"><Lock size={11} />Password</span>}
             {d.expiresAt && <span className="inline-flex items-center gap-1"><Clock size={11} />{Date.now() > d.expiresAt ? 'Expired' : `Expires ${new Date(d.expiresAt).toLocaleDateString()}`}</span>}
             {d.maxViews && <span>{d.views}/{d.maxViews} opens</span>}
+            {d.maxDownloads === 1 && <span className="inline-flex items-center gap-1 text-orange-300"><Flame size={11} />{burned ? 'Burned (downloaded once)' : 'Burn link, not downloaded yet'}</span>}
+            {d.maxDownloads > 1 && <span className="inline-flex items-center gap-1"><Download size={11} />{d.downloadCount || 0}/{d.maxDownloads} downloads{burned ? ' · used up' : ''}</span>}
             {d.storage === 'local' && <span className="text-amber-300">This browser only</span>}
           </div>
         </div>
