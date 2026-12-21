@@ -59,7 +59,7 @@ export default function Viewer({ slug }) {
           <h1 className="font-display text-2xl md:text-3xl font-extrabold text-white break-all">{drop.title}</h1>
           <p className="text-sm text-zinc-500">{drop.files.length} file{album ? 's' : ''} · {fmtBytes(total)} · shared {new Date(drop.createdAt).toLocaleDateString()}</p>
         </div>
-        {!album && drop.files[0]?.url && <a href={drop.files[0].url} download={drop.files[0].name} className="btn-lime"><Download size={16} />Download</a>}
+        {!album && drop.files[0]?.url && <a href={drop.files[0].downloadUrl || drop.files[0].url} download={drop.files[0].name} className="btn-lime"><Download size={16} />Download</a>}
       </div>
       <div className={`mt-6 ${album ? 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3' : ''}`}>
         {drop.files.map((f, i) => <FileView key={i} f={f} album={album} />)}
@@ -81,7 +81,7 @@ function FileView({ f, album }) {
     fetch(f.url).then((r) => r.text()).then((t) => setText(t.slice(0, 400000))).catch(() => setText(false));
   }, [f.url]);
   const box = 'rounded-2xl border border-line bg-surface overflow-hidden';
-  const dl = <a href={f.url} download={f.name} className="text-xs text-zinc-400 hover:text-lime inline-flex items-center gap-1"><Download size={12} />{f.name} · {fmtBytes(f.size)}</a>;
+  const dl = <a href={f.downloadUrl || f.url} download={f.name} className="text-xs text-zinc-400 hover:text-lime inline-flex items-center gap-1"><Download size={12} />{f.name} · {fmtBytes(f.size)}</a>;
 
   if (!f.url) return <div className={`${box} p-6 text-zinc-400`}>File unavailable.</div>;
   if (k === 'image') return (
@@ -114,7 +114,7 @@ function FileView({ f, album }) {
       <p className="font-mono text-lime text-sm uppercase">.{f.name.split('.').pop()}</p>
       <p className="mt-2 font-semibold text-white break-all">{f.name}</p>
       <p className="text-sm text-zinc-500">{fmtBytes(f.size)}</p>
-      <a href={f.url} download={f.name} className="btn-lime mt-5"><Download size={16} />Download</a>
+      <a href={f.downloadUrl || f.url} download={f.name} className="btn-lime mt-5"><Download size={16} />Download</a>
     </div>
   );
 }

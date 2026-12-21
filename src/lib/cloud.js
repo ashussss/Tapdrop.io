@@ -1,9 +1,13 @@
-// Tapdrop cloud storage on Firebase Firestore (works on the free Spark plan).
+// Tapdrop cloud storage.
 //
-// drops/{slug}                 public link metadata (rules hide it once expired)
-// drops/{slug}/private/key     { prefix } — owner only, lets the owner re-key files
-// chunks/{prefix}_{file}_{n}   file bytes in ≤900 KB pieces. Nobody can list chunks;
-//                              you need the prefix to fetch them.
+// drops/{slug}                 Firestore: public link metadata (rules hide it once expired)
+// drops/{slug}/private/key     Firestore: { prefix } — owner only, lets the owner re-key files
+// File bytes:
+//   Cloudflare R2 via the worker in /worker, when VITE_FILES_URL is set (10 GB free, no egress fees).
+//     key = {slug}/{prefix}/{fileIndex}; files saved this way carry `r2: true` in drop.files.
+//   Firestore chunks/{prefix}_{file}_{n} in ≤900 KB pieces otherwise, and for links made
+//     before the move. Firestore's free plan is only 1 GiB for the whole project.
+// Nobody can list files; you need the prefix to fetch them.
 //   public link:   prefix = random key stored in the drop doc
 //   password link: prefix = sha256(slug:password), never stored in a readable place
 import {
@@ -32,6 +36,41 @@ async function sha(text) {
 export const passwordPrefix = (slug, pw) => sha(`tapdrop:${slug}:${pw}`).then((h) => 'p' + h.slice(0, 40));
 
 const uid = () => auth?.currentUser?.uid || null;
+
+// ---------- R2 (Cloudflare worker) ----------
+const FILES_URL = (import.meta.env.VITE_FILES_URL || '').replace(/\/$/, '');
+export const usesR2 = () => !!FILES_URL;
+const r2Url = (slug, prefix, fi, dl) => `${FILES_URL}/f/${slug}/${prefix}/${fi}${dl ? '?dl=1' : ''}`;
+const idToken = async () => (auth?.currentUser ? auth.currentUser.getIdToken() : null);
+async function r2Call(method, path, body) {
+  const t = await idToken();
+  const r = await fetch(FILES_URL + path, {
+    method,
+    headers: { ...(t ? { authorization: `Bearer ${t}` } : {}), ...(body ? { 'content-type': 'application/json' } : {}) },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `Storage error ${r.status}`);
+  return r.json();
+}
+// XHR rather than fetch so we get upload progress.
+function r2Put(slug, prefix, fi, file, token, onBytes) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open('PUT', r2Url(slug, prefix, fi));
+    if (token) x.setRequestHeader('authorization', `Bearer ${token}`);
+    x.setRequestHeader('content-type', file.type || 'application/octet-stream');
+    x.setRequestHeader('x-file-name', encodeURIComponent(String(file.name || 'file').slice(0, 200)));
+    x.upload.onprogress = (e) => onBytes(e.loaded);
+    x.onload = () => {
+      if (x.status >= 200 && x.status < 300) return resolve();
+      let msg = `Upload failed (${x.status})`;
+      try { msg = JSON.parse(x.responseText).error || msg; } catch {}
+      reject(Object.assign(new Error(msg), { status: x.status }));
+    };
+    x.onerror = () => reject(new Error('Upload failed. Check the connection and try again.'));
+    x.send(file);
+  });
+}
 const chunkId = (prefix, fi, ci) => `${prefix}_${fi}_${ci}`;
 
 function friendly(e) {
@@ -46,6 +85,16 @@ async function writeFiles(slug, prefix, files, startIndex, onProgress, owner) {
   const total = files.reduce((a, f) => a + f.size, 0) || 1;
   let done = 0;
   const meta = [];
+  if (usesR2()) {
+    const token = await idToken();
+    for (const [i, f] of files.entries()) {
+      const fi = startIndex + i;
+      await r2Put(slug, prefix, fi, f, token, (b) => onProgress(Math.min(0.99, (done + b) / total)));
+      done += f.size;
+      meta.push({ name: String(f.name || 'file').slice(0, 200), size: f.size, type: String(f.type || '').slice(0, 100), r2: true, idx: fi });
+    }
+    return meta;
+  }
   for (const [i, f] of files.entries()) {
     const fi = startIndex + i;
     const buf = new Uint8Array(await f.arrayBuffer());
@@ -63,7 +112,7 @@ async function writeFiles(slug, prefix, files, startIndex, onProgress, owner) {
 
 async function deleteChunks(prefix, files) {
   let batch = writeBatch(db()); let ops = 0;
-  for (const f of files) {
+  for (const f of files.filter((x) => !x.r2)) {
     for (let ci = 0; ci < (f.chunks || 1); ci++) {
       batch.delete(doc(db(), 'chunks', chunkId(prefix, f.idx ?? 0, ci)));
       if (++ops === 400) { await batch.commit(); batch = writeBatch(db()); ops = 0; }
@@ -118,7 +167,16 @@ export async function create(files, opts, onProgress) {
 }
 
 // ---------- reads ----------
-async function readFile(prefix, f) {
+async function readFile(slug, prefix, f, prefetch) {
+  if (f.r2) {
+    if (!FILES_URL) return null;
+    // Links with a view limit stop being readable once the open is counted, so pull the bytes first.
+    if (prefetch) {
+      const r = await fetch(r2Url(slug, prefix, f.idx ?? 0));
+      return r.ok ? URL.createObjectURL(await r.blob()) : null;
+    }
+    return r2Url(slug, prefix, f.idx ?? 0);
+  }
   const parts = [];
   for (let ci = 0; ci < (f.chunks || 1); ci++) {
     const s = await getDoc(doc(db(), 'chunks', chunkId(prefix, f.idx ?? 0, ci)));
@@ -145,12 +203,18 @@ export async function open(slug, password) {
     if (!password) return { status: 'locked', drop: { ...d, files: d.files.map(({ name, size, type }) => ({ name, size, type })) } };
     prefix = await passwordPrefix(slug, password);
     const first = d.files[0];
-    if (first) {
+    if (first?.r2) {
+      const ok = await fetch(r2Url(slug, prefix, first.idx ?? 0), { method: 'HEAD' }).then((r) => r.ok).catch(() => false);
+      if (!ok) return { status: 'wrong', drop: d };
+    } else if (first) {
       const probe = await getDoc(doc(db(), 'chunks', chunkId(prefix, first.idx ?? 0, 0))).catch(() => null);
       if (!probe || !probe.exists()) return { status: 'wrong', drop: d };
     }
   }
-  const files = await Promise.all(d.files.map(async (f) => ({ ...f, url: await readFile(prefix, f) })));
+  const files = await Promise.all(d.files.map(async (f) => {
+    const url = await readFile(slug, prefix, f, !!d.maxViews);
+    return { ...f, url, downloadUrl: f.r2 && url && !url.startsWith('blob:') ? r2Url(slug, prefix, f.idx ?? 0, true) : url };
+  }));
   updateDoc(doc(db(), 'drops', slug), { views: increment(1), lastViewedAt: Date.now() }).catch(() => {});
   return { status: 'ok', drop: { ...d, files, storage: 'cloud' } };
 }
@@ -194,7 +258,10 @@ export async function update(drop, patch) {
     const old = await ownerPrefix(slug);
     const next = patch.password ? await passwordPrefix(slug, patch.password) : randomKey();
     if (next !== old) {
-      for (const f of drop.files) {
+      if (drop.files.some((f) => f.r2)) {
+        await r2Call('POST', '/copy', { slug, from: old, to: next });
+      }
+      for (const f of drop.files.filter((x) => !x.r2)) {
         for (let ci = 0; ci < (f.chunks || 1); ci++) {
           const s = await getDoc(doc(db(), 'chunks', chunkId(old, f.idx ?? 0, ci)));
           if (s.exists()) await setDoc(doc(db(), 'chunks', chunkId(next, f.idx ?? 0, ci)), { slug, ownerUid: uid(), data: s.data().data });
@@ -202,6 +269,7 @@ export async function update(drop, patch) {
       }
       await setDoc(doc(db(), 'drops', slug, 'private', 'key'), { prefix: next, ownerUid: uid() });
       await deleteChunks(old, drop.files);
+      if (drop.files.some((f) => f.r2)) await r2Call('DELETE', `/f/${slug}/${old}`);
     }
     p.hasPassword = !!patch.password;
     p.key = patch.password ? null : next;
@@ -215,7 +283,10 @@ export async function replace(drop, files, append) {
   const start = append ? Math.max(-1, ...drop.files.map((f) => f.idx ?? 0)) + 1 : Math.max(-1, ...drop.files.map((f) => f.idx ?? 0)) + 1;
   const added = await writeFiles(drop.slug, prefix, files, start, () => {}, uid());
   const nf = append ? [...drop.files, ...added] : added;
-  if (!append) await deleteChunks(prefix, drop.files);
+  if (!append) {
+    await deleteChunks(prefix, drop.files);
+    for (const f of drop.files.filter((x) => x.r2)) await r2Call('DELETE', `/f/${drop.slug}/${prefix}/${f.idx ?? 0}`);
+  }
   const p = { files: nf, kind: nf.length > 1 ? 'album' : drop.kind === 'album' ? 'file' : drop.kind };
   await updateDoc(doc(db(), 'drops', drop.slug), p);
   return { ...drop, ...p };
@@ -224,6 +295,7 @@ export async function replace(drop, files, append) {
 export async function remove(drop) {
   const prefix = await ownerPrefix(drop.slug);
   await deleteChunks(prefix, drop.files);
+  if (drop.files.some((f) => f.r2)) await r2Call('DELETE', `/f/${drop.slug}`);
   await deleteDoc(doc(db(), 'drops', drop.slug, 'private', 'key'));
   await deleteDoc(doc(db(), 'drops', drop.slug));
 }

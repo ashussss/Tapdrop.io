@@ -1,7 +1,7 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getAuth, connectAuthEmulator } from 'firebase/auth';
 
-// Firebase is used for sign-in only. Files and links live on Vercel Blob via /api.
+// Firebase: sign-in + link metadata in Firestore. File bytes live in Cloudflare R2 (see worker/).
 const config = {
   apiKey: 'AIzaSyDLtQ20hgAySBY1V6n-kIuGpj_PBipxkTw',
   authDomain: 'tapdropio.firebaseapp.com',

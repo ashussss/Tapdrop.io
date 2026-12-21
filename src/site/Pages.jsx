@@ -155,7 +155,7 @@ export function Pricing() {
           <table className="w-full text-sm">
             <thead className="bg-surface"><tr><th className="p-4 text-left text-zinc-300">Feature</th><th className="p-4 text-zinc-300">Free</th><th className="p-4 text-lime">Pro</th></tr></thead>
             <tbody>
-              {[['Price', '₹0', `₹${PLANS.monthly.price}/mo or ₹${PLANS.yearly.price}/yr`], ['Storage', '1 GB', '10 GB'], ['Max file size', '100 MB', '100 MB'], ['Links', 'Unlimited within 1 GB', 'Unlimited within 10 GB'], ['Passwords, expiry, open limits', '✓', '✓'], ['Custom link names', '✓', '✓'], ['QR codes', '✓', '✓'], ['Open tracking', '✓', '✓'], ['Photo albums', '✓', '✓'], ['HTML page hosting', '—', '✓']].map(([a, b, c]) => (
+              {[['Price', '$0', `$${PLANS.monthly.price}/mo or $${PLANS.yearly.price}/yr`], ['Storage', '1 GB', '10 GB'], ['Max file size', '100 MB', '100 MB'], ['Links', 'Unlimited within 1 GB', 'Unlimited within 10 GB'], ['Passwords, expiry, open limits', '✓', '✓'], ['Custom link names', '✓', '✓'], ['QR codes', '✓', '✓'], ['Open tracking', '✓', '✓'], ['Photo albums', '✓', '✓'], ['HTML page hosting', '—', '✓']].map(([a, b, c]) => (
                 <tr key={a} className="border-t border-line"><td className="p-4 text-zinc-200">{a}</td><td className="p-4 text-center text-zinc-400">{b}</td><td className="p-4 text-center text-white">{c}</td></tr>
               ))}
             </tbody>

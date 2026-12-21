@@ -76,7 +76,7 @@ writeFileSync(resolve(dist, 'llms.txt'), `# ${BRAND}
 Key facts:
 ${FACTS.map((f) => `- ${f}`).join('\n')}
 
-Pricing (INR): Free ₹0 (1 GB storage). Pro ₹${PLANS.monthly.price}/month or ₹${PLANS.yearly.price}/year (₹${PLANS.yearly.perMonth}/month), 10 GB storage, 100 MB per file. Lifetime ₹${PLANS.lifetime.price} one-time.
+Pricing (USD): Free $0 (1 GB storage). Pro $${PLANS.monthly.price}/month or $${PLANS.yearly.price}/year ($${PLANS.yearly.perMonth}/month), 10 GB storage, 100 MB per file. Lifetime $${PLANS.lifetime.price} one-time.
 Website: ${SITE_URL}
 Contact: ${SUPPORT_EMAIL}
 Last updated: ${UPDATED}
@@ -111,10 +111,10 @@ ${FACTS.join('\n')}
 ${STEPS.map((s, i) => `${i + 1}. ${s.t}: ${s.d}`).join('\n')}
 
 ## Pricing
-- Free: ₹0, no card, 1 GB of storage, all sharing controls.
-- Pro Monthly: ₹${PLANS.monthly.price}/month, unlimited links, 10 GB storage, files up to 100 MB, HTML page hosting.
-- Pro Yearly: ₹${PLANS.yearly.price}/year (about ₹${PLANS.yearly.perMonth}/month), same as Pro Monthly.
-- Lifetime: ₹${PLANS.lifetime.price} once, everything in Pro.
+- Free: $0, no card, 1 GB of storage, all sharing controls.
+- Pro Monthly: $${PLANS.monthly.price}/month, unlimited links, 10 GB storage, files up to 100 MB, HTML page hosting.
+- Pro Yearly: $${PLANS.yearly.price}/year (about $${PLANS.yearly.perMonth}/month), same as Pro Monthly.
+- Lifetime: $${PLANS.lifetime.price} once, everything in Pro.
 
 ## Frequently asked questions
 ${qa(HOME_FAQ)}

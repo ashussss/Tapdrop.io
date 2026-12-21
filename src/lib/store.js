@@ -1,12 +1,12 @@
 // Tapdrop link store.
-// Cloud: Firebase Firestore (see cloud.js), so a link opens on every device.
+// Cloud: metadata in Firestore, bytes in Cloudflare R2 (see cloud.js), so a link opens on every device.
 // Local: IndexedDB, only read for old links that were saved in this browser.
 import * as cloud from './cloud.js';
 
 const GB = 1024 ** 3, MB = 1024 ** 2;
 export const FREE_QUOTA = 1 * GB;   // total storage per Free account
 export const PRO_QUOTA = 10 * GB;   // total storage per Pro account
-export const FILE_LIMIT = 100 * MB; // per-file cap (files are streamed back from Firestore pieces)
+export const FILE_LIMIT = 100 * MB; // per-file cap (Cloudflare Workers free plan body limit)
 export const GUEST_LIMIT = 25 * MB; // per link without an account
 export const quotaFor = (isPro) => (isPro ? PRO_QUOTA : FREE_QUOTA);
 // kept for older imports

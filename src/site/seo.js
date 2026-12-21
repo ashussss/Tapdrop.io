@@ -25,10 +25,10 @@ const APP = {
   publisher: { '@id': `${SITE_URL}/#org` },
   featureList: ['File to link', 'Photo album links', 'Voice note recording', 'Password protection', 'Link expiry', 'View limits', 'QR codes', 'Open tracking', 'Custom link names', 'Replace file keep link', 'HTML page hosting'],
   offers: [
-    { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'INR' },
-    { '@type': 'Offer', name: 'Pro Monthly', price: String(PLANS.monthly.price), priceCurrency: 'INR' },
-    { '@type': 'Offer', name: 'Pro Yearly', price: String(PLANS.yearly.price), priceCurrency: 'INR' },
-    { '@type': 'Offer', name: 'Lifetime', price: String(PLANS.lifetime.price), priceCurrency: 'INR' }
+    { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'Pro Monthly', price: String(PLANS.monthly.price), priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'Pro Yearly', price: String(PLANS.yearly.price), priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'Lifetime', price: String(PLANS.lifetime.price), priceCurrency: 'USD' }
   ]
 };
 
