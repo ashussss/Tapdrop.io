@@ -47,7 +47,7 @@ const prio = (p) => (p === '/' ? '1.0' : ['/pricing', '/faq'].includes(p) ? '0.9
 writeFileSync(resolve(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
 ${indexable.map((p) => `  <url><loc>${SITE_URL}${p === '/' ? '/' : p}</loc><lastmod>${UPDATED}</lastmod><changefreq>${p === '/' ? 'weekly' : 'monthly'}</changefreq><priority>${prio(p)}</priority>${p === '/' ? `
-    <video:video><video:thumbnail_loc>${SITE_URL}/tapdrop-teaser-poster.jpg</video:thumbnail_loc><video:title>Tapdrop in 42 seconds</video:title><video:description>Drop a file, set expiry, get a live link and share it by chat, email or QR code.</video:description><video:content_loc>${SITE_URL}/tapdrop-teaser.mp4</video:content_loc><video:duration>42</video:duration></video:video>` : ''}</url>`).join('\n')}
+    <video:video><video:thumbnail_loc>${SITE_URL}/tapdrop-explainer-poster.jpg</video:thumbnail_loc><video:title>TapDrop explained in 90 seconds</video:title><video:description>Burn links, download limits, time-lock, same-link file replace, file requests, secure ZIP, secret messages and selling files on UPI.</video:description><video:content_loc>${SITE_URL}/tapdrop-explainer.mp4</video:content_loc><video:duration>88</video:duration></video:video>` : ''}</url>`).join('\n')}
 </urlset>
 `);
 

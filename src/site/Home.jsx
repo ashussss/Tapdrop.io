@@ -57,12 +57,12 @@ function Hero() {
         <figure className="rounded-[28px] border border-line bg-surface p-2 shadow-[0_40px_120px_-40px_rgba(198,255,0,.35)]">
           <video
             className="w-full aspect-video rounded-[22px] bg-ink"
-            src="/tapdrop-teaser.mp4"
-            poster="/tapdrop-teaser-poster.jpg"
+            src="/tapdrop-explainer.mp4"
+            poster="/tapdrop-explainer-poster.jpg"
             autoPlay muted loop playsInline controls preload="metadata"
-            aria-label="Tapdrop teaser: drop a file, get a link, share it anywhere"
+            aria-label="TapDrop explainer: burn links, download limits, time-lock, same-link file replace, file requests, secure ZIP, secrets and selling files on UPI"
           />
-          <figcaption className="px-3 py-2 text-xs text-zinc-500">42-second tour: drop a file, set expiry, get a live link, send it by chat, email or QR.</figcaption>
+          <figcaption className="px-3 py-2 text-xs text-zinc-500">90-second tour: burn links, download limits, time-lock, replace a file on the same link, file requests, secure ZIP, secret messages and selling files on UPI.</figcaption>
         </figure>
       </div>
     </section>
