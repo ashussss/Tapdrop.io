@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { UploadCloud, Mic, Images, X, Lock, Clock, Eye, Link2, Copy, Check, ExternalLink, Square, Share2, Loader2, FileIcon } from 'lucide-react';
+import { UploadCloud, Mic, Images, X, Lock, Clock, Eye, Link2, Copy, Check, ExternalLink, Square, Share2, Loader2, FileIcon, CalendarClock } from 'lucide-react';
 import { useAuth, authError } from '../lib/auth.jsx';
 import { createDrop, cleanSlug, slugTaken, linkFor, FILE_LIMIT, GUEST_LIMIT, quotaFor, storageUsed, isCloud } from '../lib/store.js';
 import { Link } from '../lib/router.jsx';
@@ -10,6 +10,13 @@ const EXPIRY = [
 ];
 const EXP_MS = { '1h': 3600e3, '1d': 864e5, '7d': 6048e5, '30d': 2592e6 };
 
+// <input type="datetime-local"> wants "YYYY-MM-DDTHH:mm" in the viewer's own time zone.
+const toLocalInput = (ms) => {
+  const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60e3);
+  return d.toISOString().slice(0, 16);
+};
+export const fmtWhen = (ms) => new Date(ms).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+
 export default function UploadWidget({ initialTab = 'upload', accept, compact = false }) {
   const { user, isPro, google, login, signup } = useAuth();
   const [tab, setTab] = useState(initialTab);
@@ -19,6 +26,7 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
   const [password, setPassword] = useState('');
   const [expiry, setExpiry] = useState('never');
   const [maxViews, setMaxViews] = useState('');
+  const [unlock, setUnlock] = useState(''); // "" = opens right away
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -66,6 +74,10 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
         }
       } catch { /* if the check fails, let the upload try */ }
     }
+    const unlocksAt = unlock ? new Date(unlock).getTime() : null;
+    if (unlocksAt && unlocksAt <= Date.now() + 60e3) return setErr('That time has already passed. Pick a time later than now, or leave it empty.');
+    const expiresAt = EXP_MS[expiry] ? Date.now() + EXP_MS[expiry] : null;
+    if (unlocksAt && expiresAt && expiresAt <= unlocksAt) return setErr('This link would expire before it opens. Pick a longer "Expires" time.');
     let slug = cleanSlug(name);
     if (name && slug.length < 3) return setErr('Link names need at least 3 letters or numbers.');
     setBusy(true);
@@ -76,8 +88,9 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
         kind: tab === 'voice' ? 'voice' : files.length > 1 ? 'album' : 'file',
         title: tab === 'voice' ? 'Voice note' : undefined,
         password: password || null,
-        expiresAt: EXP_MS[expiry] ? Date.now() + EXP_MS[expiry] : null,
+        expiresAt,
         maxViews: Number(maxViews) > 0 ? Number(maxViews) : null,
+        unlocksAt,
         }, setProgress);
       setResult(drop);
     } catch (e) {
@@ -87,7 +100,7 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
   }
 
   function reset() {
-    setFiles([]); setName(''); setPassword(''); setExpiry('never'); setMaxViews(''); setResult(null); setProgress(0); setErr('');
+    setFiles([]); setName(''); setPassword(''); setExpiry('never'); setMaxViews(''); setUnlock(''); setResult(null); setProgress(0); setErr('');
   }
 
   if (result) return <ResultCard drop={result} onAgain={reset} />;
@@ -147,6 +160,17 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
               <Field icon={Eye} label="Max opens (optional)">
                 <input type="number" min="1" value={maxViews} onChange={(e) => setMaxViews(e.target.value)} placeholder="Unlimited" className="inp" />
               </Field>
+              <div className="sm:col-span-2">
+                <Field icon={CalendarClock} label="When should this file open? (optional)">
+                  <div className="flex items-center gap-2">
+                    <input type="datetime-local" value={unlock} min={toLocalInput(Date.now())} onChange={(e) => setUnlock(e.target.value)} className="inp [color-scheme:dark]" aria-describedby="unlock-help" />
+                    {unlock && <button type="button" onClick={(e) => { e.preventDefault(); setUnlock(''); }} className="shrink-0 text-xs text-zinc-400 hover:text-white underline">Clear</button>}
+                  </div>
+                </Field>
+                <p id="unlock-help" className="mt-1 px-1 text-xs text-zinc-500">
+                  {unlock ? <>🔒 People can open the link now, but they only see a countdown. The file shows up on <span className="text-lime">{fmtWhen(new Date(unlock).getTime())}</span>.</> : 'Leave it empty and the file opens right away.'}
+                </p>
+              </div>
             </div>
             {overFree && (
               <p className="rounded-xl bg-amber-400/10 border border-amber-400/30 px-3 py-2 text-sm text-amber-200">
@@ -266,6 +290,7 @@ export function ResultCard({ drop, onAgain }) {
       <div className="mx-auto mb-2 grid h-12 w-12 place-items-center rounded-full bg-lime text-ink"><Check /></div>
       <h3 className="font-display text-2xl font-extrabold text-white">Your link is live</h3>
       <p className="text-sm text-zinc-400">{drop.files.length} file{drop.files.length > 1 ? 's' : ''}{drop.hasPassword ? ' · password on' : ''}{drop.expiresAt ? ` · expires ${new Date(drop.expiresAt).toLocaleDateString()}` : ''}{drop.maxViews ? ` · ${drop.maxViews} opens max` : ''}</p>
+      {drop.unlocksAt && <p className="mt-2 text-sm text-lime">🔒 Locked until {fmtWhen(drop.unlocksAt)}. Share the link now. It opens by itself at that time.</p>}
       <div className="mt-5 flex items-center gap-2 rounded-2xl border border-line bg-ink p-2 pl-4">
         <span className="truncate text-left flex-1 text-white font-medium">{url.replace(/^https?:\/\//, '')}</span>
         <button onClick={copy} className="btn-lime px-4 py-2">{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? 'Copied' : 'Copy'}</button>
