@@ -165,7 +165,7 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
           </div>
         ) : (
           <button onClick={() => publish()} disabled={!files.length} className="btn-lime w-full mt-4 py-3.5 text-base disabled:opacity-40 disabled:cursor-not-allowed">
-            {files.length ? 'Get my link' : 'Try it free'}
+            {files.length ? 'Make my link' : 'Add a file first'}
           </button>
         )}
       </div>

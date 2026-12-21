@@ -71,7 +71,7 @@ const toolPages = PAGES.filter((p) => p.kind === 'tool' || p.kind === 'hosting')
 const linkList = (list) => list.map((p) => `- [${p.h1}](${SITE_URL}${p.path}): ${p.sub}`).join('\n');
 writeFileSync(resolve(dist, 'llms.txt'), `# ${BRAND}
 
-> ${BRAND} is a web app that turns any file into a short shareable link and QR code. Recipients open it in their browser in one tap, with no account or app. Every plan, including the free one, includes custom link names, password protection, expiry dates, view limits, QR codes and open tracking.
+> ${BRAND} is a web app for sending a file as a URL and QR code that can still be corrected after it has been sent: replace the file and the same URL serves the new version, with a "latest version" stamp for the viewer. Viewers never sign in or see the sender's email, and links have no default expiry. Passwords, end dates, open caps, QR codes and open counts are on every plan, Free included.
 
 Key facts:
 ${FACTS.map((f) => `- ${f}`).join('\n')}
@@ -133,7 +133,7 @@ ${qa(pageFaq(p))}`).join('\n\n')}
 
 // ---------- web manifest ----------
 writeFileSync(resolve(dist, 'site.webmanifest'), JSON.stringify({
-  name: `${BRAND}: file to link in seconds`, short_name: BRAND, start_url: '/', display: 'standalone',
+  name: `${BRAND}: send it once, fix it later`, short_name: BRAND, start_url: '/', display: 'standalone',
   background_color: '#0A0A0C', theme_color: '#0A0A0C', description: FACTS[0],
   icons: [
     { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },

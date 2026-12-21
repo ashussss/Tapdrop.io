@@ -81,7 +81,7 @@ export function Nav() {
           <div className="flex gap-2">
             <Link to="/#why" className="btn-ghost flex-1">Why Tapdrop</Link>
             <Link to="/pricing" className="btn-ghost flex-1">Pricing</Link>
-            <Link to={user ? '/dashboard' : '/signup'} className="btn-lime flex-1">{user ? 'My links' : 'Start free'}</Link>
+            <Link to={user ? '/dashboard' : '/signup'} className="btn-lime flex-1">{user ? 'My links' : 'Send a file'}</Link>
           </div>
         </div>
       )}
@@ -222,20 +222,20 @@ export function PricingCards({ compact = false }) {
           <p className="mt-1 text-zinc-400 text-sm">For the odd file. No card.</p>
           <p className="mt-6 font-display text-5xl font-extrabold text-white">$0</p>
           <ul className="mt-6 space-y-2.5 text-sm text-zinc-300 flex-1">
-            {['1 GB of storage', 'Files up to 100 MB', 'Passwords, expiry and open limits', 'Custom link names', 'QR code for every link', 'Open tracking'].map(tick)}
+            {['1 GB of space', 'Files up to 100 MB', 'Replace files, keep the URL', 'Password, end date, open cap', 'Readable link names', 'QR and open count'].map(tick)}
           </ul>
-          <Link to="/signup" className="btn-ghost mt-8 w-full">Start free</Link>
+          <Link to="/signup" className="btn-ghost mt-8 w-full">Make a free account</Link>
         </div>
         <div className="relative rounded-3xl border-2 border-lime bg-[#11130a] p-7 flex flex-col shadow-[0_0_60px_-20px_rgba(198,255,0,.5)]">
-          <span className="absolute -top-3 left-7 rounded-full bg-lime px-3 py-0.5 text-xs font-bold text-ink">Most picked</span>
+          <span className="absolute -top-3 left-7 rounded-full bg-lime px-3 py-0.5 text-xs font-bold text-ink">Most people pick this</span>
           <h3 className="font-display text-xl font-bold text-white">Pro</h3>
-          <p className="mt-1 text-zinc-400 text-sm">For people who send work every week.</p>
+          <p className="mt-1 text-zinc-400 text-sm">For files you update every week.</p>
           <p className="mt-6 font-display text-5xl font-extrabold text-white">${yearly ? pro.perMonth : pro.price}<span className="text-lg text-zinc-400 font-medium">/mo</span></p>
           <p className="text-xs text-zinc-500 mt-1">{yearly ? `$${PLANS.yearly.price.toLocaleString('en-US')} billed yearly` : 'Billed monthly, cancel anytime'}</p>
           <ul className="mt-6 space-y-2.5 text-sm text-zinc-300 flex-1">
-            {['Unlimited links', '10 GB storage', 'Files up to 100 MB', 'HTML page hosting', 'Everything in Free'].map(tick)}
+            {['10 GB of space', 'As many links as fit', 'Files up to 100 MB', 'HTML pages', 'All of Free'].map(tick)}
           </ul>
-          <Link to={`/signup?plan=${yearly ? 'yearly' : 'monthly'}`} className="btn-lime mt-8 w-full">Go Pro</Link>
+          <Link to={`/signup?plan=${yearly ? 'yearly' : 'monthly'}`} className="btn-lime mt-8 w-full">Get Pro</Link>
         </div>
         <div className="rounded-3xl border border-line bg-surface p-7 flex flex-col">
           <h3 className="font-display text-xl font-bold text-white">Lifetime</h3>
@@ -243,7 +243,7 @@ export function PricingCards({ compact = false }) {
           <p className="mt-6 font-display text-5xl font-extrabold text-white">${PLANS.lifetime.price}</p>
           <p className="text-xs text-zinc-500 mt-1">One payment</p>
           <ul className="mt-6 space-y-2.5 text-sm text-zinc-300 flex-1">
-            {['Everything in Pro', 'No renewals, ever', 'Early access to new features'].map(tick)}
+            {['All of Pro', 'Never renews', 'New features first'].map(tick)}
           </ul>
           <Link to="/signup?plan=lifetime" className="btn-ghost mt-8 w-full">Get Lifetime</Link>
         </div>
@@ -269,14 +269,14 @@ export function AskAi({ topic = `Tapdrop (${SITE_URL.replace(/^https?:\/\//, '')
   );
 }
 
-export function FinalCta({ title = 'Your file. One link. A few seconds.' }) {
+export function FinalCta({ title = 'Send it now. Fix it later.' }) {
   return (
     <section className="mx-auto max-w-6xl px-4">
       <div className="relative overflow-hidden rounded-[32px] bg-lime px-6 py-16 text-center text-ink">
         <div className="absolute -right-10 -top-10 opacity-15"><LogoMark size={260} /></div>
         <h2 className="font-display text-4xl md:text-6xl font-extrabold tracking-tight">{title}</h2>
-        <p className="mt-4 text-lg text-ink/70">Free to start. Nothing for your recipients to install.</p>
-        <Link to="/#upload" className="mt-8 inline-flex rounded-full bg-ink px-7 py-3.5 font-semibold text-white hover:bg-black">Drop a file now</Link>
+        <p className="mt-4 text-lg text-ink/70">No card for Free. The other person installs nothing.</p>
+        <Link to="/#upload" className="mt-8 inline-flex rounded-full bg-ink px-7 py-3.5 font-semibold text-white hover:bg-black">Upload a file</Link>
       </div>
     </section>
   );

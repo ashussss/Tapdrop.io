@@ -40,7 +40,7 @@ function Hero() {
           <p className="mt-6 max-w-lg text-lg text-zinc-400">Most file links are frozen the moment you hit send. A Tapdrop link isn't: swap the file and the same link and printed QR open the new version. No expiry timer, no sign-in for the person opening it.</p>
           <ul className="mt-6 grid gap-2 text-sm text-zinc-300 sm:grid-cols-3">
             <li className="flex items-center gap-2"><RefreshCw size={16} className="text-lime" />Same link, new file</li>
-            <li className="flex items-center gap-2"><InfinityIcon size={16} className="text-lime" />No 3-day expiry</li>
+            <li className="flex items-center gap-2"><InfinityIcon size={16} className="text-lime" />No countdown on links</li>
             <li className="flex items-center gap-2"><ShieldCheck size={16} className="text-lime" />Your email stays hidden</li>
           </ul>
         </div>
@@ -128,7 +128,7 @@ function Jobs() {
               <h3 className="mt-5 font-display text-xl font-bold text-white">{j.t}</h3>
               <p className="mt-2 text-zinc-400 flex-1">{j.d}</p>
               <p className="mt-5 flex items-center gap-2 rounded-xl border border-line bg-ink px-3 py-2 font-mono text-xs text-zinc-400 truncate"><Link2 size={12} className="shrink-0" />{host}/d/{m.slug}</p>
-              <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-lime">See how it works <ArrowRight size={14} className="transition group-hover:translate-x-1" /></span>
+              <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-lime">Show me <ArrowRight size={14} className="transition group-hover:translate-x-1" /></span>
             </Link>
           );
         })}
@@ -139,7 +139,7 @@ function Jobs() {
 
 export function HowItWorks() {
   return (
-    <Section eyebrow="How it works" title="Send once. Fix forever.">
+    <Section eyebrow="The flow" title="Send once. Fix forever.">
       <ol className="grid gap-4 md:grid-cols-3">
         {STEPS.map((s, i) => (
           <li key={s.t} className="rounded-3xl border border-line bg-surface p-7">
@@ -149,7 +149,7 @@ export function HowItWorks() {
           </li>
         ))}
       </ol>
-      <p className="mt-6 text-sm text-zinc-500">Free gives you 1 GB of storage. Pro gives you 10 GB, from $2.42 a month billed yearly.</p>
+      <p className="mt-6 text-sm text-zinc-500">1 GB free. 10 GB on Pro, from $2.42 a month when paid yearly.</p>
     </Section>
   );
 }
@@ -180,15 +180,15 @@ function Tracking() {
     <Section>
       <div className="grid gap-10 lg:grid-cols-2 items-center">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-lime mb-3">View tracking</p>
-          <h2 className="font-display text-3xl md:text-[44px] leading-[1.05] font-extrabold tracking-tight text-white">Know the moment it opens</h2>
-          <p className="mt-4 text-lg text-zinc-400">Stop sending “just checking if you saw it” messages. Every link counts its opens and shows when the last one happened, so you call at the right time.</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-lime mb-3">Open counter</p>
+          <h2 className="font-display text-3xl md:text-[44px] leading-[1.05] font-extrabold tracking-tight text-white">Did they look at it yet?</h2>
+          <p className="mt-4 text-lg text-zinc-400">Skip the “did you get my file?” text. Each link counts how often it was opened and when the latest open was, so your follow-up lands at the right moment.</p>
           <ul className="mt-6 space-y-2.5 text-zinc-300">
-            {['Open count on every link', 'Last opened time', 'Optional cap: the link dies after N opens', 'Free plan included'].map((t) => (
+            {['Running count per link', 'Time of the latest open', 'Optional cap: off after N opens', 'On Free as well'].map((t) => (
               <li key={t} className="flex gap-2.5"><Check size={18} className="text-lime shrink-0" />{t}</li>
             ))}
           </ul>
-          <a href="#tools" className="btn-ghost mt-8">Try the view tracker <ArrowRight size={14} /></a>
+          <a href="#tools" className="btn-ghost mt-8">Check a link's opens <ArrowRight size={14} /></a>
         </div>
         <div className="min-w-0 rounded-3xl border border-line bg-surface p-6">
           <div className="flex items-center justify-between">

@@ -28,9 +28,9 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
 <rect width="1200" height="630" fill="#0A0A0C"/><rect width="1200" height="630" fill="url(#g)"/>
 <g transform="translate(80 70) scale(2.4)">${mark}</g>
 <text x="170" y="118" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="46" fill="#fff">tap<tspan fill="#C6FF00">drop</tspan></text>
-<text x="80" y="300" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="84" fill="#fff">Drop a file.</text>
-<text x="80" y="395" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="84" fill="#C6FF00">Send a link.</text>
-<text x="80" y="480" font-family="Arial, sans-serif" font-size="32" fill="#a1a1aa">Any file. Opens in one tap. No app.</text>
+<text x="80" y="300" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="84" fill="#fff">Send it once.</text>
+<text x="80" y="395" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="84" fill="#C6FF00">Fix it later.</text>
+<text x="80" y="480" font-family="Arial, sans-serif" font-size="32" fill="#a1a1aa">Swap the file. The link stays the same.</text>
 <rect x="80" y="530" width="560" height="56" rx="28" fill="#131316" stroke="#26262c"/>
 <text x="110" y="567" font-family="Courier New, monospace" font-size="26" fill="#C6FF00">tapdrop.io/d/your-file</text>
 <g transform="translate(860 170)"><rect width="260" height="330" rx="28" fill="#131316" stroke="#26262c" stroke-width="2"/><rect x="30" y="34" width="200" height="200" rx="16" fill="#fff"/>
