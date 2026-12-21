@@ -8,7 +8,7 @@ import { pathToFileURL } from 'url';
 const dist = resolve('dist');
 const ssr = await import(pathToFileURL(resolve('dist-ssr/entry-server.js')).href);
 const { render, headFor, ALL_PATHS, content } = ssr;
-const { SITE_URL, BRAND, FACTS, PAGES, LEGAL, STATIC_ROUTES, HOME_FAQ, PLANS, STEPS, UPDATED, SUPPORT_EMAIL, pageFaq, questionFor } = content;
+const { SITE_URL, BRAND, FACTS, PAGES, LEGAL, STATIC_ROUTES, HOME_FAQ, PLANS, STEPS, UPDATED, SUPPORT_EMAIL, pageFaq, questionFor, SECRET } = content;
 
 const template = readFileSync(resolve(dist, 'index.html'), 'utf8').replaceAll('https://tapdrop-dusky.vercel.app', SITE_URL);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -24,6 +24,7 @@ function page(path, html, head) {
     .replace(/(<meta name="twitter:description" content=")[^"]*/, `$1${esc(head.desc)}`)
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
     .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`);
+  if (head.image) out = out.replace(/(<meta (?:property="og:image"|name="twitter:image") content=")[^"]*/g, `$1${SITE_URL}${head.image}`);
   if (head.noindex) out = out.replace(/(<meta name="robots" content=")[^"]*/, '$1noindex, follow');
   const ld = head.ld?.length ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': head.ld }).replace(/</g, '\\u003c')}</script>` : '';
   return out.replace('<!--head-ld-->', ld).replace('<div id="root"><!--app-html--></div>', `<div id="root" data-prerendered="${path}">${html}</div>`);
@@ -55,10 +56,11 @@ ${indexable.map((p) => `  <url><loc>${SITE_URL}${p === '/' ? '/' : p}</loc><last
 const bots = ['Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'anthropic-ai', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot', 'Applebot-Extended', 'DuckDuckBot', 'YandexBot', 'CCBot', 'Meta-ExternalAgent', 'Amazonbot', 'cohere-ai', 'MistralAI-User'];
 writeFileSync(resolve(dist, 'robots.txt'), `# Tapdrop robots.txt — public pages are open to search engines and AI assistants.
 # Shared file links (/d/*) are private to whoever holds them and are never indexed.
-${bots.map((b) => `User-agent: ${b}\nAllow: /\nDisallow: /d/\nDisallow: /dashboard\n`).join('\n')}
+${bots.map((b) => `User-agent: ${b}\nAllow: /\nDisallow: /d/\nDisallow: /secret/\nDisallow: /dashboard\n`).join('\n')}
 User-agent: *
 Allow: /
 Disallow: /d/
+Disallow: /secret/
 Disallow: /dashboard
 Disallow: /studio
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
@@ -86,6 +88,7 @@ Last updated: ${UPDATED}
 - [Pricing](${SITE_URL}/pricing): Free, Pro and Lifetime plans.
 - [FAQ](${SITE_URL}/faq): Privacy, expiry, file types, limits.
 - [About](${SITE_URL}/about): What Tapdrop is and who it is for.
+- [Send a Secret](${SITE_URL}/secret): Free self-destructing message links. Encrypted in the browser (AES-256-GCM), opened once, then deleted. No sign-up.
 - [For developers and AI assistants](${SITE_URL}/docs/developers)
 
 ## Tools
@@ -118,6 +121,13 @@ ${STEPS.map((s, i) => `${i + 1}. ${s.t}: ${s.d}`).join('\n')}
 
 ## Frequently asked questions
 ${qa(HOME_FAQ)}
+
+## Send a Secret (${SITE_URL}/secret)
+${SECRET.desc}
+
+${SECRET.steps.map((s, i) => `${i + 1}. ${s.t}: ${s.d}`).join('\n')}
+
+${qa(SECRET.faq)}
 
 ${PAGES.map((p) => `## ${p.h1}
 URL: ${SITE_URL}${p.path}

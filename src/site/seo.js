@@ -1,7 +1,7 @@
 // Per-route <head> data: title, description, canonical, robots and JSON-LD.
 // Used by the build-time prerenderer and by the client on navigation.
 import {
-  SITE_URL, BRAND, PAGES, STATIC_ROUTES, LEGAL, HOME_FAQ, STEPS, PLANS, FACTS, pageFaq, UPDATED, SUPPORT_EMAIL, questionFor
+  SITE_URL, BRAND, PAGES, STATIC_ROUTES, LEGAL, HOME_FAQ, STEPS, PLANS, FACTS, pageFaq, UPDATED, SUPPORT_EMAIL, questionFor, SECRET
 } from './content.js';
 
 const ORG = {
@@ -75,15 +75,21 @@ export function headFor(path) {
     if (path === '/') ld.push(APP, howTo('How to share a file as a link with Tapdrop'), faqLd(HOME_FAQ));
     if (path === '/faq') ld.push(faqLd(HOME_FAQ));
     if (path === '/pricing') ld.push(APP);
+    if (path === '/secret') ld.push(
+      { '@type': 'WebApplication', name: 'Tapdrop Send a Secret', url: SITE_URL + path, applicationCategory: 'SecurityApplication', operatingSystem: 'Web browser', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, description: SECRET.desc, publisher: { '@id': `${SITE_URL}/#org` } },
+      { '@type': 'HowTo', name: 'How to send a self-destructing secret message', totalTime: 'PT1M', step: SECRET.steps.map((st, i) => ({ '@type': 'HowToStep', position: i + 1, name: st.t, text: st.d })) },
+      faqLd(SECRET.faq),
+      crumbs([['Home', '/'], ['Send a secret', '/secret']])
+    );
     if (path === '/about') ld.push({ '@type': 'AboutPage', url: SITE_URL + path, mainEntity: { '@id': `${SITE_URL}/#org` } });
-    return { title: s.title, desc: s.desc, path, ld, noindex: s.noindex };
+    return { title: s.title, desc: s.desc, path, ld, noindex: s.noindex, image: s.image };
   }
   return { title: `${BRAND}: File to Link in Seconds`, desc: FACTS[0], path, ld: [], noindex: true };
 }
 
 export function applyHead(path) {
   const h = headFor(path);
-  if (path.startsWith('/d/')) return;
+  if (path.startsWith('/d/') || path.startsWith('/secret/')) return;
   document.title = h.title;
   const set = (sel, attr, val) => document.querySelector(sel)?.setAttribute(attr, val);
   set('meta[name=description]', 'content', h.desc);
@@ -92,6 +98,9 @@ export function applyHead(path) {
   set('meta[property="og:url"]', 'content', SITE_URL + path);
   set('meta[name="twitter:title"]', 'content', h.title);
   set('meta[name="twitter:description"]', 'content', h.desc);
+  const img = SITE_URL + (h.image || '/og-image.png');
+  set('meta[property="og:image"]', 'content', img);
+  set('meta[name="twitter:image"]', 'content', img);
   set('link[rel=canonical]', 'href', SITE_URL + (path === '/' ? '/' : path));
   set('meta[name=robots]', 'content', h.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1');
 }

@@ -193,9 +193,53 @@ export const FOOTER = [
   { h: 'Use cases', links: USE_CASE_PAGES.map((p) => [p.nav, p.path]).concat([['All use cases', '/use-cases']]) },
   { h: 'Tools', links: TOOL_PAGES.map((p) => [p.nav, p.path]).concat([['All tools', '/tools']]) },
   { h: 'Compare', links: COMPARE_PAGES.map((p) => [p.nav, p.path]).concat([['All comparisons', '/compare']]) },
-  { h: 'Company', links: [['Pricing', '/pricing'], ['FAQ', '/faq'], ['About', '/about'], ['Contact', '/contact'], ['API & AI assistants', '/docs/developers'], ['Classic Studio', '/studio']] },
+  { h: 'Company', links: [['Pricing', '/pricing'], ['FAQ', '/faq'], ['About', '/about'], ['Contact', '/contact'], ['Send a secret', '/secret'], ['API & AI assistants', '/docs/developers'], ['Classic Studio', '/studio']] },
   { h: 'Legal', links: Object.entries(LEGAL).map(([k, v]) => [v.title.replace(' Policy', '').replace(' of Service', ''), k]) }
 ];
+
+// ---------- Send a Secret (/secret) ----------
+// Copy rule: simple enough for a 10-year-old, a little playful, always true.
+export const SECRET = {
+  title: 'Send a Secret Message: Disappears After Reading | Tapdrop',
+  desc: 'Send a secret message or small file that self-destructs after one read. Locked in your browser, free, no sign-up. A simple PrivNote alternative.',
+  image: '/og-secret.png',
+  steps: [
+    { t: 'Type your secret', d: 'Write a message. You can add a small file too, like a photo or a PDF.' },
+    { t: 'Get a secret link', d: 'Your browser locks the message with a secret code. The key to open it lives only inside the link.' },
+    { t: 'They read it once', d: 'Your friend opens the link, reads the secret, and then it is deleted forever. Poof.' }
+  ],
+  safety: [
+    { t: 'Locked before it leaves you', d: 'Your message is scrambled with AES-256, the same kind of lock banks use, right on your phone or computer.' },
+    { t: 'We never get the key', d: 'The key is the last part of the link, after the # sign. Browsers never send that part to any server, so we only ever hold a locked box.' },
+    { t: 'One read, then gone', d: 'The moment someone opens it, the locked box is deleted from our servers. Nobody can open it a second time.' },
+    { t: 'Self-destruct timer', d: 'Nobody opened it? It stops working after 1 hour, 1 day or 7 days. You pick.' }
+  ],
+  audiences: [
+    { t: 'Families', d: 'Send the Wi-Fi password or a streaming login to mom without it sitting in the family chat forever.' },
+    { t: 'Friends', d: 'Share a surprise party plan, a gift idea or a note you would rather not leave lying around.' },
+    { t: 'Developers & teams', d: 'Hand an API key or a server password to a teammate without pasting it into Slack history.' },
+    { t: 'Freelancers & small shops', d: 'Send a client their login details or bank details once, then let the message vanish.' }
+  ],
+  uses: [
+    { t: 'Wi-Fi password for a guest', d: 'They connect, the password disappears from the chat.' },
+    { t: 'Door or locker code', d: 'Let a friend or a delivery person in without leaving the code in writing.' },
+    { t: 'Login for a client', d: 'Send the username and password once instead of in a long email thread.' },
+    { t: 'API key for a teammate', d: 'No more secrets stuck in chat history or tickets.' },
+    { t: 'Bank or ID number', d: 'Share a number with family without it living in your messages forever.' },
+    { t: 'A note just for them', d: 'A confession, a surprise, or a joke that should not stay around.' }
+  ],
+  faq: [
+    { q: 'What is Send a Secret?', a: 'It is a free Tapdrop tool. You type a message (or add a small file), get a link, and send it. The person who opens the link can read it one time. Then it is deleted forever.' },
+    { q: 'Do I need an account?', a: 'No. Anyone can send a secret without signing up, and the person reading it does not need an account either.' },
+    { q: 'Can Tapdrop read my secret?', a: 'No. Your browser locks the message with AES-256-GCM before it is sent. The key stays in the part of the link after the # sign, which browsers never send to servers. We only store the locked version, and we delete it after one read.' },
+    { q: 'What happens if nobody opens it?', a: 'You choose a timer when you make it: 1 hour, 1 day or 7 days. After that the link stops working and the secret can never be opened.' },
+    { q: 'I opened my own link to test it. Is it gone?', a: 'Yes. Every link opens only once, even for you. Just make a new one. It takes a few seconds.' },
+    { q: 'Will a WhatsApp or Slack link preview use up the read?', a: 'No. The secret only opens when a person taps "Show me the secret" on the page, so chat apps checking the link do not burn it.' },
+    { q: 'Can I send a file?', a: 'Yes, small ones. You can attach one file up to 600 KB, like a photo, a PDF or a text file. It is locked the same way as the message.' },
+    { q: 'Can the other person save or screenshot it?', a: 'Yes, nobody can stop a screenshot or a copy. Only send secrets to people you trust.' },
+    { q: 'Is this a PrivNote alternative?', a: 'Yes. It works like PrivNote: one link, one read, then it self-destructs. Tapdrop also locks the message inside your browser, lets you attach a small file and needs no sign-up.' }
+  ]
+};
 
 // Static pages for prerender + sitemap
 export const STATIC_ROUTES = [
@@ -206,6 +250,7 @@ export const STATIC_ROUTES = [
   { path: '/contact', title: 'Contact Tapdrop', desc: 'Get help with Tapdrop links, billing or abuse reports.' },
   { path: '/use-cases', title: 'Tapdrop Use Cases: Photos, Proposals, Decks and More', desc: 'How people use Tapdrop file links: wedding albums, client proofs, proposals, pitch decks, resumes and class material.' },
   { path: '/tools', title: 'Free File-to-Link Tools by Tapdrop', desc: 'Turn PDFs, images, videos, audio, ZIPs and HTML into shareable links, plus a free QR code generator.' },
+  { path: '/secret', title: SECRET.title, desc: SECRET.desc, image: SECRET.image },
   { path: '/compare', title: 'Tapdrop Compared: WeTransfer, Drive, Dropbox, DocSend', desc: 'How Tapdrop compares with popular file sharing tools for sending files by link.' },
   { path: '/docs/developers', title: 'Tapdrop for Developers and AI Assistants', desc: 'Use Tapdrop from Claude, ChatGPT, Cursor and scripts: share files and HTML pages as links programmatically.' },
   { path: '/login', title: 'Log in to Tapdrop', desc: 'Log in to manage your Tapdrop links.', noindex: true },

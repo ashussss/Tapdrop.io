@@ -6,6 +6,7 @@ import Home from './Home.jsx';
 import { Landing, Hub, Pricing, FaqPage, About, Contact, Developers, Legal, AuthPage, NotFound } from './Pages.jsx';
 import Dashboard from './Dashboard.jsx';
 import Viewer from './Viewer.jsx';
+import { SecretPage, SecretRead } from './Secret.jsx';
 import { PAGES, LEGAL } from './content.js';
 import { applyHead } from './seo.js';
 
@@ -16,6 +17,7 @@ export function Routes({ pathname, query }) {
   const page = PAGES.find((p) => p.path === pathname);
   if (page) return <Landing key={pathname} page={page} />;
   if (LEGAL[pathname]) return <Legal path={pathname} />;
+  if (pathname.startsWith('/secret/')) return <SecretRead key={pathname} id={decodeURIComponent(pathname.slice(8))} />;
   switch (pathname) {
     case '/pricing': return <Pricing />;
     case '/faq': return <FaqPage />;
@@ -25,6 +27,7 @@ export function Routes({ pathname, query }) {
     case '/use-cases': return <Hub kind="usecase" />;
     case '/tools': return <Hub kind="tool" />;
     case '/compare': return <Hub kind="compare" />;
+    case '/secret': return <SecretPage />;
     case '/login': return <AuthPage mode="login" query={query} />;
     case '/signup': return <AuthPage mode="signup" query={query} />;
     case '/dashboard': return <Dashboard query={query} />;
