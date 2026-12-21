@@ -85,7 +85,10 @@ function CompareTable({ rival }) {
     ['Expiry date and max-open limits', true, 'Varies by plan'],
     ['Open tracking on the free plan', true, 'Varies by plan'],
     ['QR code generated for every link', true, false],
-    ['Replace the file, keep the same link', true, 'Varies'],
+    ['Replace the file, keep the same link and QR', true, 'Varies'],
+    ['Viewer sees "latest version" stamp after an update', true, false],
+    ['No default expiry timer on free links', true, 'Varies by plan'],
+    ['Your name and email hidden from viewers', true, 'Varies'],
     ['Record a voice note in the browser', true, false]
   ];
   const cell = (v) => (v === true ? <Check className="text-lime mx-auto" size={18} /> : v === false ? <Minus className="text-zinc-600 mx-auto" size={18} /> : <span className="text-zinc-400 text-xs">{v}</span>);

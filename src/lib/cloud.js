@@ -287,7 +287,7 @@ export async function replace(drop, files, append) {
     await deleteChunks(prefix, drop.files);
     for (const f of drop.files.filter((x) => x.r2)) await r2Call('DELETE', `/f/${drop.slug}/${prefix}/${f.idx ?? 0}`);
   }
-  const p = { files: nf, kind: nf.length > 1 ? 'album' : drop.kind === 'album' ? 'file' : drop.kind };
+  const p = { files: nf, kind: nf.length > 1 ? 'album' : drop.kind === 'album' ? 'file' : drop.kind, version: (drop.version || 1) + 1, updatedAt: Date.now() };
   await updateDoc(doc(db(), 'drops', drop.slug), p);
   return { ...drop, ...p };
 }

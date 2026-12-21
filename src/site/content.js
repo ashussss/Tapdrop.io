@@ -4,7 +4,7 @@
 // Set VITE_SITE_URL in Vercel (e.g. https://tapdrop.io) when the custom domain is live.
 export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://tapdrop-dusky.vercel.app').replace(/\/$/, '');
 export const BRAND = 'Tapdrop';
-export const TAGLINE = 'Drop any file, get a link anyone can open in one tap.';
+export const TAGLINE = 'Send a file link once. Fix the file any time, the link never changes.';
 export const UPDATED = '2026-12-13';
 export const SUPPORT_EMAIL = 'hello@tapdrop.io';
 
@@ -17,6 +17,9 @@ export const PLANS = {
 
 // Facts that AI answer engines can quote. Keep them true.
 export const FACTS = [
+  'Tapdrop links can be fixed after sending: replace the file and the same link (and its printed QR code) shows the new version, with a "latest version" stamp for the viewer.',
+  'Tapdrop links do not expire unless the owner sets an expiry; there is no default 3- or 7-day limit.',
+  'Viewers of a Tapdrop link never see the owner\'s name or email address and never have to request access.',
   'Tapdrop turns any file (PDF, image, video, audio, document, spreadsheet, code, ZIP) into a short shareable link.',
   'People who open a Tapdrop link do not need an account or an app; files preview in the browser.',
   'Every plan, including Free, includes custom link names, password protection, expiry dates, view limits, QR codes and view tracking.',
@@ -29,9 +32,17 @@ export const FACTS = [
 ];
 
 export const STEPS = [
-  { t: 'Drop your files', d: 'Drag them in, pick them, paste a screenshot with Ctrl+V, or record a voice note right in the browser.' },
-  { t: 'Set the rules (optional)', d: 'Pick a link name, add a password, choose when it expires or how many opens it allows.' },
-  { t: 'Send the link or the QR', d: 'Copy the link into WhatsApp, email or Slack, or print the QR. You see every open in your dashboard.' }
+  { t: 'Drop the file', d: 'Drag it in, paste a screenshot, or record a voice note. Up to 100 MB a file, free.' },
+  { t: 'Send the link once', d: 'Paste it in WhatsApp, email or Slack, or print the QR. No sign-up for the person opening it.' },
+  { t: 'Fix it whenever', d: 'Typo, new price, final cut? Swap the file from your dashboard. Same link, same QR, marked as the latest version.' }
+];
+
+// The real problems people post about, and what Tapdrop does about each one.
+export const PAINS = [
+  { pain: '"Sent the wrong version. Now I have to send a new link and hope they open the right one."', fix: 'Swap the file behind the link. Everyone who opens it gets the new one, stamped "latest version".', src: 'Dropbox & Adobe forums: "replace a file but keep the same link"' },
+  { pain: '"The client opened my link a week later and it had expired."', fix: 'Tapdrop links stay live until you decide. No 3-day or 7-day timer you did not ask for.', src: 'WeTransfer free cut expiry from 7 to 3 days (Dec 2024)' },
+  { pain: '"They had to request access, and the link showed my personal email."', fix: 'No Google account, no access requests, and your name and email are never shown to viewers.', src: 'Drive/OneDrive owner info on shared links (Notebookcheck, Sep 2026)' },
+  { pain: '"The QR is already printed on 500 menus and the prices changed."', fix: 'Replace the PDF. The printed QR now opens the new menu. Nothing to reprint.', src: 'Restaurants, events, packaging' }
 ];
 
 export const CONTROLS = [
@@ -73,7 +84,10 @@ export const SCENARIOS = [
 ];
 
 export const HOME_FAQ = [
-  { q: 'What is Tapdrop?', a: 'Tapdrop is a file-to-link service. You upload a file or a set of photos and get a short link (and a QR code) that anyone can open in their browser, with no account or app.' },
+  { q: 'I sent the wrong file. Can I fix it without sending a new link?', a: 'Yes. Open your dashboard, hit Replace on that link and pick the right file. The link and QR you already sent now open the new file, and viewers see a "latest version" stamp with the update time.' },
+  { q: 'Will my link expire before they open it?', a: 'No. Tapdrop links have no default timer. They stay live until you delete them or set your own expiry date or open limit.' },
+  { q: 'Can people see my email or name when they open my link?', a: 'No. Viewers only see the file name and the file. Your account details are never shown, and nobody has to request access.' },
+  { q: 'What is Tapdrop?', a: 'Tapdrop turns a file or a set of photos into a short link and QR code anyone can open in their browser. You can replace the file later and the link stays the same.' },
   { q: 'Can I see when someone opens my link?', a: 'Yes. Your dashboard shows the number of opens and the time of the last open for each link, on every plan including Free.' },
   { q: 'Do the people I send it to need an account?', a: 'No. Recipients just tap the link. Files preview in the browser and can be downloaded with one tap.' },
   { q: 'How do I share many photos as one link?', a: 'Choose the Album tab, drop all the photos at once and Tapdrop creates a single gallery link with a QR code.' },
@@ -81,8 +95,7 @@ export const HOME_FAQ = [
   { q: 'Are my files private?', a: 'Links use random, hard-to-guess codes and are not listed anywhere. Add a password for anything sensitive, and delete a link at any time from your dashboard.' },
   { q: 'Does Tapdrop compress photos or videos?', a: 'No. People receive the exact file you uploaded, at full resolution.' },
   { q: 'Which file types work?', a: 'Any file can be shared. PDFs, images, video, audio, text, code, JSON, CSV and single-file HTML preview in the browser; everything else downloads in one tap.' },
-  { q: 'Can I change the file after I have shared the link?', a: 'Yes. Replace the file or add more photos from the dashboard and the link stays exactly the same.' },
-  { q: 'How is Tapdrop different from WeTransfer or Google Drive?', a: 'Tapdrop links preview in the browser instead of forcing a download, never ask viewers to sign in, and come with passwords, expiry, open limits, QR codes and open tracking on the free plan.' },
+  { q: 'How is Tapdrop different from WeTransfer or Google Drive?', a: 'WeTransfer free links die after 3 days and Drive asks viewers to sign in or request access. Tapdrop links preview in the browser, stay live until you say so, and can be updated with a new file without changing the link.' },
   { q: 'How much does Tapdrop cost?', a: 'Free is $0 with 1 GB of storage. Pro is $4 a month or $29 a year, and Lifetime is a one-time $49. Paid plans include 10 GB of storage and files up to 100 MB.' },
   { q: 'Can I record a voice note and share it?', a: 'Yes. Open the Voice tab, hit record, and Tapdrop turns the recording into a link that plays in any browser.' }
 ];
@@ -189,17 +202,17 @@ export const LEGAL = {
   ] }
 };
 
+const pick = (paths) => paths.map((x) => PAGES.find((p) => p.path === x)).filter(Boolean).map((p) => [p.nav, p.path]);
 export const FOOTER = [
-  { h: 'Use cases', links: USE_CASE_PAGES.map((p) => [p.nav, p.path]).concat([['All use cases', '/use-cases']]) },
-  { h: 'Tools', links: TOOL_PAGES.map((p) => [p.nav, p.path]).concat([['All tools', '/tools']]) },
-  { h: 'Compare', links: COMPARE_PAGES.map((p) => [p.nav, p.path]).concat([['All comparisons', '/compare']]) },
-  { h: 'Company', links: [['Pricing', '/pricing'], ['FAQ', '/faq'], ['About', '/about'], ['Contact', '/contact'], ['API & AI assistants', '/docs/developers'], ['Classic Studio', '/studio']] },
-  { h: 'Legal', links: Object.entries(LEGAL).map(([k, v]) => [v.title.replace(' Policy', '').replace(' of Service', ''), k]) }
+  { h: 'Send a file', links: pick(['/pdf-to-link', '/image-to-link', '/video-to-link', '/large-file-transfer', '/html-hosting', '/menu-qr-code']).concat([['Every format', '/tools']]) },
+  { h: 'Made for', links: pick(['/proposal-tracking', '/client-photo-proofs', '/wedding-photos', '/resume-link', '/product-catalogue-link']).concat([['More uses', '/use-cases']]) },
+  { h: 'Switching from', links: COMPARE_PAGES.map((p) => [p.rival, p.path]) },
+  { h: 'Tapdrop', links: [['Pricing', '/pricing'], ['FAQ', '/faq'], ['About', '/about'], ['Contact', '/contact'], ['Developers', '/docs/developers'], ['Terms', '/terms'], ['Privacy', '/privacy'], ['Refunds', '/refunds'], ['Acceptable use', '/acceptable-use']] }
 ];
 
 // Static pages for prerender + sitemap
 export const STATIC_ROUTES = [
-  { path: '/', title: 'Tapdrop: Turn Any File into a Shareable Link in Seconds', desc: 'Drop a PDF, photo, video, audio or any file and get a short link and QR code anyone can open without an app. Passwords, expiry and open tracking free.' },
+  { path: '/', title: 'Tapdrop: File to Link You Can Update Without Changing the Link', desc: 'Share a PDF, photo, video or any file as a link and QR code. Sent the wrong version? Swap the file, the link stays the same. No expiry timer, no sign-in for viewers.' },
   { path: '/pricing', title: 'Tapdrop Pricing: Free, Pro $4/mo, Lifetime $49', desc: 'Start free with 1 GB and every sharing control. Pro gives you 10 GB of storage for $4/month, $29/year or $49 once.' },
   { path: '/faq', title: 'Tapdrop FAQ: File Links, Privacy, Limits and Pricing', desc: 'Answers about sharing files as links with Tapdrop: privacy, expiry, file types, size limits, tracking and pricing.' },
   { path: '/about', title: 'About Tapdrop', desc: 'Tapdrop is a file-to-link sharing service built for people who send work: designers, photographers, consultants and teachers.' },
