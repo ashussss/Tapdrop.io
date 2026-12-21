@@ -193,7 +193,7 @@ export const FOOTER = [
   { h: 'Use cases', links: USE_CASE_PAGES.map((p) => [p.nav, p.path]).concat([['All use cases', '/use-cases']]) },
   { h: 'Tools', links: TOOL_PAGES.map((p) => [p.nav, p.path]).concat([['All tools', '/tools']]) },
   { h: 'Compare', links: COMPARE_PAGES.map((p) => [p.nav, p.path]).concat([['All comparisons', '/compare']]) },
-  { h: 'Company', links: [['Pricing', '/pricing'], ['FAQ', '/faq'], ['About', '/about'], ['Contact', '/contact'], ['API & AI assistants', '/docs/developers'], ['Classic Studio', '/studio']] },
+  { h: 'Company', links: [['Pricing', '/pricing'], ['Blog', '/blog'], ['FAQ', '/faq'], ['About', '/about'], ['Contact', '/contact'], ['API & AI assistants', '/docs/developers'], ['Classic Studio', '/studio']] },
   { h: 'Legal', links: Object.entries(LEGAL).map(([k, v]) => [v.title.replace(' Policy', '').replace(' of Service', ''), k]) }
 ];
 

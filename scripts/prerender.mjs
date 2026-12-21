@@ -7,7 +7,7 @@ import { pathToFileURL } from 'url';
 
 const dist = resolve('dist');
 const ssr = await import(pathToFileURL(resolve('dist-ssr/entry-server.js')).href);
-const { render, headFor, ALL_PATHS, content } = ssr;
+const { render, headFor, ALL_PATHS, POSTS, content } = ssr;
 const { SITE_URL, BRAND, FACTS, PAGES, LEGAL, STATIC_ROUTES, HOME_FAQ, PLANS, STEPS, UPDATED, SUPPORT_EMAIL, pageFaq, questionFor } = content;
 
 const template = readFileSync(resolve(dist, 'index.html'), 'utf8').replaceAll('https://tapdrop-dusky.vercel.app', SITE_URL);
@@ -24,6 +24,9 @@ function page(path, html, head) {
     .replace(/(<meta name="twitter:description" content=")[^"]*/, `$1${esc(head.desc)}`)
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
     .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`);
+  if (head.image) out = out.replace(/(<meta property="og:image" content=")[^"]*/, `$1${head.image}`).replace(/(<meta name="twitter:image" content=")[^"]*/, `$1${head.image}`).replace(/(<meta property="og:image:alt" content=")[^"]*/, `$1${esc(head.title)}`);
+  if (head.type) out = out.replace(/(<meta property="og:type" content=")[^"]*/, `$1${head.type}`);
+  if (path === '/blog' || path.startsWith('/blog/')) out = out.replace('</head>', `    <link rel="alternate" type="application/rss+xml" title="${BRAND} Blog" href="${SITE_URL}/blog/rss.xml" />\n  </head>`);
   if (head.noindex) out = out.replace(/(<meta name="robots" content=")[^"]*/, '$1noindex, follow');
   const ld = head.ld?.length ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': head.ld }).replace(/</g, '\\u003c')}</script>` : '';
   return out.replace('<!--head-ld-->', ld).replace('<div id="root"><!--app-html--></div>', `<div id="root" data-prerendered="${path}">${html}</div>`);
@@ -43,13 +46,40 @@ console.log(`prerendered ${ALL_PATHS.length} routes`);
 
 // ---------- sitemap.xml ----------
 const indexable = ALL_PATHS.filter((p) => !headFor(p).noindex);
-const prio = (p) => (p === '/' ? '1.0' : ['/pricing', '/faq'].includes(p) ? '0.9' : LEGAL[p] ? '0.3' : '0.8');
+const prio = (p) => (p === '/' ? '1.0' : ['/pricing', '/faq', '/blog'].includes(p) ? '0.9' : LEGAL[p] ? '0.3' : p.startsWith('/blog/') ? '0.7' : '0.8');
+const postBy = Object.fromEntries(POSTS.map((p) => [p.path, p]));
+const lastmod = (p) => (postBy[p] ? postBy[p].updated : p === '/blog' && POSTS[0] ? POSTS[0].date : UPDATED);
+const xmlEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 writeFileSync(resolve(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
-${indexable.map((p) => `  <url><loc>${SITE_URL}${p === '/' ? '/' : p}</loc><lastmod>${UPDATED}</lastmod><changefreq>${p === '/' ? 'weekly' : 'monthly'}</changefreq><priority>${prio(p)}</priority>${p === '/' ? `
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${indexable.map((p) => `  <url><loc>${SITE_URL}${p === '/' ? '/' : p}</loc><lastmod>${lastmod(p)}</lastmod><changefreq>${p === '/' || p === '/blog' ? 'daily' : 'monthly'}</changefreq><priority>${prio(p)}</priority>${postBy[p] ? `<image:image><image:loc>${SITE_URL}${postBy[p].cover}</image:loc></image:image>` : ''}${p === '/' ? `
     <video:video><video:thumbnail_loc>${SITE_URL}/tapdrop-teaser-poster.jpg</video:thumbnail_loc><video:title>Tapdrop in 42 seconds</video:title><video:description>Drop a file, set expiry, get a live link and share it by chat, email or QR code.</video:description><video:content_loc>${SITE_URL}/tapdrop-teaser.mp4</video:content_loc><video:duration>42</video:duration></video:video>` : ''}</url>`).join('\n')}
 </urlset>
 `);
+
+// ---------- blog RSS feed ----------
+mkdirSync(resolve(dist, 'blog'), { recursive: true });
+writeFileSync(resolve(dist, 'blog', 'rss.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>${BRAND} Blog</title>
+  <link>${SITE_URL}/blog</link>
+  <atom:link href="${SITE_URL}/blog/rss.xml" rel="self" type="application/rss+xml" />
+  <description>File sharing fixes and practical ways to earn from your files.</description>
+  <language>en</language>
+${POSTS.slice(0, 50).map((p) => `  <item>
+    <title>${xmlEsc(p.title)}</title>
+    <link>${SITE_URL}${p.path}</link>
+    <guid>${SITE_URL}${p.path}</guid>
+    <pubDate>${new Date(p.date + 'T03:30:00Z').toUTCString()}</pubDate>
+    <category>${xmlEsc(p.category)}</category>
+    <description>${xmlEsc(p.description)}</description>
+    <enclosure url="${SITE_URL}${p.cover}" type="image/webp" length="0" />
+  </item>`).join('\n')}
+</channel>
+</rss>
+`);
+console.log(`blog: ${POSTS.length} published posts`);
 
 // ---------- robots.txt (search + AI crawlers welcome; private links blocked) ----------
 const bots = ['Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'anthropic-ai', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot', 'Applebot-Extended', 'DuckDuckBot', 'YandexBot', 'CCBot', 'Meta-ExternalAgent', 'Amazonbot', 'cohere-ai', 'MistralAI-User'];
@@ -96,6 +126,9 @@ ${linkList(PAGES.filter((p) => p.kind === 'usecase'))}
 
 ## Comparisons
 ${linkList(PAGES.filter((p) => p.kind === 'compare'))}
+
+## Blog
+${POSTS.map((p) => `- [${p.title}](${SITE_URL}${p.path}): ${p.description}`).join('\n')}
 
 ## Optional
 - [Full content for LLMs](${SITE_URL}/llms-full.txt)

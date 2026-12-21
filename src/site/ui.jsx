@@ -33,7 +33,7 @@ export function Logo({ size = 30 }) {
 const MENUS = [
   { label: 'Product', items: [['Share a file', '/#upload'], ['Photo albums', '/image-to-link'], ['Voice notes', '/voice-memo-to-link'], ['HTML pages', '/html-hosting'], ['QR codes', '/qr-code-generator']] },
   { label: 'Solutions', items: USE_CASE_PAGES.slice(0, 7).map((p) => [p.nav, p.path]).concat([['All use cases', '/use-cases']]) },
-  { label: 'Resources', items: [['FAQ', '/faq'], ['All tools', '/tools'], ['Comparisons', '/compare'], ['API & AI assistants', '/docs/developers'], ['About', '/about']] }
+  { label: 'Resources', items: [['Blog', '/blog'], ['FAQ', '/faq'], ['All tools', '/tools'], ['Comparisons', '/compare'], ['API & AI assistants', '/docs/developers'], ['About', '/about']] }
 ];
 
 export function Nav() {
@@ -56,6 +56,7 @@ export function Nav() {
               </div>
             </div>
           ))}
+          <Link to="/blog" className="px-3 py-2 rounded-lg hover:text-white">Blog</Link>
           <Link to="/pricing" className="px-3 py-2 rounded-lg hover:text-white">Pricing</Link>
         </div>
         <div className="hidden md:flex items-center gap-2">
@@ -79,6 +80,7 @@ export function Nav() {
             </div>
           ))}
           <div className="flex gap-2">
+            <Link to="/blog" className="btn-ghost flex-1">Blog</Link>
             <Link to="/pricing" className="btn-ghost flex-1">Pricing</Link>
             <Link to={user ? '/dashboard' : '/signup'} className="btn-lime flex-1">{user ? 'My links' : 'Start free'}</Link>
           </div>

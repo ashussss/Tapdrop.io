@@ -6,6 +6,7 @@ import Home from './Home.jsx';
 import { Landing, Hub, Pricing, FaqPage, About, Contact, Developers, Legal, AuthPage, NotFound } from './Pages.jsx';
 import Dashboard from './Dashboard.jsx';
 import Viewer from './Viewer.jsx';
+import { BlogIndex, BlogPost, postFor } from './Blog.jsx';
 import { PAGES, LEGAL } from './content.js';
 import { applyHead } from './seo.js';
 
@@ -16,6 +17,9 @@ export function Routes({ pathname, query }) {
   const page = PAGES.find((p) => p.path === pathname);
   if (page) return <Landing key={pathname} page={page} />;
   if (LEGAL[pathname]) return <Legal path={pathname} />;
+  if (pathname === '/blog') return <BlogIndex />;
+  const post = pathname.startsWith('/blog/') && postFor(pathname);
+  if (post) return <BlogPost key={pathname} post={post} />;
   switch (pathname) {
     case '/pricing': return <Pricing />;
     case '/faq': return <FaqPage />;
