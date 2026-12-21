@@ -7,6 +7,8 @@ import { Landing, Hub, Pricing, FaqPage, About, Contact, Developers, Legal, Auth
 import Dashboard from './Dashboard.jsx';
 import Viewer from './Viewer.jsx';
 import { PAGES, LEGAL } from './content.js';
+import { FeaturePage, FeaturesHub } from './features/FeaturePage.jsx';
+import { featureFor } from './features/data.js';
 import { applyHead } from './seo.js';
 
 const Studio = lazy(() => import('../legacy/Studio.jsx'));
@@ -15,8 +17,11 @@ export function Routes({ pathname, query }) {
   if (pathname === '/') return <Home />;
   const page = PAGES.find((p) => p.path === pathname);
   if (page) return <Landing key={pathname} page={page} />;
+  const feature = featureFor(pathname);
+  if (feature) return <FeaturePage key={pathname} feature={feature} />;
   if (LEGAL[pathname]) return <Legal path={pathname} />;
   switch (pathname) {
+    case '/features': return <FeaturesHub />;
     case '/pricing': return <Pricing />;
     case '/faq': return <FaqPage />;
     case '/about': return <About />;

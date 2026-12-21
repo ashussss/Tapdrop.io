@@ -1,5 +1,6 @@
 // All marketing copy and page data for Tapdrop lives here, so the prerenderer,
 // sitemap and llms.txt are generated from the same source as the UI.
+import { FEATURES, featurePath } from './features/data.js';
 
 // Set VITE_SITE_URL in Vercel (e.g. https://tapdrop.io) when the custom domain is live.
 export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://tapdrop-dusky.vercel.app').replace(/\/$/, '');
@@ -190,6 +191,7 @@ export const LEGAL = {
 };
 
 export const FOOTER = [
+  { h: 'Features', links: FEATURES.map((f) => [f.nav, featurePath(f)]).concat([['All features', '/features']]) },
   { h: 'Use cases', links: USE_CASE_PAGES.map((p) => [p.nav, p.path]).concat([['All use cases', '/use-cases']]) },
   { h: 'Tools', links: TOOL_PAGES.map((p) => [p.nav, p.path]).concat([['All tools', '/tools']]) },
   { h: 'Compare', links: COMPARE_PAGES.map((p) => [p.nav, p.path]).concat([['All comparisons', '/compare']]) },

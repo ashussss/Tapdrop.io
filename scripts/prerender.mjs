@@ -7,7 +7,8 @@ import { pathToFileURL } from 'url';
 
 const dist = resolve('dist');
 const ssr = await import(pathToFileURL(resolve('dist-ssr/entry-server.js')).href);
-const { render, headFor, ALL_PATHS, content } = ssr;
+const { render, headFor, ALL_PATHS, content, features } = ssr;
+const { FEATURES, featurePath } = features;
 const { SITE_URL, BRAND, FACTS, PAGES, LEGAL, STATIC_ROUTES, HOME_FAQ, PLANS, STEPS, UPDATED, SUPPORT_EMAIL, pageFaq, questionFor } = content;
 
 const template = readFileSync(resolve(dist, 'index.html'), 'utf8').replaceAll('https://tapdrop-dusky.vercel.app', SITE_URL);
@@ -43,7 +44,7 @@ console.log(`prerendered ${ALL_PATHS.length} routes`);
 
 // ---------- sitemap.xml ----------
 const indexable = ALL_PATHS.filter((p) => !headFor(p).noindex);
-const prio = (p) => (p === '/' ? '1.0' : ['/pricing', '/faq'].includes(p) ? '0.9' : LEGAL[p] ? '0.3' : '0.8');
+const prio = (p) => (p === '/' ? '1.0' : ['/pricing', '/faq', '/features'].includes(p) ? '0.9' : LEGAL[p] ? '0.3' : '0.8');
 writeFileSync(resolve(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
 ${indexable.map((p) => `  <url><loc>${SITE_URL}${p === '/' ? '/' : p}</loc><lastmod>${UPDATED}</lastmod><changefreq>${p === '/' ? 'weekly' : 'monthly'}</changefreq><priority>${prio(p)}</priority>${p === '/' ? `
@@ -88,6 +89,9 @@ Last updated: ${UPDATED}
 - [About](${SITE_URL}/about): What Tapdrop is and who it is for.
 - [For developers and AI assistants](${SITE_URL}/docs/developers)
 
+## Features
+${FEATURES.map((f) => `- [${f.h1}](${SITE_URL}${featurePath(f)})${f.status === 'soon' ? ' (coming soon)' : ''}: ${f.hero}`).join('\n')}
+
 ## Tools
 ${linkList(toolPages)}
 
@@ -118,6 +122,17 @@ ${STEPS.map((s, i) => `${i + 1}. ${s.t}: ${s.d}`).join('\n')}
 
 ## Frequently asked questions
 ${qa(HOME_FAQ)}
+
+${FEATURES.map((f) => `## Feature: ${f.h1}${f.status === 'soon' ? ' (coming soon)' : ''}
+URL: ${SITE_URL}${featurePath(f)}
+${f.what}
+
+Who it is for: ${f.audience.join(', ')}.
+
+How it works:
+${f.steps.map((s, i) => `${i + 1}. ${s.t}: ${s.d}`).join('\n')}
+
+${f.faq.map(([q, a]) => `### ${q}\n${a}`).join('\n\n')}`).join('\n\n')}
 
 ${PAGES.map((p) => `## ${p.h1}
 URL: ${SITE_URL}${p.path}

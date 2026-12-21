@@ -3,6 +3,7 @@
 import {
   SITE_URL, BRAND, PAGES, STATIC_ROUTES, LEGAL, HOME_FAQ, STEPS, PLANS, FACTS, pageFaq, UPDATED, SUPPORT_EMAIL, questionFor
 } from './content.js';
+import { FEATURES, FEATURE_PATHS, featureFor, featurePath } from './features/data.js';
 
 const ORG = {
   '@type': 'Organization',
@@ -55,6 +56,34 @@ const WEBSITE = { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, url: SITE_U
 const hub = { usecase: ['Use cases', '/use-cases'], tool: ['Tools', '/tools'], hosting: ['Tools', '/tools'], compare: ['Compare', '/compare'] };
 
 export function headFor(path) {
+  const feature = featureFor(path);
+  if (feature) {
+    const desc = `${feature.hero} ${feature.what}`.slice(0, 155).replace(/\s\S*$/, '') + '…';
+    return {
+      title: `${feature.title} | ${BRAND}`,
+      desc,
+      path,
+      ld: [
+        WEBSITE, ORG, webPage(path, feature.title, desc), APP,
+        {
+          '@type': 'HowTo', name: `How to use ${feature.h1.toLowerCase()} on ${BRAND}`, totalTime: 'PT1M',
+          step: feature.steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.t, text: s.d }))
+        },
+        faqLd([{ q: `What is ${feature.h1.toLowerCase()} on ${BRAND}?`, a: feature.what }, ...feature.faq.map(([q, a]) => ({ q, a }))]),
+        crumbs([['Home', '/'], ['Features', '/features'], [feature.nav, path]])
+      ]
+    };
+  }
+  if (path === '/features') {
+    const title = `${BRAND} Features: Burn Links, Time Locks, File Requests and More`;
+    const desc = `Every ${BRAND} feature explained simply: file to link, burn links, download limits, time-locked files, file requests, passwords, expiry, secure ZIP, UPI paid links and QR codes.`;
+    return {
+      title, desc, path,
+      ld: [WEBSITE, ORG, webPage(path, title, desc), {
+        '@type': 'ItemList', itemListElement: FEATURES.map((f, i) => ({ '@type': 'ListItem', position: i + 1, name: f.h1, url: SITE_URL + featurePath(f) }))
+      }, crumbs([['Home', '/'], ['Features', '/features']])]
+    };
+  }
   const page = PAGES.find((p) => p.path === path);
   if (page) {
     const desc = page.sub.length > 155 ? page.sub.slice(0, 152) + '…' : page.sub;
@@ -98,6 +127,8 @@ export function applyHead(path) {
 
 export const ALL_PATHS = [
   ...STATIC_ROUTES.map((r) => r.path),
+  '/features',
+  ...FEATURE_PATHS,
   ...PAGES.map((p) => p.path),
   ...Object.keys(LEGAL)
 ];

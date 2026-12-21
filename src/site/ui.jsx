@@ -33,7 +33,7 @@ export function Logo({ size = 30 }) {
 const MENUS = [
   { label: 'Product', items: [['Share a file', '/#upload'], ['Photo albums', '/image-to-link'], ['Voice notes', '/voice-memo-to-link'], ['HTML pages', '/html-hosting'], ['QR codes', '/qr-code-generator']] },
   { label: 'Solutions', items: USE_CASE_PAGES.slice(0, 7).map((p) => [p.nav, p.path]).concat([['All use cases', '/use-cases']]) },
-  { label: 'Resources', items: [['FAQ', '/faq'], ['All tools', '/tools'], ['Comparisons', '/compare'], ['API & AI assistants', '/docs/developers'], ['About', '/about']] }
+  { label: 'Resources', items: [['All features', '/features'], ['FAQ', '/faq'], ['All tools', '/tools'], ['Comparisons', '/compare'], ['API & AI assistants', '/docs/developers'], ['About', '/about']] }
 ];
 
 export function Nav() {
@@ -96,7 +96,7 @@ export function Footer() {
         <FooterTools />
         <div className="mt-10 pb-8 border-b border-line"><AskAi /></div>
       </div>
-      <div className="mx-auto max-w-6xl px-4 py-14 grid gap-10 lg:grid-cols-[1.3fr_repeat(5,1fr)]">
+      <div className="mx-auto max-w-6xl px-4 py-14 grid gap-10 lg:grid-cols-[1.3fr_repeat(6,1fr)]">
         <div className="space-y-4">
           <Logo />
           <p className="text-sm text-zinc-400 max-w-xs">{BRAND} turns any file into a short link and QR code people open in one tap. Passwords, expiry and open tracking included on every plan.</p>
