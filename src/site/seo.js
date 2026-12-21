@@ -48,7 +48,7 @@ const crumbs = (list) => ({
 });
 const webPage = (path, title, desc) => ({
   '@type': 'WebPage', '@id': SITE_URL + path, url: SITE_URL + path, name: title, description: desc,
-  dateModified: UPDATED, isPartOf: { '@id': `${SITE_URL}/#website` }, about: { '@id': `${SITE_URL}/#app` }, inLanguage: 'en'
+  dateModified: UPDATED, isPartOf: { '@id': `${SITE_URL}/#website` }, about: { '@id': `${SITE_URL}/#app` }, inLanguage: 'en-IN'
 });
 const WEBSITE = { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, url: SITE_URL, name: BRAND, publisher: { '@id': `${SITE_URL}/#org` } };
 
