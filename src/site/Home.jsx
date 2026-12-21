@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Bot, Terminal, Sparkles, ShieldCheck, Zap, Smartphone, Check, Lock, Eye, Presentation, Briefcase, GraduationCap, Globe, Images, Link2, Bell, UploadCloud, Copy, Quote, IndianRupee, FileStack, Infinity as InfinityIcon } from 'lucide-react';
+import { ArrowRight, Bot, Terminal, Sparkles, ShieldCheck, Zap, Smartphone, Check, Lock, Eye, Presentation, Briefcase, GraduationCap, Globe, Images, Link2, Bell, UploadCloud, Copy, Quote, DollarSign, FileStack, Infinity as InfinityIcon } from 'lucide-react';
 import UploadWidget from './UploadWidget.jsx';
 import { Section, Faq, PricingCards, FinalCta, Qr } from './ui.jsx';
 import { Link } from '../lib/router.jsx';
@@ -203,7 +203,7 @@ export function HowItWorks() {
           </li>
         ))}
       </ol>
-      <p className="mt-6 text-sm text-zinc-500">Free gives you 1 GB of storage. Pro gives you 10 GB, from ₹167 a month billed yearly.</p>
+      <p className="mt-6 text-sm text-zinc-500">Free gives you 1 GB of storage. Pro gives you 10 GB, from $2.42 a month billed yearly.</p>
     </Section>
   );
 }
@@ -262,7 +262,7 @@ const TAB_POINTS = {
 
 function ProofBar() {
   const items = [
-    [IndianRupee, '₹0 to start, no card'],
+    [DollarSign, '$0 to start, no card'],
     [Smartphone, 'Opens on any phone'],
     [ShieldCheck, 'Password, expiry, view limits'],
     [Bell, 'See every open'],

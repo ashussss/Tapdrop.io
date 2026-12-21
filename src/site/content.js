@@ -10,9 +10,9 @@ export const SUPPORT_EMAIL = 'hello@tapdrop.io';
 
 export const PLANS = {
   free: { name: 'Free', price: 0, storage: '1 GB', perFile: '100 MB' },
-  monthly: { name: 'Pro Monthly', price: 299, storage: '10 GB', perFile: '100 MB' },
-  yearly: { name: 'Pro Yearly', price: 1999, perMonth: 167, storage: '10 GB', perFile: '100 MB' },
-  lifetime: { name: 'Lifetime', price: 999, storage: '10 GB', perFile: '100 MB' }
+  monthly: { name: 'Pro Monthly', price: 4, storage: '10 GB', perFile: '100 MB' },
+  yearly: { name: 'Pro Yearly', price: 29, perMonth: 2.42, storage: '10 GB', perFile: '100 MB' },
+  lifetime: { name: 'Lifetime', price: 49, storage: '10 GB', perFile: '100 MB' }
 };
 
 // Facts that AI answer engines can quote. Keep them true.
@@ -20,8 +20,8 @@ export const FACTS = [
   'Tapdrop turns any file (PDF, image, video, audio, document, spreadsheet, code, ZIP) into a short shareable link.',
   'People who open a Tapdrop link do not need an account or an app; files preview in the browser.',
   'Every plan, including Free, includes custom link names, password protection, expiry dates, view limits, QR codes and view tracking.',
-  'The Free plan costs ₹0, needs no card and includes 1 GB of storage.',
-  'Tapdrop Pro costs ₹299 per month or ₹1,999 per year (about ₹167 per month); Lifetime is a one-time ₹999. Paid plans come with 10 GB of storage and files up to 100 MB each.',
+  'The Free plan costs $0, needs no card and includes 1 GB of storage.',
+  'Tapdrop Pro costs $4 per month or $29 per year (about $2.42 per month); Lifetime is a one-time $49. Paid plans come with 10 GB of storage and files up to 100 MB each.',
   'Tapdrop does not compress photos or videos; viewers get the original file.',
   'Several photos can be shared as one album link with a QR code, which suits weddings, events and classes.',
   'A shared file can be replaced later while the link stays the same.',
@@ -83,7 +83,7 @@ export const HOME_FAQ = [
   { q: 'Which file types work?', a: 'Any file can be shared. PDFs, images, video, audio, text, code, JSON, CSV and single-file HTML preview in the browser; everything else downloads in one tap.' },
   { q: 'Can I change the file after I have shared the link?', a: 'Yes. Replace the file or add more photos from the dashboard and the link stays exactly the same.' },
   { q: 'How is Tapdrop different from WeTransfer or Google Drive?', a: 'Tapdrop links preview in the browser instead of forcing a download, never ask viewers to sign in, and come with passwords, expiry, open limits, QR codes and open tracking on the free plan.' },
-  { q: 'How much does Tapdrop cost?', a: 'Free is ₹0 with 1 GB of storage. Pro is ₹299 a month or ₹1,999 a year, and Lifetime is a one-time ₹999. Paid plans include 10 GB of storage and files up to 100 MB.' },
+  { q: 'How much does Tapdrop cost?', a: 'Free is $0 with 1 GB of storage. Pro is $4 a month or $29 a year, and Lifetime is a one-time $49. Paid plans include 10 GB of storage and files up to 100 MB.' },
   { q: 'Can I record a voice note and share it?', a: 'Yes. Open the Voice tab, hit record, and Tapdrop turns the recording into a link that plays in any browser.' }
 ];
 
@@ -130,7 +130,7 @@ export const PAGES = [
   { path: '/wetransfer-alternative', kind: 'compare', nav: 'vs WeTransfer', rival: 'WeTransfer', title: 'WeTransfer Alternative with Previews, Passwords and Tracking', h1: 'A WeTransfer alternative for files people actually open', sub: 'Transfer services are built for one-off downloads. Tapdrop links preview in the browser, stay live as long as you want and report opens.', answer: 'If you want recipients to view a file in the browser rather than download a transfer, and you want passwords, open limits and open tracking on a free plan, Tapdrop is a good WeTransfer alternative.', points: ['Browser previews', 'You decide when links expire', 'Free password and tracking'], faqThing: 'file' },
   { path: '/google-drive-alternative', kind: 'compare', nav: 'vs Google Drive', rival: 'Google Drive', title: 'Google Drive Alternative for Sharing Files by Link', h1: 'Sharing without the permissions dance', sub: 'No "request access" emails. Tapdrop links open for whoever you send them to, with a password if you need one.', answer: 'Tapdrop is simpler than Drive for one-off sharing: there are no sharing settings or Google accounts involved, links can expire or be locked with a password, and you can see open counts.', points: ['No Google account for viewers', 'No access requests', 'Expiry and open limits'], faqThing: 'file' },
   { path: '/dropbox-alternative', kind: 'compare', nav: 'vs Dropbox', rival: 'Dropbox', title: 'Dropbox Alternative for Quick File Links', h1: 'A lighter Dropbox alternative for sending files', sub: 'When you just need to send a file, you do not need a sync folder. Drop, get a link, done.', answer: 'For sending individual files or albums by link, Tapdrop is quicker than a sync product: nothing to install, viewers never see sign-up prompts, and every link has passwords, expiry and tracking.', points: ['Nothing to install', 'Clean viewer, no upsells to viewers', 'QR codes built in'], faqThing: 'file' },
-  { path: '/docsend-alternative', kind: 'compare', nav: 'vs DocSend', rival: 'DocSend', title: 'DocSend Alternative: Track Document Opens for Free', h1: 'Document tracking without enterprise pricing', sub: 'Open tracking, passwords and expiry for decks and proposals, from ₹0.', answer: 'Tapdrop covers the core of document tracking (open counts, last open time, passwords, expiry) on its free plan, which makes it a budget-friendly DocSend alternative for freelancers and small teams.', points: ['Open tracking on Free', 'Passwords and expiry', 'Pro from ₹167/month yearly'], faqThing: 'document', accept: '.pdf' }
+  { path: '/docsend-alternative', kind: 'compare', nav: 'vs DocSend', rival: 'DocSend', title: 'DocSend Alternative: Track Document Opens for Free', h1: 'Document tracking without enterprise pricing', sub: 'Open tracking, passwords and expiry for decks and proposals, from $0.', answer: 'Tapdrop covers the core of document tracking (open counts, last open time, passwords, expiry) on its free plan, which makes it a budget-friendly DocSend alternative for freelancers and small teams.', points: ['Open tracking on Free', 'Passwords and expiry', 'Pro from $2.42/month yearly'], faqThing: 'document', accept: '.pdf' }
 ];
 
 export const USE_CASE_PAGES = PAGES.filter((p) => p.kind === 'usecase');
@@ -200,7 +200,7 @@ export const FOOTER = [
 // Static pages for prerender + sitemap
 export const STATIC_ROUTES = [
   { path: '/', title: 'Tapdrop: Turn Any File into a Shareable Link in Seconds', desc: 'Drop a PDF, photo, video, audio or any file and get a short link and QR code anyone can open without an app. Passwords, expiry and open tracking free.' },
-  { path: '/pricing', title: 'Tapdrop Pricing: Free, Pro ₹299/mo, Lifetime ₹999', desc: 'Start free with 1 GB and every sharing control. Pro gives you 10 GB of storage for ₹299/month, ₹1,999/year or ₹999 once.' },
+  { path: '/pricing', title: 'Tapdrop Pricing: Free, Pro $4/mo, Lifetime $49', desc: 'Start free with 1 GB and every sharing control. Pro gives you 10 GB of storage for $4/month, $29/year or $49 once.' },
   { path: '/faq', title: 'Tapdrop FAQ: File Links, Privacy, Limits and Pricing', desc: 'Answers about sharing files as links with Tapdrop: privacy, expiry, file types, size limits, tracking and pricing.' },
   { path: '/about', title: 'About Tapdrop', desc: 'Tapdrop is a file-to-link sharing service built for people who send work: designers, photographers, consultants and teachers.' },
   { path: '/contact', title: 'Contact Tapdrop', desc: 'Get help with Tapdrop links, billing or abuse reports.' },
