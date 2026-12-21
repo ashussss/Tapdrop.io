@@ -1,0 +1,14 @@
+# Tapdrop file storage: a Cloudflare Worker in front of an R2 bucket.
+# Deploy: see worker/README.md
+name = "tapdrop-files"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "tapdrop-files"
+
+[vars]
+FIREBASE_PROJECT = "tapdropio"
+# Sites allowed to call the worker from a browser (comma separated).
+ALLOWED_ORIGINS = "https://tapdrop-dusky.vercel.app,https://tapdrop.in,https://www.tapdrop.in,http://localhost:5173,http://localhost:4173"
