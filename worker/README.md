@@ -35,3 +35,10 @@ Old links made before the switch keep working from Firestore.
 ## Check it
 
 `curl https://tapdrop-files.<you>.workers.dev/health` → `{"ok":true,...}`
+
+## File requests ("send me a file" links)
+
+The same worker also takes files for `/request/{id}` links (routes under `/r/`).
+Files are stored at `_req/{id}/{random key}`. Anyone with the link can send a file
+while the request is open; only the owner can download or delete. After pulling
+this change, run `npx wrangler deploy` once so the live worker knows the new routes.
