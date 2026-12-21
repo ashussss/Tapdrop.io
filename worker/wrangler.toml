@@ -4,11 +4,15 @@ name = "tapdrop-files"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
 
-[[r2_buckets]]
-binding = "FILES"
-bucket_name = "tapdrop-files"
+# Storage: Backblaze B2 (free 10 GB, no card). Secrets B2_KEY_ID and B2_APP_KEY are set
+# with `npx wrangler secret put`. To use Cloudflare R2 instead, uncomment this block.
+# [[r2_buckets]]
+# binding = "FILES"
+# bucket_name = "tapdrop-files"
 
 [vars]
+B2_BUCKET = "tapdrop-files-ashu"
+B2_REGION = "us-east-005"
 FIREBASE_PROJECT = "tapdropio"
 # Sites allowed to call the worker from a browser (comma separated).
 ALLOWED_ORIGINS = "https://tapdrop-dusky.vercel.app,https://tapdrop.in,https://www.tapdrop.in,http://localhost:5173,http://localhost:4173"

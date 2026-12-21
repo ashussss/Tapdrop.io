@@ -17,6 +17,7 @@
 //   signed-in owner (Firebase ID token in Authorization: Bearer) -> up to 100 MB a file
 //   guest -> only a brand-new, unfinished guest link (< 30 min old), up to 25 MB a file
 import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { b2Bucket } from './b2.js';
 
 const MB = 1024 * 1024;
 const OWNER_FILE_LIMIT = 100 * MB; // also the Workers free plan request body cap
@@ -30,6 +31,8 @@ const JWKS = createRemoteJWKSet(new URL('https://www.googleapis.com/service_acco
 
 export default {
   async fetch(req, env, ctx) {
+    // No R2 binding: use Backblaze B2 through its S3 API instead.
+    if (!env.FILES && env.B2_KEY_ID) env = { ...env, FILES: b2Bucket(env) };
     const cors = corsHeaders(req, env);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     try {
@@ -139,7 +142,8 @@ async function upload(req, env, slug, key) {
   const type = (req.headers.get('content-type') || 'application/octet-stream').slice(0, 100);
   const obj = await env.FILES.put(key, req.body, {
     httpMetadata: { contentType: type },
-    customMetadata: { name, slug, owner: drop.ownerUid || '' }
+    customMetadata: { name, slug, owner: drop.ownerUid || '' },
+    size
   });
   return json({ key, size: obj.size });
 }
