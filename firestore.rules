@@ -1,5 +1,5 @@
 rules_version = '2';
-// Tapdrop: link metadata in drops/{slug}, file bytes in chunks/{id}.
+// Tapdrop: link metadata in drops/{slug}, file bytes in chunks/{id}, file requests in requests/{id}.
 // Paste into Firebase console > Firestore > Rules, or `firebase deploy --only firestore:rules`.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -99,6 +99,53 @@ service cloud.firestore {
         && request.resource.data.slug is string;
       allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
       allow update: if false;
+    }
+
+    // File requests ("send me a file" links). See src/lib/requests.js.
+    // Anyone with the id can read the request (title + message) and drop files in.
+    // Only the owner can see the list of files that came in.
+    match /requests/{id} {
+      function validReq(d) {
+        return d.id == id && id.matches('^[a-z0-9]{8,24}$')
+          && d.title is string && d.title.size() <= 120
+          && d.message is string && d.message.size() <= 500
+          && d.ownerName is string && d.ownerName.size() <= 60
+          && d.open is bool && d.count is int && d.createdAt is int;
+      }
+      function isOwner() { return signedIn() && get(/databases/$(database)/documents/requests/$(id)).data.ownerUid == request.auth.uid; }
+
+      allow get: if true;
+      allow list: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if signedIn() && validReq(request.resource.data)
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.count == 0;
+      allow update: if
+        // owner edits (cannot hand it to someone else or change the count)
+        (signedIn() && resource.data.ownerUid == request.auth.uid
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.count == resource.data.count
+          && validReq(request.resource.data))
+        // a sender counting one file into an open request
+        || (resource.data.open == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count', 'lastAt'])
+          && request.resource.data.count == resource.data.count + 1
+          && request.resource.data.count <= 200
+          && request.resource.data.lastAt is int);
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      match /files/{fid} {
+        allow read, delete: if isOwner();
+        allow create: if get(/databases/$(database)/documents/requests/$(id)).data.open == true
+          && request.resource.data.keys().hasOnly(['name', 'size', 'type', 'key', 'from', 'note', 'createdAt'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 200
+          && request.resource.data.size is int && request.resource.data.size <= 104857600
+          && request.resource.data.type is string && request.resource.data.type.size() <= 100
+          && request.resource.data.key is string && request.resource.data.key.matches('^[a-z0-9]{8,64}$')
+          && request.resource.data.from is string && request.resource.data.from.size() <= 80
+          && request.resource.data.note is string && request.resource.data.note.size() <= 500
+          && request.resource.data.createdAt is int;
+        allow update: if false;
+      }
     }
   }
 }

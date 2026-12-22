@@ -6,6 +6,7 @@ import Home from './Home.jsx';
 import { Landing, Hub, Pricing, FaqPage, About, Contact, Developers, Legal, AuthPage, NotFound } from './Pages.jsx';
 import Dashboard from './Dashboard.jsx';
 import Viewer from './Viewer.jsx';
+import RequestPage from './RequestPage.jsx';
 import { PAGES, LEGAL } from './content.js';
 import { applyHead } from './seo.js';
 
@@ -55,6 +56,13 @@ export default function Root() {
 
   if (pathname === '/studio') {
     return <Suspense fallback={null}><Studio /></Suspense>;
+  }
+  if (pathname.startsWith('/request/')) {
+    return (
+      <AuthProvider>
+        <RequestPage id={decodeURIComponent(pathname.slice(9))} />
+      </AuthProvider>
+    );
   }
   if (pathname.startsWith('/d/')) {
     return (

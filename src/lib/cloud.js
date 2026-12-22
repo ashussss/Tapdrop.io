@@ -18,7 +18,7 @@ import { app, auth } from './firebase.js';
 
 export const CHUNK = 900 * 1024;
 let _db = null;
-const db = () => {
+export const db = () => {
   if (!_db) {
     _db = getFirestore(app);
     if (import.meta.env.VITE_FIREBASE_EMULATORS) connectFirestoreEmulator(_db, '127.0.0.1', 8080);

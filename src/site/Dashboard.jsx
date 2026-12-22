@@ -4,6 +4,7 @@ import { useAuth } from '../lib/auth.jsx';
 import { listMyDrops, deleteDrop, replaceFiles, linkFor, updateDrop } from '../lib/store.js';
 import { Link, navigate } from '../lib/router.jsx';
 import UploadWidget from './UploadWidget.jsx';
+import ReceivedFiles from './ReceivedFiles.jsx';
 import { Qr, fmtBytes } from './ui.jsx';
 import { SUPPORT_EMAIL } from './content.js';
 
@@ -65,6 +66,8 @@ export default function Dashboard({ query }) {
         )}
         {drops?.map((d) => <Row key={d.slug} d={d} onChange={load} />)}
       </div>
+
+      <ReceivedFiles />
     </section>
   );
 }
