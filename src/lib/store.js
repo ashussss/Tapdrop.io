@@ -88,7 +88,7 @@ export async function slugTaken(slug) {
   try { return await cloud.exists(slug); } catch { return false; }
 }
 
-/** files: File[]; opts: { slug, title, password, expiresAt, maxViews, kind } */
+/** files: File[]; opts: { slug, title, password, expiresAt, maxViews, unlocksAt, kind } */
 export async function createDrop(files, opts, onProgress = () => {}) {
   let slug = opts.slug;
   if (slug) {
@@ -109,7 +109,7 @@ async function withLocalUrls(l) {
   return { ...l, files };
 }
 
-/** Viewer lookup. Returns { status: 'ok'|'locked'|'wrong'|'expired'|'missing', drop }. */
+/** Viewer lookup. Returns { status: 'ok'|'timelocked'|'locked'|'wrong'|'expired'|'missing', drop }. */
 export async function openDrop(slug, password) {
   const l = await local.get(slug).catch(() => null);
   if (l) {
@@ -125,6 +125,7 @@ export async function openDrop(slug, password) {
 }
 
 export const dropStats = (slug) => cloud.stats(slug);
+export const isTimeLocked = cloud.isTimeLocked;
 
 export async function updateDrop(drop, patch) {
   if (drop.storage === 'local') {

@@ -126,7 +126,13 @@ export async function exists(slug) {
   catch (e) { if ((e.code || '').includes('permission-denied')) return true; throw friendly(e); }
 }
 
-/** opts: { slug, title, password, expiresAt, maxViews, kind } */
+// Time-locked links (unlocksAt): the public link record carries no key. The key sits in
+// drops/{slug}/timelock/key, and the Firestore rules only hand it out once unlocksAt has passed,
+// so nobody can pull the file early by reading the database directly.
+const timelockRef = (slug) => doc(db(), 'drops', slug, 'timelock', 'key');
+export const isTimeLocked = (d) => !!(d && d.unlocksAt && Date.now() < d.unlocksAt);
+
+/** opts: { slug, title, password, expiresAt, maxViews, unlocksAt, kind } */
 export async function create(files, opts, onProgress) {
   const owner = uid();
   const slug = opts.slug;
@@ -137,9 +143,10 @@ export async function create(files, opts, onProgress) {
     title: String(opts.title || (files.length === 1 ? files[0].name : `${files.length} files`)).slice(0, 200),
     kind: opts.kind || (files.length > 1 ? 'album' : 'file'),
     hasPassword: !!opts.password,
-    key: opts.password ? null : prefix,
+    key: opts.password || opts.unlocksAt ? null : prefix,
     expiresAt: opts.expiresAt || null,
     maxViews: opts.maxViews || null,
+    unlocksAt: opts.unlocksAt || null,
     views: 0,
     lastViewedAt: null,
     createdAt: Date.now(),
@@ -155,6 +162,7 @@ export async function create(files, opts, onProgress) {
   }
   try {
     if (owner) await setDoc(doc(db(), 'drops', slug, 'private', 'key'), { prefix, ownerUid: owner });
+    if (base.unlocksAt && !opts.password) await setDoc(timelockRef(slug), { prefix });
     const meta = await writeFiles(slug, prefix, files, 0, onProgress, owner);
     const pub = { files: meta, ready: true };
     if (owner) await updateDoc(doc(db(), 'drops', slug), pub);
@@ -186,7 +194,9 @@ async function readFile(slug, prefix, f, prefetch) {
   return URL.createObjectURL(new Blob(parts, { type: f.type || 'application/octet-stream' }));
 }
 
-/** Returns { status: 'ok'|'locked'|'wrong'|'expired'|'missing', drop } and counts the open. */
+const bare = (d) => ({ ...d, key: null, files: (d.files || []).map(({ name, size, type }) => ({ name, size, type })) });
+
+/** Returns { status: 'ok'|'timelocked'|'locked'|'wrong'|'expired'|'missing', drop } and counts the open. */
 export async function open(slug, password) {
   let snap;
   try { snap = await getDoc(doc(db(), 'drops', slug)); }
@@ -198,9 +208,22 @@ export async function open(slug, password) {
   const d = snap.data();
   if (!d.ready) return { status: 'missing' };
   if ((d.expiresAt && Date.now() > d.expiresAt) || (d.maxViews && d.views >= d.maxViews)) return { status: 'expired', drop: d };
+  // Not time yet: show the countdown, hand out nothing, don't count an open.
+  if (isTimeLocked(d)) return { status: 'timelocked', drop: bare(d) };
   let prefix = d.key;
+  if (d.unlocksAt && !d.hasPassword) {
+    try {
+      const k = await getDoc(timelockRef(slug));
+      prefix = k.exists() ? k.data().prefix : null;
+    } catch (e) {
+      // The server's clock says "not yet" (this device's clock runs a little fast).
+      if ((e.code || '').includes('permission-denied')) return { status: 'timelocked', drop: bare(d) };
+      return { status: 'missing', error: e.message };
+    }
+    if (!prefix) return { status: 'missing' };
+  }
   if (d.hasPassword) {
-    if (!password) return { status: 'locked', drop: { ...d, files: d.files.map(({ name, size, type }) => ({ name, size, type })) } };
+    if (!password) return { status: 'locked', drop: bare(d) };
     prefix = await passwordPrefix(slug, password);
     const first = d.files[0];
     if (first?.r2) {
@@ -268,11 +291,15 @@ export async function update(drop, patch) {
         }
       }
       await setDoc(doc(db(), 'drops', slug, 'private', 'key'), { prefix: next, ownerUid: uid() });
+      if (drop.unlocksAt) {
+        if (patch.password) await deleteDoc(timelockRef(slug)).catch(() => {});
+        else await setDoc(timelockRef(slug), { prefix: next });
+      }
       await deleteChunks(old, drop.files);
       if (drop.files.some((f) => f.r2)) await r2Call('DELETE', `/f/${slug}/${old}`);
     }
     p.hasPassword = !!patch.password;
-    p.key = patch.password ? null : next;
+    p.key = patch.password || drop.unlocksAt ? null : next;
   }
   await updateDoc(doc(db(), 'drops', slug), p);
   return { ...drop, ...p };
@@ -297,5 +324,6 @@ export async function remove(drop) {
   await deleteChunks(prefix, drop.files);
   if (drop.files.some((f) => f.r2)) await r2Call('DELETE', `/f/${drop.slug}`);
   await deleteDoc(doc(db(), 'drops', drop.slug, 'private', 'key'));
+  if (drop.unlocksAt) await deleteDoc(timelockRef(drop.slug)).catch(() => {});
   await deleteDoc(doc(db(), 'drops', drop.slug));
 }

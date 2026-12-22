@@ -93,6 +93,7 @@ function Row({ d, onChange }) {
             {d.expiresAt && <span className="inline-flex items-center gap-1"><Clock size={11} />{Date.now() > d.expiresAt ? 'Expired' : `Expires ${new Date(d.expiresAt).toLocaleDateString()}`}</span>}
             {d.maxViews && <span>{d.views}/{d.maxViews} opens</span>}
             {d.version > 1 && <span className="text-lime">v{d.version} · updated {ago(d.updatedAt)}</span>}
+            {d.unlocksAt && <span className={Date.now() < d.unlocksAt ? 'text-lime' : ''}>{Date.now() < d.unlocksAt ? `🔒 Opens ${new Date(d.unlocksAt).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}` : '🔓 Unlocked'}</span>}
             {d.storage === 'local' && <span className="text-amber-300">This browser only</span>}
           </div>
         </div>
