@@ -142,7 +142,15 @@ export async function exists(slug) {
 // so nobody can pull the file early by reading the database directly.
 const timelockRef = (slug) => doc(db(), 'drops', slug, 'timelock', 'key');
 export const isTimeLocked = (d) => !!(d && d.unlocksAt && Date.now() < d.unlocksAt);
-
+// getDoc shares one long-lived connection, and the rules keep judging it by the time it was opened,
+// so a countdown page would be told "not yet" even after unlocksAt. A transaction read is a request
+// of its own with the current time. Nothing is written: we stop before the commit.
+async function readNow(ref) {
+  let snap = null;
+  const done = new Error('read only');
+  await runTransaction(db(), async (tx) => { snap = await tx.get(ref); throw done; }).catch((e) => { if (e !== done) throw e; });
+  return snap;
+}
 
 /** How many more times a link can be downloaded, or null when there is no limit. */
 export const downloadsLeft = (d) => (d?.maxDownloads ? Math.max(0, d.maxDownloads - (d.downloadCount || 0)) : null);
@@ -244,7 +252,7 @@ export async function open(slug, password, opts = {}) {
   let prefix = d.key;
   if (d.unlocksAt && !d.hasPassword && !d.isPaid) {
     try {
-      const k = await getDoc(timelockRef(slug));
+      const k = await readNow(timelockRef(slug));
       prefix = k.exists() ? k.data().prefix : null;
     } catch (e) {
       // The server's clock says "not yet" (this device's clock runs a little fast).
@@ -257,7 +265,8 @@ export async function open(slug, password, opts = {}) {
     const isOwner = !!uid() && d.ownerUid === uid();
     if (!isOwner && !opts.unlocked) return { status: 'paywall', drop: bare(d) };
     try {
-      const k = await getDoc(doc(db(), 'drops', slug, isOwner ? 'private' : 'paid', 'key'));
+      const keyRef = doc(db(), 'drops', slug, isOwner ? 'private' : 'paid', 'key');
+      const k = await (d.unlocksAt && !isOwner ? readNow(keyRef) : getDoc(keyRef));
       if (!k.exists()) return { status: 'missing' };
       prefix = k.data().prefix;
     } catch (e) {
