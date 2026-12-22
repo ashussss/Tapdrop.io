@@ -208,10 +208,12 @@ async function getDrop(env, slug, authorization) {
   else if (!r.ok) throw err(502, 'Could not check this link right now.');
   else {
     const d = fields((await r.json()).fields || {});
-    const expired = (d.expiresAt && Date.now() > d.expiresAt) || (d.maxViews && d.views > d.maxViews);
+    const expired = (d.expiresAt && Date.now() > d.expiresAt) || (d.maxViews && d.views > d.maxViews)
+      || (d.maxDownloads && (d.downloadCount || 0) >= d.maxDownloads);
     v = expired && !authorization ? 'expired' : d;
   }
-  if (ck && v !== null) cache.set(ck, { t: Date.now(), v });
+  // Links with a download limit are never cached, so a burned link stops at once.
+  if (ck && v !== null && !(v !== 'expired' && v.maxDownloads)) cache.set(ck, { t: Date.now(), v });
   if (cache.size > 500) cache.clear();
   return v;
 }
