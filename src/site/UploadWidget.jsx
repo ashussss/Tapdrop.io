@@ -1,29 +1,46 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { UploadCloud, Mic, Images, X, Lock, Clock, Eye, Link2, Copy, Check, ExternalLink, Square, Share2, Loader2, FileIcon } from 'lucide-react';
+import { UploadCloud, Mic, Images, X, Lock, Clock, Eye, Link2, Copy, Check, ExternalLink, Square, Share2, Loader2, FileIcon, CalendarClock, Flame, Hash, Download, Infinity as InfinityIcon, IndianRupee } from 'lucide-react';
 import { useAuth, authError } from '../lib/auth.jsx';
 import { createDrop, cleanSlug, slugTaken, linkFor, FILE_LIMIT, GUEST_LIMIT, quotaFor, storageUsed, isCloud } from '../lib/store.js';
 import { Link } from '../lib/router.jsx';
 import { Qr, fmtBytes } from './ui.jsx';
+import { auth } from '../lib/firebase.js';
+import { PRICE_PRESETS, USD_INR, toInr, fmtUsd, fmtInr, validUpi, cleanPrice } from '../lib/paid.js';
 
 const EXPIRY = [
   ['never', 'Never'], ['1h', '1 hour'], ['1d', '1 day'], ['7d', '7 days'], ['30d', '30 days']
 ];
 const EXP_MS = { '1h': 3600e3, '1d': 864e5, '7d': 6048e5, '30d': 2592e6 };
 
-export default function UploadWidget({ initialTab = 'upload', accept, compact = false }) {
+// <input type="datetime-local"> wants "YYYY-MM-DDTHH:mm" in the viewer's own time zone.
+const toLocalInput = (ms) => {
+  const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60e3);
+  return d.toISOString().slice(0, 16);
+};
+export const fmtWhen = (ms) => new Date(ms).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+export default function UploadWidget({ initialTab = 'upload', accept, compact = false, initialFiles }) {
   const { user, isPro, google, login, signup } = useAuth();
   const [tab, setTab] = useState(initialTab);
-  const [files, setFiles] = useState([]);
+  const [files, setFiles] = useState(() => initialFiles || []);
   const [drag, setDrag] = useState(false);
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [expiry, setExpiry] = useState('never');
   const [maxViews, setMaxViews] = useState('');
+  const [unlock, setUnlock] = useState(''); // "" = opens right away
+  // Download limit: 'none' (anyone, any number of times), 'once' (burn link) or 'some' (pick a number).
+  const [dlMode, setDlMode] = useState('none');
+  const [dlCount, setDlCount] = useState('5');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
   const [result, setResult] = useState(null);
   const [askAuth, setAskAuth] = useState(false);
+  const [sell, setSell] = useState(false);
+  const [price, setPrice] = useState('5');
+  const [sellerUpi, setSellerUpi] = useState('');
+  useEffect(() => { try { setSellerUpi(localStorage.getItem('td_seller_upi') || ''); } catch { /* ignore */ } }, []);
   const inputRef = useRef();
 
   // Paste screenshots / files with Ctrl+V
@@ -55,10 +72,19 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
     if (!files.length) return setErr('Add a file first.');
     if (overPro) return setErr(`Each file can be at most ${fmtBytes(FILE_LIMIT)} for now.`);
     if (overFree) return setErr(`Your ${isPro ? 'Pro' : 'Free'} plan holds ${fmtBytes(quota)} in total. This upload is ${fmtBytes(total)}.`);
-    if (!user && !skipAuth) return setAskAuth(true);
+    let paid = null;
+    if (sell) {
+      const usd = cleanPrice(price);
+      if (!usd) return setErr('Set a price between $0.01 and $500.');
+      if (!validUpi(sellerUpi)) return setErr('Enter the UPI ID you want to be paid on, like yourname@okaxis.');
+      paid = { price: usd, priceInr: toInr(usd), sellerUpi: sellerUpi.trim(), sellerName: user?.name || auth?.currentUser?.displayName || '' };
+    }
+    const signedIn = user || auth?.currentUser;
+    if (!signedIn && !skipAuth) return setAskAuth(true);
     setAskAuth(false);
+    if (paid && !signedIn) return setErr('Sign in to sell a file. Your account is where you see who paid.');
     if (!user && total > GUEST_LIMIT) return setErr(`Without an account a link can hold ${fmtBytes(GUEST_LIMIT)}. Sign in free to use your ${fmtBytes(quota)} of storage.`);
-    if (user) {
+    if (signedIn) {
       try {
         const used = await storageUsed();
         if (used + total > quota) {
@@ -66,6 +92,12 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
         }
       } catch { /* if the check fails, let the upload try */ }
     }
+    const unlocksAt = unlock ? new Date(unlock).getTime() : null;
+    if (unlocksAt && unlocksAt <= Date.now() + 60e3) return setErr('That time has already passed. Pick a time later than now, or leave it empty.');
+    const expiresAt = EXP_MS[expiry] ? Date.now() + EXP_MS[expiry] : null;
+    if (unlocksAt && expiresAt && expiresAt <= unlocksAt) return setErr('This link would expire before it opens. Pick a longer "Expires" time.');
+    const maxDownloads = dlMode === 'once' ? 1 : dlMode === 'some' ? Math.floor(Number(dlCount)) : null;
+    if (dlMode === 'some' && !(maxDownloads >= 1 && maxDownloads <= 10000)) return setErr('Type how many downloads you want to allow (a number from 1 to 10000).');
     let slug = cleanSlug(name);
     if (name && slug.length < 3) return setErr('Link names need at least 3 letters or numbers.');
     setBusy(true);
@@ -75,10 +107,14 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
         slug: slug || undefined,
         kind: tab === 'voice' ? 'voice' : files.length > 1 ? 'album' : 'file',
         title: tab === 'voice' ? 'Voice note' : undefined,
-        password: password || null,
-        expiresAt: EXP_MS[expiry] ? Date.now() + EXP_MS[expiry] : null,
-        maxViews: Number(maxViews) > 0 ? Number(maxViews) : null,
-        }, setProgress);
+        password: paid ? null : password || null,
+        paid,
+        expiresAt,
+        unlocksAt,
+        maxViews: !maxDownloads && Number(maxViews) > 0 ? Number(maxViews) : null,
+        maxDownloads
+      }, setProgress);
+      if (paid) try { localStorage.setItem('td_seller_upi', paid.sellerUpi); } catch { /* ignore */ }
       setResult(drop);
     } catch (e) {
       setErr(e.message || 'Upload failed. Try again.');
@@ -87,7 +123,7 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
   }
 
   function reset() {
-    setFiles([]); setName(''); setPassword(''); setExpiry('never'); setMaxViews(''); setResult(null); setProgress(0); setErr('');
+    setFiles([]); setName(''); setPassword(''); setExpiry('never'); setMaxViews(''); setDlMode('none'); setDlCount('5'); setUnlock(''); setSell(false); setResult(null); setProgress(0); setErr('');
   }
 
   if (result) return <ResultCard drop={result} onAgain={reset} />;
@@ -136,18 +172,43 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
               <Field icon={Link2} label="Link name (optional)">
                 <div className="flex items-center"><span className="text-zinc-500">/d/</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="my-proposal" className="inp pl-1" /></div>
               </Field>
-              <Field icon={Lock} label="Password (optional)">
-                <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Leave empty for none" className="inp" />
-              </Field>
+              {sell ? (
+                <Field icon={IndianRupee} label="Your UPI ID (you get paid here)">
+                  <input value={sellerUpi} onChange={(e) => setSellerUpi(e.target.value)} placeholder="yourname@okaxis" autoComplete="off" className="inp" />
+                </Field>
+              ) : (
+                <Field icon={Lock} label="Password (optional)">
+                  <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Leave empty for none" className="inp" />
+                </Field>
+              )}
               <Field icon={Clock} label="Expires">
                 <select value={expiry} onChange={(e) => setExpiry(e.target.value)} className="inp bg-transparent">
                   {EXPIRY.map(([v, l]) => <option key={v} value={v} className="bg-ink">{l}</option>)}
                 </select>
               </Field>
-              <Field icon={Eye} label="Max opens (optional)">
-                <input type="number" min="1" value={maxViews} onChange={(e) => setMaxViews(e.target.value)} placeholder="Unlimited" className="inp" />
-              </Field>
+              {dlMode === 'none' ? (
+                <Field icon={Eye} label="Max opens (optional)">
+                  <input type="number" min="1" value={maxViews} onChange={(e) => setMaxViews(e.target.value)} placeholder="Unlimited" className="inp" />
+                </Field>
+              ) : (
+                <div className="rounded-xl border border-line bg-ink px-3 py-2 text-xs text-zinc-500 flex items-center">
+                  Opening the page is free. Only downloads are counted.
+                </div>
+              )}
+              <div className="sm:col-span-2">
+                <Field icon={CalendarClock} label="When should this file open? (optional)">
+                  <div className="flex items-center gap-2">
+                    <input type="datetime-local" value={unlock} min={toLocalInput(Date.now())} onChange={(e) => setUnlock(e.target.value)} className="inp [color-scheme:dark]" aria-describedby="unlock-help" />
+                    {unlock && <button type="button" onClick={(e) => { e.preventDefault(); setUnlock(''); }} className="shrink-0 text-xs text-zinc-400 hover:text-white underline">Clear</button>}
+                  </div>
+                </Field>
+                <p id="unlock-help" className="mt-1 px-1 text-xs text-zinc-500">
+                  {unlock ? <>🔒 People can open the link now, but they only see a countdown. The file shows up on <span className="text-lime">{fmtWhen(new Date(unlock).getTime())}</span>.</> : 'Leave it empty and the file opens right away.'}
+                </p>
+              </div>
             </div>
+            <DownloadLimit mode={dlMode} setMode={setDlMode} count={dlCount} setCount={setDlCount} />
+            <SellBox sell={sell} setSell={setSell} price={price} setPrice={setPrice} signedIn={!!user} />
             {overFree && (
               <p className="rounded-xl bg-amber-400/10 border border-amber-400/30 px-3 py-2 text-sm text-amber-200">
                 {fmtBytes(total)} is over your {fmtBytes(quota)} plan. <Link to="/pricing" className="underline font-semibold">Pro</Link> gives you 10 GB.
@@ -165,12 +226,88 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
           </div>
         ) : (
           <button onClick={() => publish()} disabled={!files.length} className="btn-lime w-full mt-4 py-3.5 text-base disabled:opacity-40 disabled:cursor-not-allowed">
-            {files.length ? 'Get my link' : 'Try it free'}
+            {files.length ? (sell ? 'Make my paid link' : 'Make my link') : 'Add a file first'}
           </button>
         )}
       </div>
 
       {askAuth && <AuthPrompt onClose={() => setAskAuth(false)} onGuest={() => publish(true)} google={google} login={login} signup={signup} after={() => publish(true)} />}
+    </div>
+  );
+}
+
+// "How many times can people download it?" Three big, plain choices.
+function DownloadLimit({ mode, setMode, count, setCount }) {
+  const n = Math.floor(Number(count)) || 0;
+  const choices = [
+    ['none', 'No limit', InfinityIcon],
+    ['once', 'Just once', Flame],
+    ['some', 'Pick a number', Hash]
+  ];
+  return (
+    <div className={`rounded-xl border px-3 py-3 ${mode === 'once' ? 'border-orange-500/50 bg-orange-500/5' : 'border-line bg-ink'}`}>
+      <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-zinc-500"><Download size={12} />How many times can people download it?</p>
+      <div className="mt-2 grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Download limit">
+        {choices.map(([id, label, I]) => (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={mode === id}
+            onClick={() => setMode(id)}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm font-medium transition ${
+              mode === id
+                ? id === 'once' ? 'bg-orange-500 text-white' : 'bg-lime text-ink'
+                : 'border border-line text-zinc-300 hover:text-white hover:border-zinc-500'
+            }`}
+          >
+            <I size={15} />{label}
+          </button>
+        ))}
+      </div>
+      {mode === 'some' && (
+        <div className="mt-2 flex items-center gap-2">
+          <input type="number" min="1" max="10000" inputMode="numeric" value={count} onChange={(e) => setCount(e.target.value)} className="inp-box !w-24 !py-1.5 text-center" aria-label="Number of downloads" />
+          <span className="text-sm text-zinc-300">download{n === 1 ? '' : 's'}</span>
+        </div>
+      )}
+      <p className={`mt-2 text-sm ${mode === 'once' ? 'text-orange-200' : 'text-zinc-400'}`}>
+        {mode === 'none' && 'Anyone with the link can download it, as many times as they want.'}
+        {mode === 'once' && 'Burn link: the first person to download it gets it. Then the link stops working forever, for everyone.'}
+        {mode === 'some' && (n >= 1 ? `The link works for ${n} download${n === 1 ? '' : 's'}. After that, it stops working.` : 'Type a number, like 5.')}
+      </p>
+    </div>
+  );
+}
+
+function SellBox({ sell, setSell, price, setPrice, signedIn }) {
+  const usd = cleanPrice(price);
+  const custom = !PRICE_PRESETS.map(String).includes(String(price));
+  return (
+    <div className={`rounded-2xl border p-3 text-sm transition ${sell ? 'border-lime/50 bg-lime/5' : 'border-line bg-ink'}`}>
+      <label className="flex items-center justify-between gap-3 cursor-pointer">
+        <span>
+          <span className="flex items-center gap-1.5 font-semibold text-white"><IndianRupee size={14} className="text-lime" />Sell this file (optional)</span>
+          <span className="block text-xs text-zinc-400 mt-0.5">Buyers pay you on UPI, then the file unlocks.{!signedIn && ' Needs a free account.'}</span>
+        </span>
+        <input type="checkbox" checked={sell} onChange={(e) => setSell(e.target.checked)} className="h-5 w-5 accent-[#C6FF00]" />
+      </label>
+      {sell && (
+        <div className="mt-3">
+          <div className="flex flex-wrap gap-1.5">
+            {PRICE_PRESETS.map((p) => (
+              <button key={p} type="button" onClick={() => setPrice(String(p))} className={`rounded-xl px-4 py-2 font-semibold transition ${String(price) === String(p) ? 'bg-lime text-ink' : 'bg-surface border border-line text-zinc-300 hover:text-white'}`}>{fmtUsd(p)}</button>
+            ))}
+            <label className={`flex items-center rounded-xl px-3 border ${custom ? 'border-lime bg-surface' : 'border-line bg-surface'}`}>
+              <span className="text-zinc-500">$</span>
+              <input type="number" min="0.5" max="500" step="0.5" value={custom ? price : ''} onChange={(e) => setPrice(e.target.value)} placeholder="Custom" className="w-20 bg-transparent py-2 pl-1 text-white outline-none" />
+            </label>
+          </div>
+          <p className="mt-2 text-xs text-zinc-400">
+            {usd ? <>Buyers see <b className="text-white">{fmtUsd(usd)}</b> and pay <b className="text-white">{fmtInr(toInr(usd))}</b> on UPI (at ₹{USD_INR}/$). Paid links cannot have a password.</> : 'Pick a price up to $500.'}
+          </p>
+        </div>
+      )}
     </div>
   );
 }
@@ -265,7 +402,14 @@ export function ResultCard({ drop, onAgain }) {
     <div className="rounded-[28px] border border-lime/40 bg-surface p-6 text-center">
       <div className="mx-auto mb-2 grid h-12 w-12 place-items-center rounded-full bg-lime text-ink"><Check /></div>
       <h3 className="font-display text-2xl font-extrabold text-white">Your link is live</h3>
-      <p className="text-sm text-zinc-400">{drop.files.length} file{drop.files.length > 1 ? 's' : ''}{drop.hasPassword ? ' · password on' : ''}{drop.expiresAt ? ` · expires ${new Date(drop.expiresAt).toLocaleDateString()}` : ''}{drop.maxViews ? ` · ${drop.maxViews} opens max` : ''}</p>
+      <p className="text-sm text-zinc-400">{drop.files.length} file{drop.files.length > 1 ? 's' : ''}{drop.hasPassword ? ' · password on' : ''}{drop.isPaid ? ` · selling for ${fmtUsd(drop.price)} (${fmtInr(drop.priceInr)} on UPI)` : ''}{drop.expiresAt ? ` · expires ${new Date(drop.expiresAt).toLocaleDateString()}` : ''}{drop.maxViews ? ` · ${drop.maxViews} opens max` : ''}</p>
+      {drop.unlocksAt && <p className="mt-2 text-sm text-lime">🔒 Locked until {fmtWhen(drop.unlocksAt)}. Share the link now. It opens by itself at that time.</p>}
+      {drop.maxDownloads === 1 && (
+        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-orange-500/15 px-3 py-1 text-sm font-medium text-orange-200"><Flame size={14} />Burn link: works for 1 download, then gone forever</p>
+      )}
+      {drop.maxDownloads > 1 && (
+        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-lime/10 px-3 py-1 text-sm font-medium text-lime"><Download size={14} />Works for {drop.maxDownloads} downloads</p>
+      )}
       <div className="mt-5 flex items-center gap-2 rounded-2xl border border-line bg-ink p-2 pl-4">
         <span className="truncate text-left flex-1 text-white font-medium">{url.replace(/^https?:\/\//, '')}</span>
         <button onClick={copy} className="btn-lime px-4 py-2">{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? 'Copied' : 'Copy'}</button>

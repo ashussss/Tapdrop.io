@@ -1,14 +1,18 @@
 rules_version = '2';
-// Tapdrop: link metadata in drops/{slug}, file bytes in chunks/{id}.
+// Tapdrop: link metadata in drops/{slug}, file bytes in chunks/{id}, file requests in requests/{id}.
 // Paste into Firebase console > Firestore > Rules, or `firebase deploy --only firestore:rules`.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
     function me() { return signedIn() ? request.auth.uid : null; }
+    // Download limit (burn link = 1). Older links have no such fields, hence get(..., default).
+    function maxDl(d) { return d.get('maxDownloads', null); }
+    function dlCount(d) { return d.get('downloadCount', 0); }
     function live(d) {
       return (d.expiresAt == null || request.time.toMillis() < d.expiresAt)
-        && (d.maxViews == null || d.views < d.maxViews);
+        && (d.maxViews == null || d.views < d.maxViews)
+        && (maxDl(d) == null || dlCount(d) < maxDl(d));
     }
     function validSlug(slug) { return slug.matches('^[a-z0-9][a-z0-9-]{2,47}$'); }
     function validDrop(d, slug) {
@@ -19,7 +23,23 @@ service cloud.firestore {
         && d.files is list && d.files.size() <= 200
         && (d.expiresAt == null || d.expiresAt is int)
         && (d.maxViews == null || (d.maxViews is int && d.maxViews > 0))
-        && d.views is int && d.ready is bool;
+        && (d.get('unlocksAt', null) == null || d.get('unlocksAt', null) is int)
+        && (maxDl(d) == null || (maxDl(d) is int && maxDl(d) > 0 && maxDl(d) <= 10000))
+        && dlCount(d) is int
+        && d.views is int && d.ready is bool
+        && validPaid(d);
+    }
+    // Paid links via UPI. Old links have no isPaid field.
+    function validPaid(d) {
+      return !('isPaid' in d) || d.isPaid == false
+        || (d.isPaid == true
+          && d.ownerUid != null
+          && (d.price is int || d.price is float) && d.price > 0 && d.price <= 500
+          && d.priceInr is int && d.priceInr > 0 && d.priceInr <= 100000
+          && d.currency == 'USD'
+          && d.sellerUpi is string && d.sellerUpi.matches('^[a-zA-Z0-9._-]{2,256}@[a-zA-Z][a-zA-Z0-9]{1,63}$')
+          && d.hasPassword == false
+          && d.key == null);
     }
 
     match /drops/{slug} {
@@ -33,28 +53,78 @@ service cloud.firestore {
         && validDrop(request.resource.data, slug)
         && request.resource.data.ownerUid == me()
         && request.resource.data.views == 0
+        && dlCount(request.resource.data) == 0
         && request.resource.data.ready == false
         && request.resource.data.files.size() == 0;
 
       allow update: if
-        // owner edits (cannot hand the link to someone else or reset its opens)
+        // owner edits (cannot hand the link to someone else or reset its opens or downloads)
         (signedIn() && resource.data.ownerUid == request.auth.uid
           && request.resource.data.ownerUid == resource.data.ownerUid
           && request.resource.data.views == resource.data.views
+          && dlCount(request.resource.data) == dlCount(resource.data)
           && validDrop(request.resource.data, slug))
         // a guest finishing the upload of a brand-new, empty link
         || (resource.data.ownerUid == null && resource.data.ready == false
           && request.resource.data.ownerUid == null
           && request.resource.data.ready == true
           && request.resource.data.views == 0
+          && dlCount(request.resource.data) == 0
           && validDrop(request.resource.data, slug))
         // a viewer counting one open of a live link
         || (resource.data.ready == true && live(resource.data)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views', 'lastViewedAt'])
           && request.resource.data.views == resource.data.views + 1
-          && request.resource.data.lastViewedAt is int);
+          && request.resource.data.lastViewedAt is int)
+        // a viewer using up one download of a link with a download limit
+        || (resource.data.ready == true && live(resource.data) && maxDl(resource.data) != null
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['downloadCount', 'lastDownloadedAt'])
+          && request.resource.data.downloadCount == dlCount(resource.data) + 1
+          && request.resource.data.lastDownloadedAt is int);
 
       allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      // Time-locked links: the file key lives here and is handed out only after unlocksAt.
+      match /timelock/{doc} {
+        function parentDrop() { return get(/databases/$(database)/documents/drops/$(slug)).data; }
+        allow get: if parentDrop().get('unlocksAt', null) is int
+          && request.time.toMillis() >= parentDrop().unlocksAt;
+        allow list: if false;
+        // written once while the link is being made (guests too), or later by the owner
+        allow create: if (parentDrop().ready == false && parentDrop().ownerUid == me())
+          || (signedIn() && parentDrop().ownerUid == request.auth.uid);
+        allow update, delete: if signedIn() && parentDrop().ownerUid == request.auth.uid;
+      }
+
+      // TRUST-BASED (no server verification yet): the key of a paid link is readable by
+      // anyone, and the viewer only fetches it after the buyer records a UPI reference.
+      // Replace with server-side verification once a payment gateway is set up.
+      match /paid/{doc} {
+        function soldDrop() { return get(/databases/$(database)/documents/drops/$(slug)).data; }
+        // A paid link that is also time-locked stays shut until unlocksAt.
+        allow get: if (soldDrop().get('isPaid', false) == true
+            && (soldDrop().get('unlocksAt', null) == null || request.time.toMillis() >= soldDrop().unlocksAt))
+          || (signedIn() && get(/databases/$(database)/documents/drops/$(slug)).data.ownerUid == request.auth.uid);
+        allow list: if false;
+        allow write: if signedIn()
+          && get(/databases/$(database)/documents/drops/$(slug)).data.ownerUid == request.auth.uid;
+      }
+
+      // One doc per payment a buyer records. The doc id is the 12-digit UPI reference,
+      // so the same reference cannot unlock a link twice (a second create is refused).
+      match /payments/{txn} {
+        allow create: if txn.matches('^[0-9]{12}$')
+          && get(/databases/$(database)/documents/drops/$(slug)).data.get('isPaid', false) == true
+          && request.resource.data.keys().hasOnly(['txn', 'buyerUpi', 'amountInr', 'priceUsd', 'createdAt', 'verified'])
+          && request.resource.data.txn == txn
+          && request.resource.data.buyerUpi is string && request.resource.data.buyerUpi.size() <= 300
+          && request.resource.data.amountInr == get(/databases/$(database)/documents/drops/$(slug)).data.priceInr
+          && request.resource.data.createdAt is int
+          && request.resource.data.verified == false;
+        allow read, delete: if signedIn()
+          && get(/databases/$(database)/documents/drops/$(slug)).data.ownerUid == request.auth.uid;
+        allow update: if false;
+      }
 
       match /private/{doc} {
         allow read, write: if signedIn()
@@ -72,6 +142,77 @@ service cloud.firestore {
         && request.resource.data.slug is string;
       allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
       allow update: if false;
+    }
+
+    // File requests ("send me a file" links). See src/lib/requests.js.
+    // Anyone with the id can read the request (title + message) and drop files in.
+    // Only the owner can see the list of files that came in.
+    match /requests/{id} {
+      function validReq(d) {
+        return d.id == id && id.matches('^[a-z0-9]{8,24}$')
+          && d.title is string && d.title.size() <= 120
+          && d.message is string && d.message.size() <= 500
+          && d.ownerName is string && d.ownerName.size() <= 60
+          && d.open is bool && d.count is int && d.createdAt is int;
+      }
+      function isOwner() { return signedIn() && get(/databases/$(database)/documents/requests/$(id)).data.ownerUid == request.auth.uid; }
+
+      allow get: if true;
+      allow list: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if signedIn() && validReq(request.resource.data)
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.count == 0;
+      allow update: if
+        // owner edits (cannot hand it to someone else or change the count)
+        (signedIn() && resource.data.ownerUid == request.auth.uid
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.count == resource.data.count
+          && validReq(request.resource.data))
+        // a sender counting one file into an open request
+        || (resource.data.open == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count', 'lastAt'])
+          && request.resource.data.count == resource.data.count + 1
+          && request.resource.data.count <= 200
+          && request.resource.data.lastAt is int);
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      match /files/{fid} {
+        allow read, delete: if isOwner();
+        allow create: if get(/databases/$(database)/documents/requests/$(id)).data.open == true
+          && request.resource.data.keys().hasOnly(['name', 'size', 'type', 'key', 'from', 'note', 'createdAt'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 200
+          && request.resource.data.size is int && request.resource.data.size <= 104857600
+          && request.resource.data.type is string && request.resource.data.type.size() <= 100
+          && request.resource.data.key is string && request.resource.data.key.matches('^[a-z0-9]{8,64}$')
+          && request.resource.data.from is string && request.resource.data.from.size() <= 80
+          && request.resource.data.note is string && request.resource.data.note.size() <= 500
+          && request.resource.data.createdAt is int;
+        allow update: if false;
+      }
+    }
+
+    // "Send a Secret": encrypted one-time messages. The key is never stored here;
+    // it lives only in the link's #fragment. Anyone holding the random id may read
+    // (until expiry) and delete; nobody can list, edit or reopen.
+    match /secrets/{id} {
+      allow get: if resource == null || request.time.toMillis() < resource.data.expiresAt;
+      allow list: if false;
+      allow create: if id.matches('^[a-z0-9]{20,40}$')
+        && request.resource.data.keys().hasOnly(['ciphertext', 'iv', 'createdAt', 'expiresAt', 'opened'])
+        && request.resource.data.keys().hasAll(['ciphertext', 'iv', 'createdAt', 'expiresAt', 'opened'])
+        && request.resource.data.ciphertext is bytes
+        && request.resource.data.ciphertext.size() <= 700000
+        && request.resource.data.iv is bytes
+        && request.resource.data.iv.size() == 12
+        && request.resource.data.opened == false
+        && request.resource.data.createdAt is int
+        && request.resource.data.createdAt > request.time.toMillis() - 600000
+        && request.resource.data.createdAt < request.time.toMillis() + 600000
+        && request.resource.data.expiresAt is int
+        && request.resource.data.expiresAt > request.resource.data.createdAt
+        && request.resource.data.expiresAt <= request.resource.data.createdAt + 604800000;
+      allow update: if false;
+      allow delete: if true;
     }
   }
 }

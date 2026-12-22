@@ -1,11 +1,11 @@
-node_modules/
-dist/
-build/
-.vite/
+!.env.example
+*.local
 .DS_Store
 .env
 .env.*
-*.local
 .vercel
+.vite/
+build/
 dist-ssr/
-!.env.example
+dist/
+node_modules/

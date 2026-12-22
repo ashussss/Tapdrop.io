@@ -1,0 +1,387 @@
+// Feature explainer pages (/features/*). One entry per feature, rendered by
+// FeaturePage.jsx and picked up by the router, prerenderer and sitemap.
+//
+// status: 'live' = on the site today, 'new' = just shipped, 'soon' = coming soon
+// (the page explains it and the CTA points to the closest thing that works now).
+// Keep the words simple: if a 10-year-old can't follow a sentence, rewrite it.
+
+export const FEATURES = [
+  {
+    slug: 'file-to-link',
+    status: 'live',
+    nav: 'File to link',
+    icon: 'Link2',
+    h1: 'File to link',
+    title: 'File to Link: Turn Any File into a Shareable Link',
+    hero: 'You give us a file. We give you a link. Anyone who taps the link sees your file.',
+    what: 'Drop any file (a PDF, a photo, a video, a song, a ZIP) and Tapdrop turns it into a short link and a QR code. The person you send it to just taps the link. No app, no account, no "request access".',
+    audience: ['Freelancers', 'Students', 'Photographers', 'Small shops', 'Teachers', 'Anyone on WhatsApp'],
+    useCases: [
+      { who: 'A freelancer', what: 'sends a 60 MB design file to a client on WhatsApp, where the attachment would have been squashed or refused.' },
+      { who: 'A student', what: 'shares project notes with the whole class by pasting one link in the group chat.' },
+      { who: 'A photographer', what: 'drops 40 full-quality photos and sends the couple one album link instead of 40 blurry forwards.' }
+    ],
+    steps: [
+      { t: 'Drop your file', d: 'Drag it in, tap to pick it, or paste a screenshot.' },
+      { t: 'Copy the link', d: 'Tapdrop makes a short link and a QR code in a few seconds.' },
+      { t: 'Send it anywhere', d: 'WhatsApp, email, Instagram bio, a printed poster. It just opens.' }
+    ],
+    why: [
+      ['Google Drive', 'Drive links often hit "You need access" or ask people to sign in. A Tapdrop link opens for whoever you send it to.'],
+      ['WeTransfer', 'Free WeTransfer links disappear after a few days and make people download first. Tapdrop links preview in the browser and last as long as you want.'],
+      ['Tapdrop', 'Previews for PDFs, photos, video and audio, plus a QR code on every link.']
+    ],
+    cta: { label: 'Drop a file now', to: '/#upload' },
+    faq: [
+      ['Does the person I send it to need an account?', 'No. They tap the link and see the file in their browser.'],
+      ['Which files work?', 'Any file. PDFs, images, video and audio preview in the browser; everything else downloads in one tap.']
+    ]
+  },
+  {
+    slug: 'burn-link',
+    status: 'new',
+    nav: 'Burn link',
+    icon: 'Flame',
+    h1: 'Burn link',
+    title: 'Burn Link: A File Link That Works Only Once',
+    hero: 'The link works one time. After that it is gone forever, like a message that eats itself.',
+    what: 'A burn link lets exactly one download happen. The moment the file is downloaded, the link stops working for everyone, including the person who opened it. Nobody can forward it and get the file a second time.',
+    audience: ['HR teams', 'Founders', 'Lawyers', 'Accountants', 'Anyone sending ID documents'],
+    useCases: [
+      { who: 'An HR manager', what: 'sends an offer letter with salary details. Once the candidate downloads it, the link is dead.' },
+      { who: 'A founder', what: 'shares a private term sheet with one investor and knows it cannot be passed around.' },
+      { who: 'A tenant', what: 'sends a copy of their ID card to a landlord without leaving a live link sitting in a chat forever.' }
+    ],
+    steps: [
+      { t: 'Upload the file', d: 'Drop it on Tapdrop like any other file.' },
+      { t: 'Turn on "Burn after download"', d: 'One switch. The link will allow a single download.' },
+      { t: 'Send it', d: 'After one download the link shows "This file is gone" to anyone who tries.' }
+    ],
+    why: [
+      ['Google Drive', 'Drive has no "one download only" setting. A shared link keeps working until you remember to turn it off.'],
+      ['WeTransfer', 'A WeTransfer link can be downloaded again and again until it expires.'],
+      ['Tapdrop', 'One download, then it burns. You see in the dashboard exactly when it was used.']
+    ],
+    cta: { label: 'Send a burn link', to: '/#upload' },
+    faq: [
+      ['What if the person downloads it by mistake on the wrong phone?', 'The link is still burned. Send a fresh link; it takes a few seconds.'],
+      ['Can they see a preview first?', 'No. Burn links skip previews so the only way in is the one download.']
+    ]
+  },
+  {
+    slug: 'download-limit',
+    status: 'new',
+    nav: 'Download limit',
+    icon: 'Users',
+    h1: 'Download limit',
+    title: 'Download Limit: Let Only N People Download Your File',
+    hero: 'You pick a number, like 10. After 10 downloads, the link closes its door.',
+    what: 'Set how many times your file can be downloaded. Tapdrop counts every download, and when the count reaches your number the link stops handing out the file. Good for "first 50 people" offers and for keeping a file inside a small group.',
+    audience: ['Creators', 'Coaches', 'Event organisers', 'Small teams', 'Teachers'],
+    useCases: [
+      { who: 'A creator', what: 'gives away a free wallpaper pack to the first 100 followers. Download 101 sees "All gone".' },
+      { who: 'A coach', what: 'shares a workout plan with the 12 people in this month\'s batch, and it cannot leak to 500.' },
+      { who: 'A team lead', what: 'sends the board deck to 5 directors with a limit of 5, so it is not passed around the company.' }
+    ],
+    steps: [
+      { t: 'Upload the file', d: 'Drop it in.' },
+      { t: 'Set a download limit', d: 'Type a number: 5, 50, 500. Whatever you need.' },
+      { t: 'Share and watch the count', d: 'Your dashboard shows how many downloads are used, like 7/50.' }
+    ],
+    why: [
+      ['Google Drive', 'Drive cannot stop after a number of downloads. Anyone with the link can download forever.'],
+      ['WeTransfer', 'WeTransfer has no "first N people" limit on a link.'],
+      ['Tapdrop', 'A real counter on every link, and the door shuts by itself at your number.']
+    ],
+    cta: { label: 'Set a download limit', to: '/#upload' },
+    faq: [
+      ['Does opening the page count as a download?', 'Only real downloads count toward the limit.'],
+      ['What happens when the limit is reached?', 'The link shows "All downloads used" and stops giving out the file. You can delete it or share a new link.']
+    ]
+  },
+  {
+    slug: 'time-lock',
+    status: 'new',
+    nav: 'Time-locked reveal',
+    icon: 'Hourglass',
+    h1: 'Time-locked reveal',
+    title: 'Time-Locked Links: A File That Unlocks at a Set Date and Time',
+    hero: 'Like a gift you can see but not open until your birthday. The file unlocks at the time you choose.',
+    what: 'Share the link today, and the file stays locked until a date and time you pick. Before that, people see a countdown. When the clock hits zero, the file opens by itself. Not even someone who knows the link can peek early.',
+    audience: ['Musicians', 'Brands', 'Teachers', 'Event hosts', 'Families'],
+    useCases: [
+      { who: 'A musician', what: 'posts the link to a new song a week early. Fans see a countdown, and it plays at 12:00 on release day.' },
+      { who: 'A teacher', what: 'shares the answer key link with the test paper. It only unlocks after the exam ends at 3 pm.' },
+      { who: 'A family', what: 'sends a birthday video that cannot be opened before midnight on the big day.' }
+    ],
+    steps: [
+      { t: 'Upload the file', d: 'Song, video, PDF, anything.' },
+      { t: 'Pick an unlock time', d: 'Choose the date and time it should open.' },
+      { t: 'Share the link now', d: 'People see a countdown, and the file opens on time without you lifting a finger.' }
+    ],
+    why: [
+      ['Google Drive', 'Drive cannot hold a file closed until a time. You would have to remember to share it at that exact minute.'],
+      ['WeTransfer', 'WeTransfer sends right away. There is no "open later" option.'],
+      ['Tapdrop', 'Share early, build hype with a countdown, and the unlock happens on our servers, so nobody gets in early.']
+    ],
+    cta: { label: 'Make a time-locked link', to: '/#upload' },
+    faq: [
+      ['Which time zone is used?', 'The time you pick on your device. Everyone sees the countdown to that same moment.'],
+      ['Can someone open it early if they know the link?', 'No. The key to the file is only handed out after the unlock time.']
+    ]
+  },
+  {
+    slug: 'file-request',
+    status: 'new',
+    nav: 'File request',
+    icon: 'Inbox',
+    h1: 'File request',
+    title: 'File Request Link: Let Anyone Upload Files to You',
+    hero: 'Instead of you sending a file, you send a link and people drop their files into it for you.',
+    what: 'A file request is a link that works like a letterbox. You send it out, people open it and upload their files, and those files land in your Tapdrop dashboard. They do not need an account, and they cannot see what anyone else sent.',
+    audience: ['Photographers', 'Recruiters', 'Teachers', 'Accountants', 'Event organisers'],
+    useCases: [
+      { who: 'A wedding photographer', what: 'sends one link to all the guests so they can upload their own phone photos from the party.' },
+      { who: 'A recruiter', what: 'posts one link where candidates upload their CVs, instead of 200 emails with attachments.' },
+      { who: 'An accountant', what: 'sends a link to clients at tax time to upload bills and receipts, no email ping-pong.' }
+    ],
+    steps: [
+      { t: 'Create a request', d: 'Give it a name like "Send me your tax papers".' },
+      { t: 'Share the request link', d: 'Paste it in an email, group chat or website.' },
+      { t: 'Collect the files', d: 'Everything uploaded shows up under "Files sent to you" in your dashboard.' }
+    ],
+    why: [
+      ['Google Drive', 'Collecting files in Drive usually means a Google Form, and Form uploads make people sign in with Google.'],
+      ['WeTransfer', 'With WeTransfer, every person has to send you their own transfer, and those links expire.'],
+      ['Tapdrop', 'One link, no sign-in for uploaders, and nobody can see what others sent.']
+    ],
+    cta: { label: 'Request files', to: '/dashboard' },
+    faq: [
+      ['Can uploaders see each other\'s files?', 'No. Only you see what was sent.'],
+      ['Do they need a Tapdrop account?', 'No. They open the link, pick files and press upload.']
+    ]
+  },
+  {
+    slug: 'password-protection',
+    status: 'live',
+    nav: 'Password protection',
+    icon: 'Lock',
+    h1: 'Password protection',
+    title: 'Password-Protected File Links, Free on Every Plan',
+    hero: 'Put a lock on your link. Only people who know the secret word can open the file.',
+    what: 'Add a password when you share. Anyone who opens the link sees a lock screen first, and only the right password lets them in. Send the link in one place and the password in another, and even a forwarded link is useless.',
+    audience: ['Consultants', 'Doctors and clinics', 'Startups', 'Families', 'Lawyers'],
+    useCases: [
+      { who: 'A consultant', what: 'sends a pricing proposal by email and texts the password separately to the client.' },
+      { who: 'A clinic', what: 'shares a patient\'s report link, with the patient\'s date of birth as the password.' },
+      { who: 'A startup', what: 'puts its pitch deck behind a password so a forwarded link does not reach competitors.' }
+    ],
+    steps: [
+      { t: 'Upload the file', d: 'Drop it in as usual.' },
+      { t: 'Type a password', d: 'Use the box under "Rules", or our free password maker.' },
+      { t: 'Send link and password separately', d: 'Link by email, password by text. Two keys, one door.' }
+    ],
+    why: [
+      ['Google Drive', 'Drive has no password on links. It controls access by Google account, which your recipient may not have.'],
+      ['WeTransfer', 'Passwords on WeTransfer are part of the paid plans.'],
+      ['Tapdrop', 'Password lock is free on every plan, and we store only a scrambled version of it, never the real word.']
+    ],
+    cta: { label: 'Share with a password', to: '/#upload' },
+    faq: [
+      ['What if I forget the password?', 'Set a new one from your dashboard. The link stays the same.'],
+      ['Is it really free?', 'Yes. Every plan, including Free, has password protection.']
+    ]
+  },
+  {
+    slug: 'expiry-date',
+    status: 'live',
+    nav: 'Expiry date',
+    icon: 'CalendarClock',
+    h1: 'Expiry date',
+    title: 'Expiring File Links: Set a Date and the Link Turns Off',
+    hero: 'Tell the link when to stop working. On that day it switches itself off, like milk with a date on it.',
+    what: 'Pick when your link should die: in 1 hour, 1 day, 7 days, 30 days, or never. After that time, the link shows "This link has expired" and the file is no longer handed out. You do not have to remember to turn it off.',
+    audience: ['Sales teams', 'Agencies', 'Event planners', 'Shops running offers', 'Anyone sharing private files'],
+    useCases: [
+      { who: 'A salesperson', what: 'sends a quote that expires in 7 days, so the client knows the price is not forever.' },
+      { who: 'An agency', what: 'shares draft designs for a review that ends Friday, after which old drafts cannot float around.' },
+      { who: 'A shop', what: 'puts a festival discount coupon PDF behind a link that dies the night the sale ends.' }
+    ],
+    steps: [
+      { t: 'Upload the file', d: 'Drop it in.' },
+      { t: 'Choose an expiry', d: '1 hour, 1 day, 7 days, 30 days, or never.' },
+      { t: 'Share and forget', d: 'The link turns off on time. Your dashboard shows a countdown.' }
+    ],
+    why: [
+      ['Google Drive', 'Expiring access in Drive is limited to some paid Workspace accounts and to people, not links.'],
+      ['WeTransfer', 'On WeTransfer Free, you do not choose: links expire after a few days whether you want that or not.'],
+      ['Tapdrop', 'You choose: an hour, a day, a week, a month, or never. Free on every plan.']
+    ],
+    cta: { label: 'Share with an expiry', to: '/#upload' },
+    faq: [
+      ['What do people see after it expires?', 'A simple "This link has expired" page. The file is not shown or downloaded.'],
+      ['Does my link expire by default?', 'No. Links stay live until you set an expiry or delete them.']
+    ]
+  },
+  {
+    slug: 'secure-zip',
+    status: 'new',
+    nav: 'Secure ZIP creator',
+    icon: 'FileArchive',
+    h1: 'Secure ZIP creator',
+    title: 'Secure ZIP Creator: Encrypt Files with AES-256 in Your Browser',
+    hero: 'Put your files in a locked box that only opens with your password. The box is made on your own computer.',
+    what: 'Pick some files and a password, and Tapdrop packs them into one encrypted file using AES-256, the same strength banks use. Everything happens inside your browser, so your files and password never leave your device. You can also check a ZIP someone sent you for tricks before you open it.',
+    audience: ['Accountants', 'Lawyers', 'IT teams', 'Developers', 'Anyone emailing sensitive papers'],
+    useCases: [
+      { who: 'An accountant', what: 'zips a client\'s salary slips and bank statements with a strong password before emailing them.' },
+      { who: 'A developer', what: 'sends server keys to a teammate as an AES-256 ZIP that opens in 7-Zip or WinRAR.' },
+      { who: 'An office worker', what: 'scans a ZIP from an unknown sender to see if it hides a "zip bomb" or a fake .pdf.exe file.' }
+    ],
+    steps: [
+      { t: 'Open Secure ZIP', d: 'Go to tapdrop\'s Secure ZIP page. Nothing to install.' },
+      { t: 'Add files and a password', d: 'Choose a standard AES-256 ZIP or the extra-strong Tapdrop Vault format.' },
+      { t: 'Download or share it', d: 'Save the locked file, or upload it to Tapdrop and send the link.' }
+    ],
+    why: [
+      ['Google Drive', 'Drive does not make encrypted ZIPs. You would need to install a separate app.'],
+      ['WeTransfer', 'WeTransfer sends files as they are. It does not lock the files themselves.'],
+      ['Tapdrop', 'Free, nothing to install, and done fully in your browser, so we never see your files or password.']
+    ],
+    cta: { label: 'Make a secure ZIP', to: '/secure-zip' },
+    faq: [
+      ['Can the other person open it without Tapdrop?', 'Yes, if you choose the AES-256 ZIP option. It opens in 7-Zip, WinRAR and similar apps.'],
+      ['Do my files get uploaded?', 'No. The locking happens on your device. Nothing is uploaded unless you choose to share it.']
+    ]
+  },
+  {
+    slug: 'upi-paid-links',
+    status: 'new',
+    nav: 'UPI paid links',
+    icon: 'IndianRupee',
+    h1: 'UPI paid links',
+    title: 'UPI Paid Links: Sell Notes, PDFs and Files with UPI',
+    hero: 'Put a price on your file. People pay you with UPI, and then they get the file.',
+    what: 'Set a price on any link and add your UPI ID. Buyers scan the QR or tap to pay in GPay, PhonePe or Paytm, enter their payment reference, and the file unlocks for them. The money goes straight to your bank account through UPI.',
+    audience: ['Students selling notes', 'Teachers and tutors', 'Designers', 'Creators', 'Small businesses in India'],
+    useCases: [
+      { who: 'A topper', what: 'sells handwritten exam notes as a PDF for ₹49 to juniors on Telegram.' },
+      { who: 'A designer', what: 'sells a Canva template pack for ₹199 from a link in their Instagram bio.' },
+      { who: 'A fitness coach', what: 'sells a 30-day diet plan PDF for ₹99 without setting up a website or a shop.' }
+    ],
+    steps: [
+      { t: 'Upload the file', d: 'Your notes, template, ebook or video.' },
+      { t: 'Set a price and your UPI ID', d: 'Example: ₹49 to yourname@okaxis.' },
+      { t: 'Share the link', d: 'Buyers pay by UPI, enter the payment reference, and get the file.' }
+    ],
+    why: [
+      ['Google Drive', 'Drive cannot charge money. You would have to collect payment on your own and then share by hand.'],
+      ['WeTransfer', 'WeTransfer cannot sell files either.'],
+      ['Tapdrop', 'Price, UPI QR and file in one link. No shop to build and no card payment setup.']
+    ],
+    cta: { label: 'Sell a file', to: '/#upload' },
+    faq: [
+      ['Does Tapdrop take a cut?', 'No. The payment goes from the buyer\'s UPI app straight to your UPI ID.'],
+      ['How do I know they really paid?', 'Each buyer enters the 12-digit UPI reference (UTR). You can match it against your bank app.']
+    ]
+  },
+  {
+    slug: 'replace-file',
+    status: 'live',
+    nav: 'Replace file, keep link',
+    icon: 'RefreshCw',
+    h1: 'Replace file, keep the link',
+    title: 'Replace a File and Keep the Same Link (File Versioning)',
+    hero: 'Made a mistake? Swap in the fixed file. The link and QR code stay exactly the same.',
+    what: 'You sent the link, then found a typo. With Tapdrop you upload the new file onto the old link. Everyone who opens it now gets the fixed version, with a "Latest version" badge, and any QR you already printed keeps working.',
+    audience: ['Restaurants', 'Job seekers', 'Shops with catalogues', 'Teachers', 'Event organisers'],
+    useCases: [
+      { who: 'A restaurant', what: 'prints a menu QR on every table, then updates prices each month without reprinting a single sticker.' },
+      { who: 'A job seeker', what: 'keeps one resume link on LinkedIn and swaps in the newest CV every few months.' },
+      { who: 'An event organiser', what: 'shares the schedule link once, then fixes a time change on the morning of the event.' }
+    ],
+    steps: [
+      { t: 'Open your dashboard', d: 'Find the link you want to fix.' },
+      { t: 'Tap "Replace file"', d: 'Pick the new version.' },
+      { t: 'Done', d: 'Same link, same QR, new file. People see it is the latest version.' }
+    ],
+    why: [
+      ['Google Drive', 'Drive can do this, but the "Manage versions" option is hidden in a menu most people never find.'],
+      ['WeTransfer', 'Every WeTransfer is a new link. Fixing one file means sending everyone a new link.'],
+      ['Tapdrop', 'One button on every link, and viewers see a "Latest version" badge so they trust what they are reading.']
+    ],
+    cta: { label: 'Go to my links', to: '/dashboard' },
+    faq: [
+      ['Does the QR code change?', 'No. The QR points to the link, and the link does not change.'],
+      ['Can I add more files instead of replacing?', 'Yes. You can add files to the same link from the dashboard.']
+    ]
+  },
+  {
+    slug: 'qr-code',
+    status: 'live',
+    nav: 'QR code',
+    icon: 'QrCode',
+    h1: 'QR code for every link',
+    title: 'QR Code for Files: Every Tapdrop Link Gets a Free QR',
+    hero: 'Every link also comes as a square picture. Point a phone camera at it and the file opens.',
+    what: 'Each Tapdrop link has its own QR code, ready to download and print. Put it on a poster, a visiting card, a table, a slide or a whiteboard. People scan it with their normal camera app, no special app needed.',
+    audience: ['Restaurants and cafes', 'Teachers', 'Event hosts', 'Real estate agents', 'Shops'],
+    useCases: [
+      { who: 'A cafe', what: 'puts the menu QR on every table so customers scan instead of waiting for a paper menu.' },
+      { who: 'A teacher', what: 'shows the QR on the projector and the whole class opens the worksheet in ten seconds.' },
+      { who: 'A property agent', what: 'prints a QR on the "For Sale" board that opens photos, the floor plan and a walkthrough video.' }
+    ],
+    steps: [
+      { t: 'Share any file', d: 'Upload it to get your link.' },
+      { t: 'Download the QR', d: 'It sits right next to the link, as a sharp PNG.' },
+      { t: 'Print or show it', d: 'On paper, a screen or a sticker. People scan and the file opens.' }
+    ],
+    why: [
+      ['Google Drive', 'Drive does not hand you a QR code for a shared file. You would need another website.'],
+      ['WeTransfer', 'WeTransfer does not make QR codes for transfers.'],
+      ['Tapdrop', 'A free QR on every link, no watermark, and it keeps working even when you replace the file.']
+    ],
+    cta: { label: 'Make a QR code', to: '/qr-code-generator' },
+    faq: [
+      ['Is there a watermark?', 'No. The QR is clean and free.'],
+      ['Can I make a QR for a website, not a file?', 'Yes. Use the free QR code generator and paste any link.']
+    ]
+  },
+  {
+    slug: 'send-a-secret',
+    status: 'new',
+    nav: 'Send a secret',
+    icon: 'KeyRound',
+    h1: 'Send a secret',
+    title: 'Send a Secret: One-Time Self-Destructing Notes and Passwords',
+    hero: 'Type a secret, like a password. We give you a link. It can be read once, then it disappears.',
+    what: 'Sometimes you need to send a Wi-Fi password, a bank PIN for a family member, or a login for a teammate. Pasting it in a chat leaves it there forever. With Send a Secret, you type it, get a one-time link, and once it is read the secret is wiped.',
+    audience: ['IT and dev teams', 'Office managers', 'Families', 'Freelancers', 'Anyone sharing passwords'],
+    useCases: [
+      { who: 'A developer', what: 'sends a database password to a new teammate. After they read it once, the link is empty.' },
+      { who: 'An office manager', what: 'shares the guest Wi-Fi password with a visitor without it sitting in their WhatsApp forever.' },
+      { who: 'A son', what: 'sends his mother the login for the family streaming account, and it does not stay in the chat.' }
+    ],
+    steps: [
+      { t: 'Type your secret', d: 'A password, a note, a code. Short text.' },
+      { t: 'Get a one-time link', d: 'Copy it and send it to the person.' },
+      { t: 'They read it once', d: 'Then the secret is wiped. Anyone opening the link later sees nothing.' }
+    ],
+    why: [
+      ['Google Drive', 'Drive is for files and keeps everything until you delete it. There is no read-once note.'],
+      ['WeTransfer', 'WeTransfer is for files, not short secrets, and the text stays until the transfer expires.'],
+      ['Tapdrop', 'Read once, then gone. It is locked in your browser first, so even we cannot read it.']
+    ],
+    cta: { label: 'Send a secret', to: '/secret' },
+    faq: [
+      ['What if nobody opens it?', 'You pick a timer: 1 hour, 1 day or 7 days. After that the link stops working.'],
+      ['Can I send a file too?', 'Yes, one small file up to 600 KB, like a photo or a PDF. For bigger files, use a burn link.']
+    ]
+  }
+];
+
+export const FEATURE_BASE = '/features';
+export const featurePath = (f) => `${FEATURE_BASE}/${f.slug}`;
+export const FEATURE_PATHS = FEATURES.map(featurePath);
+export const featureFor = (path) => FEATURES.find((f) => featurePath(f) === path);
+export const STATUS_LABEL = { live: null, new: 'New', soon: 'Coming soon' };

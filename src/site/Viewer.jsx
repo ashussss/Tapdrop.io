@@ -1,21 +1,28 @@
 import React, { useEffect, useState } from 'react';
-import { Lock, Download, Clock, FileQuestion, Loader2 } from 'lucide-react';
-import { openDrop, kindOf } from '../lib/store.js';
+import { Lock, Download, Clock, FileQuestion, Loader2, Hourglass, Flame, Check, FileIcon } from 'lucide-react';
+import { openDrop, kindOf, takeDownload, downloadsLeft } from '../lib/store.js';
 import { Link } from '../lib/router.jsx';
+import { useAuth } from '../lib/auth.jsx';
+import { savedTxn } from '../lib/paid.js';
 import { LogoMark, fmtBytes } from './ui.jsx';
+import Paywall from './Paywall.jsx';
 
 export default function Viewer({ slug }) {
   const [state, setState] = useState({ status: 'loading' });
   const [pw, setPw] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const { ready, user } = useAuth();
 
   useEffect(() => {
     document.querySelector('meta[name=robots]')?.setAttribute('content', 'noindex, nofollow');
-    openDrop(slug).then((r) => { setState(r); if (r.drop?.title) document.title = `${r.drop.title} · Tapdrop`; });
-  }, [slug]);
+    if (!ready) return; // wait for sign-in state so the seller skips their own paywall
+    // A buyer who already paid on this device goes straight to the file.
+    openDrop(slug, undefined, { unlocked: !!savedTxn(slug) }).then((r) => { setState(r); if (r.drop?.title) document.title = `${r.drop.title} · Tapdrop`; });
+  }, [slug, ready, user?.uid]);
 
   const { status, drop } = state;
+  if (status === 'timelocked') return <Countdown drop={drop} onOpen={() => openDrop(slug, undefined, { unlocked: !!savedTxn(slug) }).then(setState)} />;
   if (status === 'loading') return <Shell><Loader2 className="mx-auto animate-spin text-lime" /></Shell>;
   if (status === 'missing') return (
     <Shell>
@@ -28,10 +35,11 @@ export default function Viewer({ slug }) {
   if (status === 'expired') return (
     <Shell>
       <Clock className="mx-auto text-zinc-500" size={40} />
-      <h1 className="mt-4 font-display text-3xl font-bold text-white">This link has expired</h1>
-      <p className="mt-2 text-zinc-400">Ask the sender for a fresh one.</p>
+      <h1 className="mt-4 font-display text-3xl font-bold text-white">This file is not available anymore</h1>
+      <p className="mt-2 text-zinc-400">Its time ran out, or it was already downloaded as many times as the sender allowed. Ask the sender for a new link.</p>
     </Shell>
   );
+  if (status === 'paywall') return <Paywall slug={slug} drop={drop} onUnlocked={setState} />;
   if (status === 'locked' || status === 'wrong') return (
     <Shell>
       <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-lime text-ink"><Lock /></div>
@@ -50,6 +58,8 @@ export default function Viewer({ slug }) {
     </Shell>
   );
 
+  if (drop.maxDownloads) return <LimitedDrop drop={drop} />;
+
   const total = drop.files.reduce((a, f) => a + f.size, 0);
   const album = drop.files.length > 1;
   return (
@@ -58,6 +68,11 @@ export default function Viewer({ slug }) {
         <div>
           <h1 className="font-display text-2xl md:text-3xl font-extrabold text-white break-all">{drop.title}</h1>
           <p className="text-sm text-zinc-500">{drop.files.length} file{album ? 's' : ''} · {fmtBytes(total)} · shared {new Date(drop.createdAt).toLocaleDateString()}</p>
+          {drop.version > 1 && drop.updatedAt && (
+            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-lime/40 bg-lime/10 px-2.5 py-0.5 text-xs font-semibold text-lime">
+              <span className="h-1.5 w-1.5 rounded-full bg-lime" />Latest version · updated {new Date(drop.updatedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+            </p>
+          )}
         </div>
         {!album && drop.files[0]?.url && <a href={drop.files[0].downloadUrl || drop.files[0].url} download={drop.files[0].name} className="btn-lime"><Download size={16} />Download</a>}
       </div>
@@ -65,6 +80,95 @@ export default function Viewer({ slug }) {
         {drop.files.map((f, i) => <FileView key={i} f={f} album={album} />)}
       </div>
       <div className="mt-12 text-center">
+        <Link to="/" className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm text-zinc-300 hover:border-lime">
+          <LogoMark size={18} />Shared with Tapdrop · send your own file free
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+// A link with a download limit. No previews here: getting the file in any way uses up a download.
+function LimitedDrop({ drop }) {
+  const [left, setLeft] = useState(downloadsLeft(drop));
+  const [phase, setPhase] = useState('ready'); // ready | busy | done | gone
+  const [err, setErr] = useState('');
+  const burn = drop.maxDownloads === 1;
+  const total = drop.files.reduce((a, f) => a + f.size, 0);
+
+  async function go() {
+    setPhase('busy'); setErr('');
+    try {
+      const r = await takeDownload(drop);
+      if (r.gone) { setLeft(0); return setPhase('gone'); }
+      for (const f of r.files) {
+        const a = document.createElement('a');
+        a.href = f.url; a.download = f.name;
+        document.body.appendChild(a); a.click(); a.remove();
+        await new Promise((res) => setTimeout(res, 400)); // browsers drop clicks that come too fast
+      }
+      setTimeout(() => r.files.forEach((f) => URL.revokeObjectURL(f.url)), 60_000);
+      setLeft(r.left);
+      setPhase('done');
+    } catch (e) {
+      setErr(e.message || 'Something went wrong. Try again.');
+      setPhase('ready');
+    }
+  }
+
+  if (phase === 'gone') return (
+    <Shell>
+      <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-orange-500/15 text-orange-300"><Flame size={28} /></div>
+      <h1 className="mt-4 font-display text-3xl font-bold text-white">This file is not available anymore</h1>
+      <p className="mt-2 text-zinc-400">Someone already used the last download. Ask the sender for a new link.</p>
+    </Shell>
+  );
+
+  return (
+    <div className="mx-auto max-w-md px-4 py-16 text-center">
+      {burn ? (
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/15 px-3 py-1 text-sm font-semibold text-orange-200"><Flame size={15} />Burn link</span>
+      ) : (
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-lime/10 px-3 py-1 text-sm font-semibold text-lime"><Download size={15} />{left} download{left === 1 ? '' : 's'} left</span>
+      )}
+      <h1 className="mt-4 font-display text-2xl md:text-3xl font-extrabold text-white break-all">{drop.title}</h1>
+      <p className="text-sm text-zinc-500">{drop.files.length} file{drop.files.length > 1 ? 's' : ''} · {fmtBytes(total)}</p>
+
+      <ul className="mt-5 space-y-1.5 text-left">
+        {drop.files.map((f, i) => (
+          <li key={i} className="flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2 text-sm">
+            <FileIcon size={16} className="text-lime shrink-0" />
+            <span className="truncate flex-1 text-zinc-200">{f.name}</span>
+            <span className="text-zinc-500 text-xs">{fmtBytes(f.size)}</span>
+          </li>
+        ))}
+      </ul>
+
+      {phase === 'done' ? (
+        <div className="mt-6 rounded-2xl border border-lime/40 bg-surface p-5">
+          <div className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-lime text-ink"><Check size={20} /></div>
+          <p className="mt-2 font-display text-lg font-bold text-white">Done! Check your Downloads folder.</p>
+          <p className="mt-1 text-sm text-zinc-400">
+            {left === 0
+              ? (burn ? 'This link has now burned. Nobody can open it again, not even you.' : 'That was the last download. This link has now stopped working.')
+              : `${left} download${left === 1 ? '' : 's'} left for other people.`}
+          </p>
+        </div>
+      ) : (
+        <>
+          <div className={`mt-6 rounded-2xl border p-4 text-sm ${burn ? 'border-orange-500/40 bg-orange-500/5 text-orange-100' : 'border-line bg-surface text-zinc-300'}`}>
+            {burn
+              ? <p><b>Opens only once, then it is gone forever.</b> When you tap Download, you get the file and this link stops working for everyone. Keep the file safe.</p>
+              : <p>This link works for <b>{drop.maxDownloads} downloads</b> in total, and <b>{left}</b> {left === 1 ? 'is' : 'are'} left. Each time someone downloads, one is used up.</p>}
+          </div>
+          <button onClick={go} disabled={phase === 'busy'} className={`mt-4 w-full py-3.5 text-base ${burn ? 'btn-lime !bg-orange-500 !text-white' : 'btn-lime'}`}>
+            {phase === 'busy' ? <><Loader2 size={16} className="animate-spin" />Getting your file…</> : burn ? <><Flame size={16} />Download (only once)</> : <><Download size={16} />Download</>}
+          </button>
+          {err && <p className="mt-3 text-sm text-red-400">{err}</p>}
+        </>
+      )}
+
+      <div className="mt-12">
         <Link to="/" className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm text-zinc-300 hover:border-lime">
           <LogoMark size={18} />Shared with Tapdrop · send your own file free
         </Link>
@@ -115,6 +219,57 @@ function FileView({ f, album }) {
       <p className="mt-2 font-semibold text-white break-all">{f.name}</p>
       <p className="text-sm text-zinc-500">{fmtBytes(f.size)}</p>
       <a href={f.downloadUrl || f.url} download={f.name} className="btn-lime mt-5"><Download size={16} />Download</a>
+    </div>
+  );
+}
+
+// Shown while a time-locked link is not open yet. Ticks every second and opens the file
+// by itself when the time comes, without a page refresh.
+function Countdown({ drop, onOpen }) {
+  const [now, setNow] = useState(Date.now());
+  const left = Math.max(0, drop.unlocksAt - now);
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  useEffect(() => {
+    document.title = 'Not yet! 🔒 · Tapdrop';
+    if (left > 0) return;
+    // Time's up. Ask again; if the server's clock is a few seconds behind, try again shortly.
+    onOpen();
+    const t = setInterval(onOpen, 4000);
+    return () => clearInterval(t);
+  }, [left > 0]);
+
+  const s = Math.floor(left / 1000);
+  const parts = [['days', Math.floor(s / 86400)], ['hours', Math.floor(s / 3600) % 24], ['minutes', Math.floor(s / 60) % 60], ['seconds', s % 60]];
+  const when = new Date(drop.unlocksAt).toLocaleString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return (
+    <div className="mx-auto max-w-lg px-4 py-20 text-center">
+      <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-lime text-ink text-3xl" aria-hidden>🔒</div>
+      <h1 className="mt-5 font-display text-3xl md:text-4xl font-extrabold text-white">Not yet!</h1>
+      <p className="mt-3 text-lg text-zinc-300">This file opens on<br /><span className="font-semibold text-lime">{when}</span></p>
+      {left > 0 ? (
+        <>
+          <p className="mt-8 inline-flex items-center gap-2 text-sm uppercase tracking-wider text-zinc-500"><Hourglass size={14} />Opens in</p>
+          <div className="mt-3 grid grid-cols-4 gap-2" role="timer" aria-live="off">
+            {parts.map(([label, n]) => (
+              <div key={label} className="rounded-2xl border border-line bg-surface py-4">
+                <div className="font-display text-3xl md:text-4xl font-extrabold text-white tabular-nums">{String(n).padStart(2, '0')}</div>
+                <div className="mt-1 text-xs text-zinc-500">{label}</div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-6 text-sm text-zinc-400">Keep this page open. The file will show up here by itself when the time comes. No need to refresh.</p>
+        </>
+      ) : (
+        <p className="mt-8 inline-flex items-center gap-2 text-zinc-300"><Loader2 size={16} className="animate-spin text-lime" />It's time! Opening your file…</p>
+      )}
+      <div className="mt-12">
+        <Link to="/" className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm text-zinc-300 hover:border-lime">
+          <LogoMark size={18} />Shared with Tapdrop · send your own file free
+        </Link>
+      </div>
     </div>
   );
 }

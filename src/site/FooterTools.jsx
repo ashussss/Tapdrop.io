@@ -180,6 +180,7 @@ function TrackerTool() {
           {[
             ['Status', d.expired ? 'Expired' : d.hasPassword ? 'Live · locked' : 'Live'],
             ['Opens', d.expired ? '—' : `${d.views || 0}${d.maxViews ? ` / ${d.maxViews}` : ''}`],
+            ...(d.maxDownloads ? [['Downloads', `${d.downloadCount || 0} / ${d.maxDownloads}`]] : []),
             ['Last opened', d.expired ? '—' : ago(d.lastViewedAt)],
             ['Expires', d.expired ? 'Already' : d.expiresAt ? new Date(d.expiresAt).toLocaleDateString() : 'Never']
           ].map(([k, val]) => (

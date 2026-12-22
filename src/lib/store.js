@@ -88,7 +88,7 @@ export async function slugTaken(slug) {
   try { return await cloud.exists(slug); } catch { return false; }
 }
 
-/** files: File[]; opts: { slug, title, password, expiresAt, maxViews, kind } */
+/** files: File[]; opts: { slug, title, password, expiresAt, maxViews, maxDownloads, unlocksAt, kind, paid } */
 export async function createDrop(files, opts, onProgress = () => {}) {
   let slug = opts.slug;
   if (slug) {
@@ -109,8 +109,8 @@ async function withLocalUrls(l) {
   return { ...l, files };
 }
 
-/** Viewer lookup. Returns { status: 'ok'|'locked'|'wrong'|'expired'|'missing', drop }. */
-export async function openDrop(slug, password) {
+/** Viewer lookup. Returns { status: 'ok'|'timelocked'|'paywall'|'locked'|'wrong'|'expired'|'missing', drop }. */
+export async function openDrop(slug, password, opts) {
   const l = await local.get(slug).catch(() => null);
   if (l) {
     if ((l.expiresAt && Date.now() > l.expiresAt) || (l.maxViews && l.views >= l.maxViews)) return { status: 'expired', drop: l };
@@ -121,10 +121,18 @@ export async function openDrop(slug, password) {
     await local.put({ ...l, views: (l.views || 0) + 1, lastViewedAt: Date.now() });
     return { status: 'ok', drop: await withLocalUrls(l) };
   }
-  return cloud.open(slug, password);
+  return cloud.open(slug, password, opts);
 }
 
+// ---------- paid links (UPI, trust-based for now; see cloud.js) ----------
+export const payForDrop = (slug, claim) => cloud.pay(slug, claim);
+export const dropPayments = (slug) => cloud.payments(slug);
+export const setDropPrice = (drop, paid) => cloud.setPrice(drop, paid);
+
 export const dropStats = (slug) => cloud.stats(slug);
+export const isTimeLocked = cloud.isTimeLocked;
+export const takeDownload = (drop) => cloud.takeDownload(drop);
+export const downloadsLeft = cloud.downloadsLeft;
 
 export async function updateDrop(drop, patch) {
   if (drop.storage === 'local') {
@@ -146,7 +154,7 @@ export async function replaceFiles(drop, files, append = false) {
       added.push({ name: f.name, size: f.size, type: f.type, path: key });
     }
     const nf = append ? [...l.files, ...added] : added;
-    return local.put({ ...l, files: nf, kind: nf.length > 1 ? 'album' : 'file' });
+    return local.put({ ...l, files: nf, kind: nf.length > 1 ? 'album' : 'file', version: (l.version || 1) + 1, updatedAt: Date.now() });
   }
   return cloud.replace(drop, files, append);
 }
