@@ -26,7 +26,20 @@ service cloud.firestore {
         && (d.get('unlocksAt', null) == null || d.get('unlocksAt', null) is int)
         && (maxDl(d) == null || (maxDl(d) is int && maxDl(d) > 0 && maxDl(d) <= 10000))
         && dlCount(d) is int
-        && d.views is int && d.ready is bool;
+        && d.views is int && d.ready is bool
+        && validPaid(d);
+    }
+    // Paid links via UPI. Old links have no isPaid field.
+    function validPaid(d) {
+      return !('isPaid' in d) || d.isPaid == false
+        || (d.isPaid == true
+          && d.ownerUid != null
+          && (d.price is int || d.price is float) && d.price > 0 && d.price <= 500
+          && d.priceInr is int && d.priceInr > 0 && d.priceInr <= 100000
+          && d.currency == 'USD'
+          && d.sellerUpi is string && d.sellerUpi.matches('^[a-zA-Z0-9._-]{2,256}@[a-zA-Z][a-zA-Z0-9]{1,63}$')
+          && d.hasPassword == false
+          && d.key == null);
     }
 
     match /drops/{slug} {
@@ -81,6 +94,36 @@ service cloud.firestore {
         allow create: if (parentDrop().ready == false && parentDrop().ownerUid == me())
           || (signedIn() && parentDrop().ownerUid == request.auth.uid);
         allow update, delete: if signedIn() && parentDrop().ownerUid == request.auth.uid;
+      }
+
+      // TRUST-BASED (no server verification yet): the key of a paid link is readable by
+      // anyone, and the viewer only fetches it after the buyer records a UPI reference.
+      // Replace with server-side verification once a payment gateway is set up.
+      match /paid/{doc} {
+        function soldDrop() { return get(/databases/$(database)/documents/drops/$(slug)).data; }
+        // A paid link that is also time-locked stays shut until unlocksAt.
+        allow get: if (soldDrop().get('isPaid', false) == true
+            && (soldDrop().get('unlocksAt', null) == null || request.time.toMillis() >= soldDrop().unlocksAt))
+          || (signedIn() && get(/databases/$(database)/documents/drops/$(slug)).data.ownerUid == request.auth.uid);
+        allow list: if false;
+        allow write: if signedIn()
+          && get(/databases/$(database)/documents/drops/$(slug)).data.ownerUid == request.auth.uid;
+      }
+
+      // One doc per payment a buyer records. The doc id is the 12-digit UPI reference,
+      // so the same reference cannot unlock a link twice (a second create is refused).
+      match /payments/{txn} {
+        allow create: if txn.matches('^[0-9]{12}$')
+          && get(/databases/$(database)/documents/drops/$(slug)).data.get('isPaid', false) == true
+          && request.resource.data.keys().hasOnly(['txn', 'buyerUpi', 'amountInr', 'priceUsd', 'createdAt', 'verified'])
+          && request.resource.data.txn == txn
+          && request.resource.data.buyerUpi is string && request.resource.data.buyerUpi.size() <= 300
+          && request.resource.data.amountInr == get(/databases/$(database)/documents/drops/$(slug)).data.priceInr
+          && request.resource.data.createdAt is int
+          && request.resource.data.verified == false;
+        allow read, delete: if signedIn()
+          && get(/databases/$(database)/documents/drops/$(slug)).data.ownerUid == request.auth.uid;
+        allow update: if false;
       }
 
       match /private/{doc} {
