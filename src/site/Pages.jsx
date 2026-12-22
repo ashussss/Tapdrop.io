@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, ArrowRight, Minus, RefreshCw } from 'lucide-react';
 import UploadWidget from './UploadWidget.jsx';
+import ZipStudio from './ZipStudio.jsx';
 import { HowItWorks } from './Home.jsx';
 import { Section, Faq, PricingCards, FinalCta, Qr } from './ui.jsx';
 import { Link, navigate } from '../lib/router.jsx';
@@ -16,7 +17,7 @@ export function Landing({ page }) {
     <>
       <section className="relative overflow-hidden">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_50%_at_80%_0%,rgba(198,255,0,.13),transparent_60%)]" />
-        <div className="relative mx-auto max-w-6xl px-4 pt-12 pb-14 grid gap-10 lg:grid-cols-2 items-center">
+        <div className={`relative mx-auto max-w-6xl px-4 pt-12 pb-14 grid gap-10 items-center ${page.zipTool ? 'lg:grid-cols-[1fr_1.15fr]' : 'lg:grid-cols-2'}`}>
           <div>
             <nav className="text-xs text-zinc-500 mb-4" aria-label="Breadcrumb">
               <Link to="/" className="hover:text-white">Home</Link> / <Link to={hubFor(page.kind)} className="hover:text-white">{hubName(page.kind)}</Link> / <span className="text-zinc-300">{page.nav}</span>
@@ -27,7 +28,7 @@ export function Landing({ page }) {
               {page.points.map((p) => <li key={p} className="flex gap-2 text-zinc-200"><Check className="text-lime shrink-0" size={20} />{p}</li>)}
             </ul>
           </div>
-          {page.qrTool ? <QrTool /> : <UploadWidget initialTab={page.tab || 'upload'} accept={page.accept} compact />}
+          {page.zipTool ? <ZipStudio /> : page.qrTool ? <QrTool /> : <UploadWidget initialTab={page.tab || 'upload'} accept={page.accept} compact />}
         </div>
       </section>
 
@@ -54,7 +55,7 @@ export function Landing({ page }) {
 
       {page.kind === 'compare' && <CompareTable rival={page.rival} />}
 
-      <HowItWorks />
+      {page.zipTool ? <ZipCompare /> : <HowItWorks />}
 
       <Section eyebrow="Free plan too" title="The other switches">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -84,6 +85,39 @@ export function Landing({ page }) {
       )}
       <FinalCta />
     </>
+  );
+}
+
+function ZipCompare() {
+  const rows = [
+    ['No install, any device with a browser', true, false, true],
+    ['AES-256 password protection', true, true, false],
+    ['Hides file names inside the archive', 'Vault', 'RAR only', false],
+    ['Detects any tampering (authenticated AES-GCM)', 'Vault', false, false],
+    ['600,000-round password stretching', 'Vault', false, false],
+    ['Risk report before unpacking (zip bomb, Zip Slip, fake .pdf.exe)', true, false, false],
+    ['Strips file dates, adds SHA-256 integrity list', true, false, false],
+    ['Strong password generator built in', true, false, false],
+    ['Share as a link with QR in one tap', true, false, false],
+    ['Free', true, 'Trial', true]
+  ];
+  const cell = (v) => v === true ? <Check className="mx-auto text-lime" size={18} /> : v === false ? <Minus className="mx-auto text-zinc-600" size={18} /> : <span className="text-xs text-zinc-300">{v}</span>;
+  return (
+    <Section eyebrow="Why it is different" title="Secure ZIP vs WinRAR vs the built-in zipper">
+      <div className="overflow-x-auto rounded-3xl border border-line">
+        <table className="w-full text-sm">
+          <thead className="bg-surface text-zinc-300">
+            <tr><th className="text-left p-4">Feature</th><th className="p-4 text-lime">Tapdrop Secure ZIP</th><th className="p-4">WinRAR</th><th className="p-4">Windows / macOS built-in</th></tr>
+          </thead>
+          <tbody>
+            {rows.map(([f, ...v]) => (
+              <tr key={f} className="border-t border-line"><td className="p-4 text-zinc-300">{f}</td>{v.map((x, i) => <td key={i} className="p-4 text-center">{cell(x)}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-3 text-xs text-zinc-500">WinRAR hides names only in .rar archives, not in ZIPs. Built-in zippers on Windows and macOS cannot add a password from the right-click menu. Checked December 2026.</p>
+    </Section>
   );
 }
 
