@@ -146,7 +146,7 @@ export async function replaceFiles(drop, files, append = false) {
       added.push({ name: f.name, size: f.size, type: f.type, path: key });
     }
     const nf = append ? [...l.files, ...added] : added;
-    return local.put({ ...l, files: nf, kind: nf.length > 1 ? 'album' : 'file' });
+    return local.put({ ...l, files: nf, kind: nf.length > 1 ? 'album' : 'file', version: (l.version || 1) + 1, updatedAt: Date.now() });
   }
   return cloud.replace(drop, files, append);
 }

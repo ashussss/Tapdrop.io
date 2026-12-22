@@ -58,6 +58,11 @@ export default function Viewer({ slug }) {
         <div>
           <h1 className="font-display text-2xl md:text-3xl font-extrabold text-white break-all">{drop.title}</h1>
           <p className="text-sm text-zinc-500">{drop.files.length} file{album ? 's' : ''} · {fmtBytes(total)} · shared {new Date(drop.createdAt).toLocaleDateString()}</p>
+          {drop.version > 1 && drop.updatedAt && (
+            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-lime/40 bg-lime/10 px-2.5 py-0.5 text-xs font-semibold text-lime">
+              <span className="h-1.5 w-1.5 rounded-full bg-lime" />Latest version · updated {new Date(drop.updatedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+            </p>
+          )}
         </div>
         {!album && drop.files[0]?.url && <a href={drop.files[0].downloadUrl || drop.files[0].url} download={drop.files[0].name} className="btn-lime"><Download size={16} />Download</a>}
       </div>

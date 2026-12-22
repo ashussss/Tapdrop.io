@@ -21,7 +21,7 @@ const APP = {
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'Web browser',
   url: SITE_URL,
-  description: 'Turn any file into a short link and QR code people open in one tap. Passwords, expiry, view limits and open tracking on every plan.',
+  description: 'Send a file as a URL and QR code you can still fix after sending: replace the file and the same URL serves the new one.',
   publisher: { '@id': `${SITE_URL}/#org` },
   featureList: ['File to link', 'Photo album links', 'Voice note recording', 'Password protection', 'Link expiry', 'View limits', 'QR codes', 'Open tracking', 'Custom link names', 'Replace file keep link', 'HTML page hosting'],
   offers: [

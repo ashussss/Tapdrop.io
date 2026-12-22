@@ -92,6 +92,7 @@ function Row({ d, onChange }) {
             {d.hasPassword && <span className="inline-flex items-center gap-1"><Lock size={11} />Password</span>}
             {d.expiresAt && <span className="inline-flex items-center gap-1"><Clock size={11} />{Date.now() > d.expiresAt ? 'Expired' : `Expires ${new Date(d.expiresAt).toLocaleDateString()}`}</span>}
             {d.maxViews && <span>{d.views}/{d.maxViews} opens</span>}
+            {d.version > 1 && <span className="text-lime">v{d.version} · updated {ago(d.updatedAt)}</span>}
             {d.storage === 'local' && <span className="text-amber-300">This browser only</span>}
           </div>
         </div>

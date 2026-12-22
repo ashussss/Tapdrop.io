@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, ArrowRight, Minus } from 'lucide-react';
+import { Check, ArrowRight, Minus, RefreshCw } from 'lucide-react';
 import UploadWidget from './UploadWidget.jsx';
 import { HowItWorks } from './Home.jsx';
 import { Section, Faq, PricingCards, FinalCta, Qr } from './ui.jsx';
@@ -34,17 +34,29 @@ export function Landing({ page }) {
       {/* Quick answer block for answer engines */}
       <Section className="!py-10">
         <div className="rounded-3xl border border-line bg-surface p-7 md:p-9">
-          <p className="text-xs uppercase tracking-[0.2em] text-lime">Quick answer · updated {UPDATED}</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-lime">Short version · checked {UPDATED}</p>
           <h2 className="mt-3 font-display text-2xl font-bold text-white">{questionFor(page)}</h2>
           <p className="mt-3 text-lg text-zinc-300 leading-relaxed">{page.answer}</p>
         </div>
       </Section>
 
+      {page.later && (
+        <Section className="!py-6">
+          <div className="grid gap-6 rounded-3xl border border-lime/30 bg-lime/[.04] p-7 md:grid-cols-[auto_1fr] md:items-center md:p-9">
+            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-lime text-ink"><RefreshCw size={22} /></span>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-lime">When it changes after you send it</p>
+              <p className="mt-2 font-display text-2xl font-bold text-white">{page.later}</p>
+            </div>
+          </div>
+        </Section>
+      )}
+
       {page.kind === 'compare' && <CompareTable rival={page.rival} />}
 
       <HowItWorks />
 
-      <Section eyebrow="Included free" title="Controls on every link">
+      <Section eyebrow="Free plan too" title="The other switches">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {CONTROLS.map((c) => (
             <div key={c.id} className="rounded-2xl border border-line bg-surface p-5">
@@ -55,11 +67,11 @@ export function Landing({ page }) {
         </div>
       </Section>
 
-      <Section eyebrow="Pricing" title="Start free, upgrade when files get big"><PricingCards compact /></Section>
-      <Faq items={pageFaq(page)} title={`${page.nav}: common questions`} />
+      <Section eyebrow="Pricing" title="Pay for space, not for features"><PricingCards compact /></Section>
+      <Faq items={pageFaq(page)} title={`Asked about ${page.nav.toLowerCase()}`} />
 
       {related.length > 0 && (
-        <Section eyebrow="Keep reading" title="Related guides">
+        <Section eyebrow="Nearby" title="Similar pages">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((r) => (
               <Link key={r.path} to={r.path} className="rounded-2xl border border-line bg-surface p-5 hover:border-lime">
@@ -85,12 +97,15 @@ function CompareTable({ rival }) {
     ['Expiry date and max-open limits', true, 'Varies by plan'],
     ['Open tracking on the free plan', true, 'Varies by plan'],
     ['QR code generated for every link', true, false],
-    ['Replace the file, keep the same link', true, 'Varies'],
+    ['Swap the file, URL and QR unchanged', true, 'Varies'],
+    ['Viewer sees "latest version" stamp after an update', true, false],
+    ['No default expiry timer on free links', true, 'Varies by plan'],
+    ['Your name and email hidden from viewers', true, 'Varies'],
     ['Record a voice note in the browser', true, false]
   ];
   const cell = (v) => (v === true ? <Check className="text-lime mx-auto" size={18} /> : v === false ? <Minus className="text-zinc-600 mx-auto" size={18} /> : <span className="text-zinc-400 text-xs">{v}</span>);
   return (
-    <Section eyebrow="Side by side" title={`Tapdrop vs ${rival}`} sub={`A quick look at link sharing features. ${rival} is a great product for many jobs; check its current plans for exact limits.`}>
+    <Section eyebrow="Side by side" title={`Tapdrop vs ${rival}`} sub={`${rival} is good at what it was built for. This is about sending a file that may change; check ${rival}'s current plans for exact limits.`}>
       <div className="overflow-x-auto rounded-3xl border border-line">
         <table className="w-full text-sm">
           <thead className="bg-surface text-zinc-300"><tr><th className="text-left p-4">Feature</th><th className="p-4 text-lime">Tapdrop</th><th className="p-4">{rival}</th></tr></thead>
@@ -116,7 +131,7 @@ function QrTool() {
 // ---------- Hubs ----------
 export function Hub({ kind }) {
   const list = kind === 'usecase' ? USE_CASE_PAGES : kind === 'compare' ? COMPARE_PAGES : TOOL_PAGES;
-  const title = kind === 'usecase' ? 'Ways people use Tapdrop' : kind === 'compare' ? 'How Tapdrop compares' : 'Free file-to-link tools';
+  const title = kind === 'usecase' ? 'Files that change after you send them' : kind === 'compare' ? 'Where Tapdrop is different' : 'Every file type, fixable after sending';
   return (
     <>
       <Section eyebrow={hubName(kind)} title={title}>
@@ -138,31 +153,31 @@ export function Hub({ kind }) {
 
 // ---------- Pricing ----------
 export function Pricing() {
-  const faq = HOME_FAQ.filter((f) => /cost|expire|private|differ/i.test(f.q)).concat([
-    { q: 'Can I cancel Pro anytime?', a: 'Yes. Cancel from your account and keep Pro until the end of the period you paid for.' },
-    { q: 'Is there a refund?', a: 'Yes. Ask within 14 days of your first payment for a full refund.' },
-    { q: 'What happens to my links if I downgrade?', a: 'Existing links keep working. New uploads follow the Free 1 GB limit.' }
+  const faq = HOME_FAQ.filter((f) => /cost|die|private|WeTransfer/i.test(f.q)).concat([
+    { q: 'If I stop paying, do my links break?', a: 'No. Links you already sent keep working. New uploads just have to fit inside the Free 1 GB.' },
+    { q: 'How do I stop Pro?', a: 'Turn it off from your account. Pro stays on until the end of the period you paid for.' },
+    { q: 'What if Pro is not for me?', a: 'Write to us within 14 days of your first payment and we refund all of it.' }
   ]);
   return (
     <>
       <Section className="text-center">
-        <h1 className="font-display text-5xl md:text-6xl font-extrabold text-white tracking-tight">Simple pricing</h1>
-        <p className="mt-4 text-lg text-zinc-400">Every sharing control is free. Pay only for more space.</p>
+        <h1 className="font-display text-5xl md:text-6xl font-extrabold text-white tracking-tight">Every control is free. You pay for space.</h1>
+        <p className="mt-4 text-lg text-zinc-400">Replace, password, end date, QR and open count are on Free. Pro is for when you need 10 GB.</p>
         <div className="mt-12 text-left"><PricingCards /></div>
       </Section>
-      <Section title="Compare plans">
+      <Section title="Free vs Pro, line by line">
         <div className="overflow-x-auto rounded-3xl border border-line">
           <table className="w-full text-sm">
             <thead className="bg-surface"><tr><th className="p-4 text-left text-zinc-300">Feature</th><th className="p-4 text-zinc-300">Free</th><th className="p-4 text-lime">Pro</th></tr></thead>
             <tbody>
-              {[['Price', '$0', `$${PLANS.monthly.price}/mo or $${PLANS.yearly.price}/yr`], ['Storage', '1 GB', '10 GB'], ['Max file size', '100 MB', '100 MB'], ['Links', 'Unlimited within 1 GB', 'Unlimited within 10 GB'], ['Passwords, expiry, open limits', '✓', '✓'], ['Custom link names', '✓', '✓'], ['QR codes', '✓', '✓'], ['Open tracking', '✓', '✓'], ['Photo albums', '✓', '✓'], ['HTML page hosting', '—', '✓']].map(([a, b, c]) => (
+              {[['Price', '$0', `$${PLANS.monthly.price}/mo or $${PLANS.yearly.price}/yr`], ['Storage', '1 GB', '10 GB'], ['Max file size', '100 MB', '100 MB'], ['Links', 'Unlimited within 1 GB', 'Unlimited within 10 GB'], ['Replace file, keep URL', '✓', '✓'], ['Password, end date, open cap', '✓', '✓'], ['Readable link names', '✓', '✓'], ['QR codes', '✓', '✓'], ['Open count', '✓', '✓'], ['Photo galleries', '✓', '✓'], ['HTML page hosting', '—', '✓']].map(([a, b, c]) => (
                 <tr key={a} className="border-t border-line"><td className="p-4 text-zinc-200">{a}</td><td className="p-4 text-center text-zinc-400">{b}</td><td className="p-4 text-center text-white">{c}</td></tr>
               ))}
             </tbody>
           </table>
         </div>
       </Section>
-      <Faq items={faq} title="Pricing questions" />
+      <Faq items={faq} title="About paying" />
     </>
   );
 }
@@ -171,8 +186,8 @@ export function FaqPage() {
   const all = [...HOME_FAQ, ...pageFaq({ faqThing: 'file' }).slice(3)];
   return (
     <>
-      <Section className="!pb-0"><h1 className="font-display text-5xl font-extrabold text-white">Frequently asked questions</h1><p className="mt-3 text-zinc-400">Everything about sharing files as links with Tapdrop.</p></Section>
-      <Faq items={all} title="All questions" />
+      <Section className="!pb-0"><h1 className="font-display text-5xl font-extrabold text-white">Questions, answered</h1><p className="mt-3 text-zinc-400">Fixing sent files, privacy, limits and price.</p></Section>
+      <Faq items={all} title="The full list" />
       <FinalCta />
     </>
   );
@@ -183,10 +198,10 @@ export function About() {
     <Section>
       <h1 className="font-display text-5xl font-extrabold text-white">About Tapdrop</h1>
       <div className="mt-6 max-w-3xl space-y-5 text-lg text-zinc-300 leading-relaxed">
-        <p>Tapdrop is a file-to-link sharing service. You drop a file, get a short link and a QR code, and the person you send it to opens it in their browser in one tap. No app, no account, no "request access".</p>
-        <p>We built it for people who send work all day: designers sending drafts, photographers delivering albums, consultants sending proposals and teachers sharing material with a class.</p>
+        <p>Every file-sharing tool treats "send" as the end. In real life it is the middle: the quote gets revised, the deck gets new numbers, the menu gets new prices, and the link you sent is now wrong.</p>
+        <p>Tapdrop is built for that. You send a URL once, and you can keep replacing the file behind it. The person on the other end always lands on the latest version, sees when it was updated, never signs in, and never sees your email.</p>
       </div>
-      <h2 className="mt-12 font-display text-2xl font-bold text-white">Tapdrop in facts</h2>
+      <h2 className="mt-12 font-display text-2xl font-bold text-white">The facts</h2>
       <ul className="mt-4 max-w-3xl space-y-2 text-zinc-300">
         {FACTS.map((f) => <li key={f} className="flex gap-2"><Check className="text-lime shrink-0 mt-1" size={16} />{f}</li>)}
       </ul>
@@ -269,7 +284,7 @@ export function AuthPage({ mode, query }) {
   if (user) { setTimeout(() => navigate(plan ? `/dashboard?plan=${plan}` : '/dashboard', { replace: true })); }
   return (
     <section className="mx-auto max-w-md px-4 py-20">
-      <h1 className="font-display text-4xl font-extrabold text-white text-center">{mode === 'signup' ? 'Create your free account' : 'Welcome back'}</h1>
+      <h1 className="font-display text-4xl font-extrabold text-white text-center">{mode === 'signup' ? 'Make a free account' : 'Log back in'}</h1>
       {plan && <p className="mt-3 text-center text-sm text-lime">You picked {plan === 'lifetime' ? 'Lifetime' : `Pro ${plan}`}. Sign in to continue.</p>}
       <div className="mt-8 rounded-3xl border border-line bg-surface p-7">
         <button onClick={() => go(google)} className="btn-ghost w-full">Continue with Google</button>
