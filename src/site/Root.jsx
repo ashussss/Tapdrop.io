@@ -8,6 +8,7 @@ import Dashboard from './Dashboard.jsx';
 import Viewer from './Viewer.jsx';
 import RequestPage from './RequestPage.jsx';
 import { SecretPage, SecretRead } from './Secret.jsx';
+import { BlogIndex, BlogPost, postFor } from './Blog.jsx';
 import { PAGES, LEGAL } from './content.js';
 import { FeaturePage, FeaturesHub } from './features/FeaturePage.jsx';
 import { featureFor } from './features/data.js';
@@ -23,6 +24,9 @@ export function Routes({ pathname, query }) {
   if (feature) return <FeaturePage key={pathname} feature={feature} />;
   if (LEGAL[pathname]) return <Legal path={pathname} />;
   if (pathname.startsWith('/secret/')) return <SecretRead key={pathname} id={decodeURIComponent(pathname.slice(8))} />;
+  if (pathname === '/blog') return <BlogIndex />;
+  const post = pathname.startsWith('/blog/') && postFor(pathname);
+  if (post) return <BlogPost key={pathname} post={post} />;
   switch (pathname) {
     case '/features': return <FeaturesHub />;
     case '/pricing': return <Pricing />;

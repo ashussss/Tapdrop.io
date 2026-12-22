@@ -18,3 +18,26 @@ body { font-family: 'Manrope', system-ui, -apple-system, Segoe UI, sans-serif; b
 @keyframes marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
 .animate-marquee { animation: marquee 40s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .animate-marquee { animation: none } html { scroll-behavior: auto } }
+
+/* ---------- Blog post body ---------- */
+.post-body { color: #d4d4d8; font-size: 1.075rem; line-height: 1.8; max-width: 46rem; }
+.post-body > * + * { margin-top: 1.25em; }
+.post-body h2 { font-family: 'Bricolage Grotesque', 'Manrope', sans-serif; color: #fff; font-weight: 800; font-size: 1.85rem; line-height: 1.15; letter-spacing: -0.01em; margin-top: 2.2em; scroll-margin-top: 6rem; }
+.post-body h3 { color: #fff; font-weight: 700; font-size: 1.25rem; margin-top: 1.8em; scroll-margin-top: 6rem; }
+.post-body a { color: #C6FF00; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.post-body a:hover { text-decoration-thickness: 2px; }
+.post-body strong { color: #fff; }
+.post-body ul, .post-body ol { padding-left: 1.4em; }
+.post-body ul { list-style: disc; }
+.post-body ol { list-style: decimal; }
+.post-body li + li { margin-top: .45em; }
+.post-body li::marker { color: #C6FF00; }
+.post-body blockquote { border-left: 3px solid #C6FF00; padding: .4em 0 .4em 1.2em; color: #e4e4e7; font-style: italic; }
+.post-body code { background: #1c1c21; border: 1px solid #26262c; border-radius: .4rem; padding: .1em .4em; font-size: .9em; color: #fff; }
+.post-body figure { margin: 2em 0; }
+.post-body figure img { width: 100%; height: auto; border-radius: 1.25rem; border: 1px solid #26262c; }
+.post-body figcaption { margin-top: .7em; font-size: .875rem; color: #a1a1aa; text-align: center; }
+.post-body table { width: 100%; border-collapse: collapse; font-size: .95rem; display: block; overflow-x: auto; }
+.post-body th, .post-body td { border-bottom: 1px solid #26262c; padding: .7em .8em; text-align: left; vertical-align: top; }
+.post-body th { color: #fff; font-weight: 700; background: #131316; }
+.post-body hr { border: 0; border-top: 1px solid #26262c; margin: 2.5em 0; }

@@ -57,6 +57,7 @@ export function Nav() {
           ))}
           <Link to="/features" className="px-3 py-2 rounded-lg hover:text-white">Features</Link>
           <Link to="/#why" className="px-3 py-2 rounded-lg hover:text-white">Why Tapdrop</Link>
+          <Link to="/blog" className="px-3 py-2 rounded-lg hover:text-white">Blog</Link>
           <Link to="/pricing" className="px-3 py-2 rounded-lg hover:text-white">Pricing</Link>
         </div>
         <div className="hidden md:flex items-center gap-2">
@@ -82,6 +83,7 @@ export function Nav() {
           <div className="flex flex-wrap gap-2">
             <Link to="/features" className="btn-ghost flex-1">Features</Link>
             <Link to="/#why" className="btn-ghost flex-1">Why Tapdrop</Link>
+            <Link to="/blog" className="btn-ghost flex-1">Blog</Link>
             <Link to="/pricing" className="btn-ghost flex-1">Pricing</Link>
             <Link to={user ? '/dashboard' : '/signup'} className="btn-lime flex-1">{user ? 'My links' : 'Send a file'}</Link>
           </div>

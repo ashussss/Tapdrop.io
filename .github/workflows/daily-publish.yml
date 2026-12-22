@@ -1,0 +1,53 @@
+# Publishes the next scheduled blog post every morning.
+#
+# Posts in content/blog/ carry a `date:`. A build only includes posts dated
+# today or earlier (India time), so the site has to be rebuilt each day for the
+# day's post to go live. This job redeploys production at 06:00 IST on days
+# that have a post scheduled.
+#
+# One-time setup: add a repository secret VERCEL_TOKEN
+# (vercel.com/account/tokens -> Create, scope: team "tap-drop1").
+name: Daily blog publish
+
+on:
+  schedule:
+    - cron: '30 0 * * *' # 00:30 UTC = 06:00 IST
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Deploy even if no post is scheduled today'
+        type: boolean
+        default: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Is a post scheduled for today?
+        id: check
+        run: |
+          TODAY=$(TZ=Asia/Kolkata date +%F)
+          COUNT=$(grep -l "^date: ${TODAY}$" content/blog/*.md 2>/dev/null | wc -l)
+          echo "Today (IST): $TODAY, posts scheduled: $COUNT"
+          grep -l "^date: ${TODAY}$" content/blog/*.md 2>/dev/null || true
+          if [ "$COUNT" -gt 0 ] || [ "${{ inputs.force }}" = "true" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; fi
+          AHEAD=$(grep -h "^date: " content/blog/*.md | awk -v t="$TODAY" '$2 > t' | wc -l)
+          echo "Posts still queued after today: $AHEAD"
+          if [ "$AHEAD" -lt 5 ]; then echo "::warning::Only $AHEAD blog posts left in the queue. Time to write more."; fi
+
+      - name: Deploy production on Vercel
+        if: steps.check.outputs.go == '1'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then echo "::error::Add the VERCEL_TOKEN repository secret first."; exit 1; fi
+          npx --yes vercel@latest link --yes --project tapdrop --scope tap-drop1 --token "$VERCEL_TOKEN"
+          npx --yes vercel@latest deploy --prod --yes --scope tap-drop1 --token "$VERCEL_TOKEN"

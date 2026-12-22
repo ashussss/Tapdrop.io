@@ -195,7 +195,7 @@ export const FOOTER = [
   { h: 'Features', links: FEATURES.map((f) => [f.nav, featurePath(f)]).concat([['All features', '/features']]) },
   { h: 'Files that change', links: pick(['/proposal-tracking', '/client-photo-proofs', '/wedding-photos', '/resume-link', '/product-catalogue-link']).concat([['All of them', '/use-cases']]) },
   { h: 'Switching from', links: COMPARE_PAGES.map((p) => [p.rival, p.path]) },
-  { h: 'Tapdrop', links: [['Pricing', '/pricing'], ['FAQ', '/faq'], ['About', '/about'], ['Contact', '/contact'], ['Developers', '/docs/developers'], ['Terms', '/terms'], ['Privacy', '/privacy'], ['Refunds', '/refunds'], ['Acceptable use', '/acceptable-use']] }
+  { h: 'Tapdrop', links: [['Pricing', '/pricing'], ['Blog', '/blog'], ['FAQ', '/faq'], ['About', '/about'], ['Contact', '/contact'], ['Developers', '/docs/developers'], ['Terms', '/terms'], ['Privacy', '/privacy'], ['Refunds', '/refunds'], ['Acceptable use', '/acceptable-use']] }
 ];
 
 // ---------- Send a Secret (/secret) ----------
