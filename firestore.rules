@@ -147,5 +147,29 @@ service cloud.firestore {
         allow update: if false;
       }
     }
+
+    // "Send a Secret": encrypted one-time messages. The key is never stored here;
+    // it lives only in the link's #fragment. Anyone holding the random id may read
+    // (until expiry) and delete; nobody can list, edit or reopen.
+    match /secrets/{id} {
+      allow get: if resource == null || request.time.toMillis() < resource.data.expiresAt;
+      allow list: if false;
+      allow create: if id.matches('^[a-z0-9]{20,40}$')
+        && request.resource.data.keys().hasOnly(['ciphertext', 'iv', 'createdAt', 'expiresAt', 'opened'])
+        && request.resource.data.keys().hasAll(['ciphertext', 'iv', 'createdAt', 'expiresAt', 'opened'])
+        && request.resource.data.ciphertext is bytes
+        && request.resource.data.ciphertext.size() <= 700000
+        && request.resource.data.iv is bytes
+        && request.resource.data.iv.size() == 12
+        && request.resource.data.opened == false
+        && request.resource.data.createdAt is int
+        && request.resource.data.createdAt > request.time.toMillis() - 600000
+        && request.resource.data.createdAt < request.time.toMillis() + 600000
+        && request.resource.data.expiresAt is int
+        && request.resource.data.expiresAt > request.resource.data.createdAt
+        && request.resource.data.expiresAt <= request.resource.data.createdAt + 604800000;
+      allow update: if false;
+      allow delete: if true;
+    }
   }
 }
