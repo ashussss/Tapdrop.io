@@ -53,9 +53,9 @@ function Hero() {
             src="/tapdrop-explainer.mp4"
             poster="/tapdrop-explainer-poster.jpg"
             autoPlay muted loop playsInline controls preload="metadata"
-            aria-label="TapDrop explainer: burn links, download limits, time-lock, same-link file replace, file requests, secure ZIP, secrets and selling files on UPI"
+            aria-label="TapDrop in one minute: turn a file into a link, swap the file, one-time links, download limits, time-lock, file requests, secure ZIP, secret messages and selling files on UPI"
           />
-          <figcaption className="px-3 py-2 text-xs text-zinc-500">90-second tour: burn links, download limits, time-lock, replace a file on the same link, file requests, secure ZIP, secret messages and selling files on UPI.</figcaption>
+          <figcaption className="px-3 py-2 text-xs text-zinc-500">One-minute tour: one-time links, download limits, time-lock, replace a file on the same link, file requests, secure ZIP, secret messages and selling files on UPI.</figcaption>
         </figure>
       </div>
     </section>
