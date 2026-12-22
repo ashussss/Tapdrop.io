@@ -1,5 +1,6 @@
 // All marketing copy and page data for Tapdrop lives here, so the prerenderer,
 // sitemap and llms.txt are generated from the same source as the UI.
+import { FEATURES, featurePath } from './features/data.js';
 
 // Set VITE_SITE_URL in Vercel (e.g. https://tapdrop.io) when the custom domain is live.
 export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://tapdrop-dusky.vercel.app').replace(/\/$/, '');
@@ -191,6 +192,7 @@ export const LEGAL = {
 const pick = (paths) => paths.map((x) => PAGES.find((p) => p.path === x)).filter(Boolean).map((p) => [p.nav, p.path]);
 export const FOOTER = [
   { h: 'Send', links: pick(['/pdf-to-link', '/image-to-link', '/video-to-link', '/large-file-transfer', '/html-hosting', '/menu-qr-code', '/secure-zip']).concat([['Send a secret', '/secret'], ['All formats', '/tools']]) },
+  { h: 'Features', links: FEATURES.map((f) => [f.nav, featurePath(f)]).concat([['All features', '/features']]) },
   { h: 'Files that change', links: pick(['/proposal-tracking', '/client-photo-proofs', '/wedding-photos', '/resume-link', '/product-catalogue-link']).concat([['All of them', '/use-cases']]) },
   { h: 'Switching from', links: COMPARE_PAGES.map((p) => [p.rival, p.path]) },
   { h: 'Tapdrop', links: [['Pricing', '/pricing'], ['FAQ', '/faq'], ['About', '/about'], ['Contact', '/contact'], ['Developers', '/docs/developers'], ['Terms', '/terms'], ['Privacy', '/privacy'], ['Refunds', '/refunds'], ['Acceptable use', '/acceptable-use']] }

@@ -55,6 +55,7 @@ export function Nav() {
               </div>
             </div>
           ))}
+          <Link to="/features" className="px-3 py-2 rounded-lg hover:text-white">Features</Link>
           <Link to="/#why" className="px-3 py-2 rounded-lg hover:text-white">Why Tapdrop</Link>
           <Link to="/pricing" className="px-3 py-2 rounded-lg hover:text-white">Pricing</Link>
         </div>
@@ -78,7 +79,8 @@ export function Nav() {
               {m.items.map(([l, to]) => <Link key={to} to={to} className="block py-1.5 text-zinc-200">{l}</Link>)}
             </div>
           ))}
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <Link to="/features" className="btn-ghost flex-1">Features</Link>
             <Link to="/#why" className="btn-ghost flex-1">Why Tapdrop</Link>
             <Link to="/pricing" className="btn-ghost flex-1">Pricing</Link>
             <Link to={user ? '/dashboard' : '/signup'} className="btn-lime flex-1">{user ? 'My links' : 'Send a file'}</Link>
@@ -97,7 +99,7 @@ export function Footer() {
         <FooterTools />
         <div className="mt-10 pb-8 border-b border-line"><AskAi /></div>
       </div>
-      <div className="mx-auto max-w-6xl px-4 py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
+      <div className="mx-auto max-w-6xl px-4 py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(5,1fr)]">
         <div className="space-y-4">
           <Logo />
           <p className="text-sm text-zinc-400 max-w-xs">File links you can fix after sending. Swap the file, keep the link and the QR. No expiry timer, no sign-in for viewers.</p>
