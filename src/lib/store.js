@@ -125,7 +125,8 @@ export async function openDrop(slug, password, opts) {
 }
 
 // ---------- paid links (UPI, trust-based for now; see cloud.js) ----------
-export const payForDrop = (slug, claim) => cloud.pay(slug, claim);
+export const payForDrop = (slug, id) => cloud.pay(slug, id);
+export const newOrderId = () => cloud.randomKey(20);
 export const dropPayments = (slug) => cloud.payments(slug);
 export const setDropPrice = (drop, paid) => cloud.setPrice(drop, paid);
 
