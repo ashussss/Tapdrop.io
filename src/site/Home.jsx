@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ArrowRight, Sparkles, ShieldCheck, Check, Lock, Presentation, Briefcase, GraduationCap, Globe, Images, Link2, Quote, FileStack, RefreshCw, Infinity as InfinityIcon } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { ArrowRight, Sparkles, ShieldCheck, Check, Lock, Presentation, Briefcase, GraduationCap, Globe, Images, Link2, Quote, FileStack, RefreshCw, Infinity as InfinityIcon, Volume2 } from 'lucide-react';
 import UploadWidget from './UploadWidget.jsx';
 import { Section, Faq, PricingCards, FinalCta, Qr } from './ui.jsx';
 import { Link } from '../lib/router.jsx';
@@ -48,17 +48,44 @@ function Hero() {
       </div>
       <div className="relative mx-auto max-w-6xl px-4 pb-16">
         <figure className="rounded-[28px] border border-line bg-surface p-2 shadow-[0_40px_120px_-40px_rgba(198,255,0,.35)]">
-          <video
-            className="w-full aspect-video rounded-[22px] bg-ink"
-            src="/tapdrop-explainer.mp4"
-            poster="/tapdrop-explainer-poster.jpg"
-            autoPlay muted loop playsInline controls preload="metadata"
-            aria-label="TapDrop in one minute: turn a file into a link, swap the file, one-time links, download limits, time-lock, file requests, secure ZIP, secret messages and selling files on UPI"
-          />
-          <figcaption className="px-3 py-2 text-xs text-zinc-500">One-minute tour: one-time links, download limits, time-lock, replace a file on the same link, file requests, secure ZIP, secret messages and selling files on UPI.</figcaption>
+          <ExplainerVideo />
         </figure>
       </div>
     </section>
+  );
+}
+
+// Browsers only autoplay muted video, so the voice needs one tap. The button restarts the film with sound.
+function ExplainerVideo() {
+  const video = useRef(null);
+  const [muted, setMuted] = useState(true);
+  const playWithSound = () => {
+    const v = video.current;
+    v.muted = false;
+    v.volume = 1;
+    v.currentTime = 0;
+    v.play().catch(() => {});
+  };
+  return (
+    <>
+      <video
+        ref={video}
+        className="w-full aspect-video rounded-[22px] bg-ink"
+        src="/tapdrop-explainer.mp4"
+        poster="/tapdrop-explainer-poster.jpg"
+        autoPlay muted loop playsInline controls preload="metadata"
+        onVolumeChange={(e) => setMuted(e.currentTarget.muted)}
+        aria-label="TapDrop in one minute, with voice: turn a file into a link, swap the file, one-time links, download limits, time-lock, file requests, secure ZIP, secret messages and selling files on UPI"
+      />
+      <figcaption className="flex flex-col items-start gap-3 px-3 py-3 text-xs text-zinc-500 sm:flex-row-reverse sm:items-center sm:justify-between">
+        {muted && (
+          <button type="button" onClick={playWithSound} className="inline-flex shrink-0 items-center gap-2 rounded-full bg-lime px-4 py-2 text-sm font-semibold text-ink hover:brightness-110">
+            <Volume2 size={16} />Play with sound
+          </button>
+        )}
+        <span>One-minute tour: one-time links, download limits, time-lock, replace a file on the same link, file requests, secure ZIP, secret messages and selling files on UPI.</span>
+      </figcaption>
+    </>
   );
 }
 
