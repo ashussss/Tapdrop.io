@@ -3,9 +3,9 @@ import { Lock, Download, Clock, FileQuestion, Loader2, Hourglass, Flame, Check, 
 import { openDrop, kindOf, takeDownload, downloadsLeft } from '../lib/store.js';
 import { Link } from '../lib/router.jsx';
 import { useAuth } from '../lib/auth.jsx';
-import { savedTxn } from '../lib/paid.js';
+import { savedPayment } from '../lib/paid.js';
 import { LogoMark, fmtBytes } from './ui.jsx';
-import Paywall from './Paywall.jsx';
+import Paywall, { Dispute } from './Paywall.jsx';
 
 export default function Viewer({ slug }) {
   const [state, setState] = useState({ status: 'loading' });
@@ -18,11 +18,11 @@ export default function Viewer({ slug }) {
     document.querySelector('meta[name=robots]')?.setAttribute('content', 'noindex, nofollow');
     if (!ready) return; // wait for sign-in state so the seller skips their own paywall
     // A buyer who already paid on this device goes straight to the file.
-    openDrop(slug, undefined, { unlocked: !!savedTxn(slug) }).then((r) => { setState(r); if (r.drop?.title) document.title = `${r.drop.title} · Tapdrop`; });
+    openDrop(slug, undefined, { unlocked: !!savedPayment(slug) }).then((r) => { setState(r); if (r.drop?.title) document.title = `${r.drop.title} · Tapdrop`; });
   }, [slug, ready, user?.uid]);
 
   const { status, drop } = state;
-  if (status === 'timelocked') return <Countdown drop={drop} onOpen={() => openDrop(slug, undefined, { unlocked: !!savedTxn(slug) }).then(setState)} />;
+  if (status === 'timelocked') return <Countdown drop={drop} onOpen={() => openDrop(slug, undefined, { unlocked: !!savedPayment(slug) }).then(setState)} />;
   if (status === 'loading') return <Shell><Loader2 className="mx-auto animate-spin text-lime" /></Shell>;
   if (status === 'missing') return (
     <Shell>
@@ -79,6 +79,7 @@ export default function Viewer({ slug }) {
       <div className={`mt-6 ${album ? 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3' : ''}`}>
         {drop.files.map((f, i) => <FileView key={i} f={f} album={album} />)}
       </div>
+      {drop.isPaid && <Dispute drop={drop} className="mt-6" />}
       <div className="mt-12 text-center">
         <Link to="/" className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm text-zinc-300 hover:border-lime">
           <LogoMark size={18} />Shared with Tapdrop · send your own file free
@@ -167,6 +168,7 @@ function LimitedDrop({ drop }) {
           {err && <p className="mt-3 text-sm text-red-400">{err}</p>}
         </>
       )}
+      {drop.isPaid && <Dispute drop={drop} className="mt-4" />}
 
       <div className="mt-12">
         <Link to="/" className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm text-zinc-300 hover:border-lime">

@@ -1,47 +1,81 @@
-// Paid links via UPI: price helpers and the UPI deep link.
+// Paid links via UPI: price, fee and UPI deep link helpers.
 //
-// Prices are set and shown in USD, but buyers pay the INR equivalent over UPI.
-// The INR amount is fixed when the link is made (drop.priceInr), so a later
-// change to the rate never changes what an existing link asks for.
+// Prices are whole rupees. Links made before the rupee switch have currency 'USD'
+// and a fixed drop.priceInr; they keep working and carry no fee (no feePct field).
 
-// Set VITE_USD_INR in Vercel to change the rate used for new paid links.
-export const USD_INR = Number(import.meta.env.VITE_USD_INR) || 88;
-export const PRICE_PRESETS = [2, 5, 10];
-export const MAX_PRICE_USD = 500;
+export const PRICE_PRESETS = [49, 99, 199];
+export const MAX_PRICE_INR = 100000; // UPI's usual limit for one payment
 
-export const toInr = (usd) => Math.max(1, Math.round(Number(usd) * USD_INR));
-export const fmtUsd = (n) => `$${Number(n).toFixed(Number(n) % 1 ? 2 : 0)}`;
-export const fmtInr = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
+// Tapdrop's share of each sale. UPI sends the full amount to the seller, so for now the
+// fee is only shown and settled by hand. firestore.rules checks this number too.
+export const FEE_PCT = 8;
+
+/** { fee, net } in rupees, exact to the paisa. */
+export function split(amountInr, feePct = FEE_PCT) {
+  const fee = Math.round(amountInr * feePct) / 100;
+  return { fee, net: Math.round((amountInr - fee) * 100) / 100 };
+}
+
+export const fmtInr = (n) => `₹${Number(n).toLocaleString('en-IN', { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+/** What a link sells for, as the seller set it. */
+export const fmtPrice = (d) => (d.currency === 'USD' ? `$${d.price} (${fmtInr(d.priceInr)})` : fmtInr(d.priceInr));
 
 // UPI IDs look like name@bank (NPCI VPA format).
 export const UPI_RE = /^[a-zA-Z0-9._-]{2,256}@[a-zA-Z][a-zA-Z0-9]{1,63}$/;
 export const validUpi = (s = '') => UPI_RE.test(String(s).trim());
 
-// The UPI reference number (UTR / "UPI Ref No") every UPI app shows after payment is 12 digits.
-export const TXN_RE = /^\d{12}$/;
-export const cleanTxn = (s = '') => String(s).replace(/\s+/g, '');
-export const validTxn = (s = '') => TXN_RE.test(cleanTxn(s));
-
+/** Whole rupees from 1 to MAX_PRICE_INR, or null. */
 export function cleanPrice(v) {
-  const n = Math.round(Number(v) * 100) / 100;
-  return n > 0 && n <= MAX_PRICE_USD ? n : null;
+  const s = String(v).trim();
+  const n = /^\d+$/.test(s) ? Number(s) : 0;
+  return n >= 1 && n <= MAX_PRICE_INR ? n : null;
+}
+
+/** Link to reach the seller from an email address or phone number, or null when it is neither. */
+export function contactLink(s = '') {
+  const v = String(s).trim();
+  if (/^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/.test(v)) return `mailto:${v}`;
+  if (!/^\+?[\d\s()-]+$/.test(v)) return null;
+  const digits = v.replace(/\D/g, '');
+  if (digits.length === 10) return `https://wa.me/91${digits}`; // Indian mobile without the country code
+  return digits.length >= 11 && digits.length <= 15 ? `https://wa.me/${digits}` : null;
 }
 
 /** upi://pay link that opens any UPI app (GPay, PhonePe, Paytm, BHIM) with the amount filled in. */
-export function upiLink({ sellerUpi, payeeName = 'TapDrop', amountInr, slug }) {
+export function upiLink({ sellerUpi, payeeName, amountInr, code }) {
   const p = new URLSearchParams({
     pa: sellerUpi,
-    pn: payeeName,
+    pn: payeeName || 'TapDrop seller',
     am: Number(amountInr).toFixed(2),
     cu: 'INR',
-    tn: `TapDrop file access ${slug}`.slice(0, 50)
+    tn: `TapDrop Drop ${code}`
   });
   return `upi://pay?${p.toString().replace(/\+/g, '%20')}`;
 }
 
 export const isMobile = () => typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
+const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
+
+// Each purchase has an order id. Its first letters go in the UPI note and in the seller's
+// dashboard, so the two can be matched. Kept on the device because switching to a UPI app
+// and back can reload this page.
+export const orderCode = (id) => String(id).slice(0, 6).toUpperCase();
+export function orderId(slug, make) {
+  const k = `td_order_${slug}`;
+  const saved = read(k);
+  if (/^[a-z0-9]{20}$/.test(saved || '')) return saved;
+  const id = make();
+  write(k, id);
+  return id;
+}
+
 // Buyers who already paid on this device go straight to the file next time.
-const KEY = (slug) => `td_paid_${slug}`;
-export const savedTxn = (slug) => { try { return localStorage.getItem(KEY(slug)); } catch { return null; } };
-export const saveTxn = (slug, txn) => { try { localStorage.setItem(KEY(slug), txn); } catch { /* private mode */ } };
+export const savedPayment = (slug) => read(`td_paid_${slug}`);
+export const savePayment = (slug, id) => write(`td_paid_${slug}`, id);
+
+// The seller's own details, filled in again for their next paid link.
+const SELLER = { sellerUpi: 'td_seller_upi', sellerName: 'td_seller_name', sellerContact: 'td_seller_contact' };
+export const savedSeller = () => Object.fromEntries(Object.entries(SELLER).map(([f, k]) => [f, read(k) || '']));
+export const saveSeller = (s) => Object.entries(SELLER).forEach(([f, k]) => write(k, s[f] || ''));

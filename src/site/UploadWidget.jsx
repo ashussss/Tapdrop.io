@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { UploadCloud, Mic, Images, X, Lock, Clock, Eye, Link2, Copy, Check, ExternalLink, Square, Share2, Loader2, FileIcon, CalendarClock, Flame, Hash, Download, Infinity as InfinityIcon, IndianRupee } from 'lucide-react';
+import { UploadCloud, Mic, Images, X, Lock, Clock, Eye, Link2, Copy, Check, ExternalLink, Square, Share2, Loader2, FileIcon, CalendarClock, Flame, Hash, Download, Infinity as InfinityIcon, IndianRupee, User, MessageCircle } from 'lucide-react';
 import { useAuth, authError } from '../lib/auth.jsx';
 import { createDrop, cleanSlug, slugTaken, linkFor, FILE_LIMIT, GUEST_LIMIT, quotaFor, storageUsed, isCloud } from '../lib/store.js';
 import { Link } from '../lib/router.jsx';
 import { Qr, fmtBytes } from './ui.jsx';
 import { auth } from '../lib/firebase.js';
-import { PRICE_PRESETS, USD_INR, toInr, fmtUsd, fmtInr, validUpi, cleanPrice } from '../lib/paid.js';
+import { PRICE_PRESETS, MAX_PRICE_INR, FEE_PCT, split, fmtInr, fmtPrice, validUpi, cleanPrice, contactLink, savedSeller, saveSeller } from '../lib/paid.js';
 
 const EXPIRY = [
   ['never', 'Never'], ['1h', '1 hour'], ['1d', '1 day'], ['7d', '7 days'], ['30d', '30 days']
@@ -38,9 +38,10 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
   const [result, setResult] = useState(null);
   const [askAuth, setAskAuth] = useState(false);
   const [sell, setSell] = useState(false);
-  const [price, setPrice] = useState('5');
-  const [sellerUpi, setSellerUpi] = useState('');
-  useEffect(() => { try { setSellerUpi(localStorage.getItem('td_seller_upi') || ''); } catch { /* ignore */ } }, []);
+  const [price, setPrice] = useState('99');
+  const [seller, setSeller] = useState({ sellerUpi: '', sellerName: '', sellerContact: '' });
+  useEffect(() => { setSeller(savedSeller()); }, []);
+  useEffect(() => { if (user?.name) setSeller((s) => (s.sellerName ? s : { ...s, sellerName: user.name })); }, [user?.name]);
   const inputRef = useRef();
 
   // Paste screenshots / files with Ctrl+V
@@ -74,10 +75,11 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
     if (overFree) return setErr(`Your ${isPro ? 'Pro' : 'Free'} plan holds ${fmtBytes(quota)} in total. This upload is ${fmtBytes(total)}.`);
     let paid = null;
     if (sell) {
-      const usd = cleanPrice(price);
-      if (!usd) return setErr('Set a price between $0.01 and $500.');
-      if (!validUpi(sellerUpi)) return setErr('Enter the UPI ID you want to be paid on, like yourname@okaxis.');
-      paid = { price: usd, priceInr: toInr(usd), sellerUpi: sellerUpi.trim(), sellerName: user?.name || auth?.currentUser?.displayName || '' };
+      const priceInr = cleanPrice(price);
+      if (!priceInr) return setErr(`Set a price in whole rupees, from ₹1 to ${fmtInr(MAX_PRICE_INR)}.`);
+      if (!validUpi(seller.sellerUpi)) return setErr('Enter the UPI ID you want to be paid on, like yourname@okaxis.');
+      if (seller.sellerContact.trim() && !contactLink(seller.sellerContact)) return setErr('For buyer contact, enter an email address or a WhatsApp number, or leave it empty.');
+      paid = { priceInr, sellerUpi: seller.sellerUpi.trim(), sellerName: seller.sellerName, sellerContact: seller.sellerContact };
     }
     const signedIn = user || auth?.currentUser;
     if (!signedIn && !skipAuth) return setAskAuth(true);
@@ -114,7 +116,7 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
         maxViews: !maxDownloads && Number(maxViews) > 0 ? Number(maxViews) : null,
         maxDownloads
       }, setProgress);
-      if (paid) try { localStorage.setItem('td_seller_upi', paid.sellerUpi); } catch { /* ignore */ }
+      if (paid) saveSeller(paid);
       setResult(drop);
     } catch (e) {
       setErr(e.message || 'Upload failed. Try again.');
@@ -173,9 +175,9 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
                 <div className="flex items-center"><span className="text-zinc-500">/d/</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="my-proposal" className="inp pl-1" /></div>
               </Field>
               {sell ? (
-                <Field icon={IndianRupee} label="Your UPI ID (you get paid here)">
-                  <input value={sellerUpi} onChange={(e) => setSellerUpi(e.target.value)} placeholder="yourname@okaxis" autoComplete="off" className="inp" />
-                </Field>
+                <div className="rounded-xl border border-line bg-ink px-3 py-2 text-xs text-zinc-500 flex items-center">
+                  Paid links cannot have a password. Paying unlocks the file.
+                </div>
               ) : (
                 <Field icon={Lock} label="Password (optional)">
                   <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Leave empty for none" className="inp" />
@@ -208,7 +210,7 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
               </div>
             </div>
             <DownloadLimit mode={dlMode} setMode={setDlMode} count={dlCount} setCount={setDlCount} />
-            <SellBox sell={sell} setSell={setSell} price={price} setPrice={setPrice} signedIn={!!user} />
+            <SellBox sell={sell} setSell={setSell} price={price} setPrice={setPrice} seller={seller} setSeller={setSeller} signedIn={!!user} />
             {overFree && (
               <p className="rounded-xl bg-amber-400/10 border border-amber-400/30 px-3 py-2 text-sm text-amber-200">
                 {fmtBytes(total)} is over your {fmtBytes(quota)} plan. <Link to="/pricing" className="underline font-semibold">Pro</Link> gives you 10 GB.
@@ -280,9 +282,11 @@ function DownloadLimit({ mode, setMode, count, setCount }) {
   );
 }
 
-function SellBox({ sell, setSell, price, setPrice, signedIn }) {
-  const usd = cleanPrice(price);
+function SellBox({ sell, setSell, price, setPrice, seller, setSeller, signedIn }) {
+  const inr = cleanPrice(price);
   const custom = !PRICE_PRESETS.map(String).includes(String(price));
+  const { fee, net } = split(inr || 0);
+  const field = (k) => ({ value: seller[k], onChange: (e) => setSeller({ ...seller, [k]: e.target.value }), className: 'inp' });
   return (
     <div className={`rounded-2xl border p-3 text-sm transition ${sell ? 'border-lime/50 bg-lime/5' : 'border-line bg-ink'}`}>
       <label className="flex items-center justify-between gap-3 cursor-pointer">
@@ -296,16 +300,28 @@ function SellBox({ sell, setSell, price, setPrice, signedIn }) {
         <div className="mt-3">
           <div className="flex flex-wrap gap-1.5">
             {PRICE_PRESETS.map((p) => (
-              <button key={p} type="button" onClick={() => setPrice(String(p))} className={`rounded-xl px-4 py-2 font-semibold transition ${String(price) === String(p) ? 'bg-lime text-ink' : 'bg-surface border border-line text-zinc-300 hover:text-white'}`}>{fmtUsd(p)}</button>
+              <button key={p} type="button" onClick={() => setPrice(String(p))} className={`rounded-xl px-4 py-2 font-semibold transition ${String(price) === String(p) ? 'bg-lime text-ink' : 'bg-surface border border-line text-zinc-300 hover:text-white'}`}>{fmtInr(p)}</button>
             ))}
-            <label className={`flex items-center rounded-xl px-3 border ${custom ? 'border-lime bg-surface' : 'border-line bg-surface'}`}>
-              <span className="text-zinc-500">$</span>
-              <input type="number" min="0.5" max="500" step="0.5" value={custom ? price : ''} onChange={(e) => setPrice(e.target.value)} placeholder="Custom" className="w-20 bg-transparent py-2 pl-1 text-white outline-none" />
+            <label className={`flex items-center rounded-xl px-3 border bg-surface ${custom ? 'border-lime' : 'border-line'}`}>
+              <span className="text-zinc-500">₹</span>
+              <input type="number" min="1" max={MAX_PRICE_INR} step="1" inputMode="numeric" value={custom ? price : ''} onChange={(e) => setPrice(e.target.value)} placeholder="Custom" aria-label="Price in rupees" className="w-20 bg-transparent py-2 pl-1 text-white outline-none" />
             </label>
           </div>
-          <p className="mt-2 text-xs text-zinc-400">
-            {usd ? <>Buyers see <b className="text-white">{fmtUsd(usd)}</b> and pay <b className="text-white">{fmtInr(toInr(usd))}</b> on UPI (at ₹{USD_INR}/$). Paid links cannot have a password.</> : 'Pick a price up to $500.'}
-          </p>
+          {inr ? (
+            <dl className="mt-3 rounded-xl bg-ink px-3 py-2 text-zinc-400">
+              <div className="flex justify-between py-0.5"><dt>Buyer pays</dt><dd className="text-white">{fmtInr(inr)}</dd></div>
+              <div className="flex justify-between py-0.5"><dt>TapDrop fee ({FEE_PCT}%)</dt><dd>− {fmtInr(fee)}</dd></div>
+              <div className="mt-1 flex justify-between border-t border-line pt-1.5 font-semibold text-white"><dt>You keep</dt><dd className="text-lime">{fmtInr(net)}</dd></div>
+            </dl>
+          ) : <p className="mt-2 text-xs text-zinc-400">Type a price in whole rupees, up to {fmtInr(MAX_PRICE_INR)}.</p>}
+          <p className="mt-2 text-xs text-zinc-500">The buyer's full payment lands in your UPI account. The fee is settled with you separately.</p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <Field icon={IndianRupee} label="Your UPI ID (you get paid here)"><input {...field('sellerUpi')} placeholder="yourname@okaxis" autoComplete="off" /></Field>
+            </div>
+            <Field icon={User} label="Your name (buyers see it)"><input {...field('sellerName')} maxLength={60} placeholder="Asha's Notes" /></Field>
+            <Field icon={MessageCircle} label="Buyer contact (optional)"><input {...field('sellerContact')} maxLength={100} placeholder="Email or WhatsApp" /></Field>
+          </div>
         </div>
       )}
     </div>
@@ -402,7 +418,7 @@ export function ResultCard({ drop, onAgain }) {
     <div className="rounded-[28px] border border-lime/40 bg-surface p-6 text-center">
       <div className="mx-auto mb-2 grid h-12 w-12 place-items-center rounded-full bg-lime text-ink"><Check /></div>
       <h3 className="font-display text-2xl font-extrabold text-white">Your link is live</h3>
-      <p className="text-sm text-zinc-400">{drop.files.length} file{drop.files.length > 1 ? 's' : ''}{drop.hasPassword ? ' · password on' : ''}{drop.isPaid ? ` · selling for ${fmtUsd(drop.price)} (${fmtInr(drop.priceInr)} on UPI)` : ''}{drop.expiresAt ? ` · expires ${new Date(drop.expiresAt).toLocaleDateString()}` : ''}{drop.maxViews ? ` · ${drop.maxViews} opens max` : ''}</p>
+      <p className="text-sm text-zinc-400">{drop.files.length} file{drop.files.length > 1 ? 's' : ''}{drop.hasPassword ? ' · password on' : ''}{drop.isPaid ? ` · selling for ${fmtPrice(drop)}, you keep ${fmtInr(split(drop.priceInr).net)}` : ''}{drop.expiresAt ? ` · expires ${new Date(drop.expiresAt).toLocaleDateString()}` : ''}{drop.maxViews ? ` · ${drop.maxViews} opens max` : ''}</p>
       {drop.unlocksAt && <p className="mt-2 text-sm text-lime">🔒 Locked until {fmtWhen(drop.unlocksAt)}. Share the link now. It opens by itself at that time.</p>}
       {drop.maxDownloads === 1 && (
         <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-orange-500/15 px-3 py-1 text-sm font-medium text-orange-200"><Flame size={14} />Burn link: works for 1 download, then gone forever</p>

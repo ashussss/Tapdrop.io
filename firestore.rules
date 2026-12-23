@@ -34,12 +34,21 @@ service cloud.firestore {
       return !('isPaid' in d) || d.isPaid == false
         || (d.isPaid == true
           && d.ownerUid != null
-          && (d.price is int || d.price is float) && d.price > 0 && d.price <= 500
+          && (d.price is int || d.price is float) && d.price > 0
           && d.priceInr is int && d.priceInr > 0 && d.priceInr <= 100000
-          && d.currency == 'USD'
+          && validCurrency(d)
           && d.sellerUpi is string && d.sellerUpi.matches('^[a-zA-Z0-9._-]{2,256}@[a-zA-Z][a-zA-Z0-9]{1,63}$')
           && d.hasPassword == false
           && d.key == null);
+    }
+
+    // Prices are in rupees, with Tapdrop's 8% fee noted (FEE_PCT in src/lib/paid.js).
+    // Links from before the rupee switch are in USD and have no fee.
+    function validCurrency(d) {
+      return (d.currency == 'INR' && d.price == d.priceInr && d.feePct == 8
+          && d.sellerName is string && d.sellerName.size() <= 60
+          && d.sellerContact is string && d.sellerContact.size() <= 100)
+        || (d.currency == 'USD' && d.price <= 500);
     }
 
     match /drops/{slug} {
@@ -97,7 +106,7 @@ service cloud.firestore {
       }
 
       // TRUST-BASED (no server verification yet): the key of a paid link is readable by
-      // anyone, and the viewer only fetches it after the buyer records a UPI reference.
+      // anyone, and the viewer only fetches it after the buyer taps "I've paid".
       // Replace with server-side verification once a payment gateway is set up.
       match /paid/{doc} {
         function soldDrop() { return get(/databases/$(database)/documents/drops/$(slug)).data; }
@@ -110,19 +119,33 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/drops/$(slug)).data.ownerUid == request.auth.uid;
       }
 
-      // One doc per payment a buyer records. The doc id is the 12-digit UPI reference,
-      // so the same reference cannot unlock a link twice (a second create is refused).
-      match /payments/{txn} {
-        allow create: if txn.matches('^[0-9]{12}$')
-          && get(/databases/$(database)/documents/drops/$(slug)).data.get('isPaid', false) == true
-          && request.resource.data.keys().hasOnly(['txn', 'buyerUpi', 'amountInr', 'priceUsd', 'createdAt', 'verified'])
-          && request.resource.data.txn == txn
-          && request.resource.data.buyerUpi is string && request.resource.data.buyerUpi.size() <= 300
-          && request.resource.data.amountInr == get(/databases/$(database)/documents/drops/$(slug)).data.priceInr
+      // One doc per sale, written when the buyer taps "I've paid". Buyers can only add a sale at
+      // the link's current price; only the seller can list them.
+      match /payments/{id} {
+        function saleDrop() { return get(/databases/$(database)/documents/drops/$(slug)).data; }
+        function validSale(p) {
+          return id.matches('^[a-z0-9]{20}$')
+            && p.keys().hasOnly(['id', 'amountInr', 'feePct', 'status', 'verified', 'createdAt'])
+            && p.id == id
+            && p.feePct == saleDrop().get('feePct', 0)
+            && p.status == 'auto_approved';
+        }
+        // Pages opened before the one-tap flow still send the 12-digit UPI reference.
+        function validUtr(p) {
+          return id.matches('^[0-9]{12}$')
+            && p.keys().hasOnly(['txn', 'buyerUpi', 'amountInr', 'priceUsd', 'createdAt', 'verified'])
+            && p.txn == id
+            && p.buyerUpi is string && p.buyerUpi.size() <= 300;
+        }
+        allow create: if saleDrop().get('isPaid', false) == true
+          && request.resource.data.amountInr == saleDrop().priceInr
           && request.resource.data.createdAt is int
-          && request.resource.data.verified == false;
-        allow read, delete: if signedIn()
-          && get(/databases/$(database)/documents/drops/$(slug)).data.ownerUid == request.auth.uid;
+          && request.resource.data.verified == false
+          && (validSale(request.resource.data) || validUtr(request.resource.data));
+        // A buyer can check their own order: they hold its random id. Older sales are not
+        // included because their ids can be guessed and they contain the buyer's UPI ID.
+        allow get: if id.matches('^[a-z0-9]{20}$') && (resource == null || 'id' in resource.data);
+        allow read, delete: if signedIn() && saleDrop().ownerUid == request.auth.uid;
         allow update: if false;
       }
 

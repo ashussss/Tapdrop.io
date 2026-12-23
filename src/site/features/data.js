@@ -262,7 +262,7 @@ export const FEATURES = [
     h1: 'UPI paid links',
     title: 'UPI Paid Links: Sell Notes, PDFs and Files with UPI',
     hero: 'Put a price on your file. People pay you with UPI, and then they get the file.',
-    what: 'Set a price on any link and add your UPI ID. Buyers scan the QR or tap to pay in GPay, PhonePe or Paytm, enter their payment reference, and the file unlocks for them. The money goes straight to your bank account through UPI.',
+    what: 'Set a price on any link and add your UPI ID. Buyers scan the QR or tap to pay in GPay, PhonePe or Paytm, tap "I\'ve paid", and the file unlocks for them. The money goes straight to your bank account through UPI.',
     audience: ['Students selling notes', 'Teachers and tutors', 'Designers', 'Creators', 'Small businesses in India'],
     useCases: [
       { who: 'A topper', what: 'sells handwritten exam notes as a PDF for ₹49 to juniors on Telegram.' },
@@ -272,7 +272,7 @@ export const FEATURES = [
     steps: [
       { t: 'Upload the file', d: 'Your notes, template, ebook or video.' },
       { t: 'Set a price and your UPI ID', d: 'Example: ₹49 to yourname@okaxis.' },
-      { t: 'Share the link', d: 'Buyers pay by UPI, enter the payment reference, and get the file.' }
+      { t: 'Share the link', d: 'Buyers pay by UPI, tap "I\'ve paid", and get the file.' }
     ],
     why: [
       ['Google Drive', 'Drive cannot charge money. You would have to collect payment on your own and then share by hand.'],
@@ -281,8 +281,8 @@ export const FEATURES = [
     ],
     cta: { label: 'Sell a file', to: '/#upload' },
     faq: [
-      ['Does Tapdrop take a cut?', 'No. The payment goes from the buyer\'s UPI app straight to your UPI ID.'],
-      ['How do I know they really paid?', 'Each buyer enters the 12-digit UPI reference (UTR). You can match it against your bank app.']
+      ['Does Tapdrop take a cut?', 'Yes, 8% of each sale. On a ₹100 file you keep ₹92. The buyer\'s full payment goes straight to your UPI ID, and the fee is settled with you separately.'],
+      ['How do I know they really paid?', 'The file unlocks when the buyer taps "I\'ve paid", so it works on trust. Every order has a short code in the UPI payment note. Match it with the sales list in your dashboard.']
     ]
   },
   {

@@ -11,21 +11,23 @@
 //   public link:   prefix = random key stored in the drop doc
 //   password link: prefix = sha256(slug:password), never stored in a readable place
 //   paid link:     prefix = random key in drops/{slug}/paid/key (see the TRUST-BASED note below)
-// drops/{slug}/payments/{utr}  one doc per buyer payment claim (owner can read them)
+// drops/{slug}/payments/{id}   one doc per sale (owner can read them)
 //
 // TRUST-BASED PAYMENTS (no server verification yet):
-// a buyer pays the seller over UPI, then types the 12-digit UPI reference (UTR).
-// We record it and unlock the file straight away. Nothing checks with a bank or a
-// payment gateway that the money arrived, and paid/key is readable by anyone who
-// knows where to look, so a determined person can skip the paywall. Each UTR can
-// only be used once per link (Firestore refuses a second create of the same id).
-// To make this real: verify payments on a server (Razorpay/Cashfree webhook or
-// Vercel function with firebase-admin) and only then hand out the key.
+// a buyer pays the seller over UPI, then taps "I've paid". We record the order as
+// status 'auto_approved' and unlock the file straight away. Nothing checks with a bank
+// or a payment gateway that the money arrived, and paid/key is readable by anyone who
+// knows where to look, so a determined person can skip the paywall. The order code in the
+// UPI note lets the seller match orders with their bank by hand.
+// To make this real: create payments as 'pending', verify them on a server (Razorpay/Cashfree
+// webhook or Vercel function with firebase-admin) and only then hand out the key.
+// Links sold before this used the 12-digit UPI reference (UTR) as the payment id.
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, collection, query, where, getDocs,
   Bytes, increment, runTransaction, orderBy
 } from 'firebase/firestore';
 import { app, auth } from './firebase.js';
+import { FEE_PCT } from './paid.js';
 
 export const CHUNK = 900 * 1024;
 let _db = null;
@@ -156,11 +158,15 @@ async function readNow(ref) {
 export const downloadsLeft = (d) => (d?.maxDownloads ? Math.max(0, d.maxDownloads - (d.downloadCount || 0)) : null);
 const usedUp = (d) => (d.expiresAt && Date.now() > d.expiresAt) || (d.maxViews && d.views >= d.maxViews) || downloadsLeft(d) === 0;
 
+// paid: { priceInr, sellerUpi, sellerName, sellerContact }
 const paidFields = (paid) => paid
-  ? { isPaid: true, price: paid.price, priceInr: paid.priceInr, currency: 'USD', sellerUpi: paid.sellerUpi, sellerName: String(paid.sellerName || '').slice(0, 60) }
-  : { isPaid: false, price: null, priceInr: null, currency: null, sellerUpi: null, sellerName: null };
+  ? {
+    isPaid: true, price: paid.priceInr, priceInr: paid.priceInr, currency: 'INR', feePct: FEE_PCT, sellerUpi: paid.sellerUpi,
+    sellerName: String(paid.sellerName || '').trim().slice(0, 60), sellerContact: String(paid.sellerContact || '').trim().slice(0, 100)
+  }
+  : { isPaid: false, price: null, priceInr: null, currency: null, feePct: null, sellerUpi: null, sellerName: null, sellerContact: null };
 
-/** opts: { slug, title, password, expiresAt, maxViews, maxDownloads, unlocksAt, kind, paid?: { price, priceInr, sellerUpi, sellerName } } */
+/** opts: { slug, title, password, expiresAt, maxViews, maxDownloads, unlocksAt, kind, paid?: { priceInr, sellerUpi, sellerName, sellerContact } } */
 export async function create(files, opts, onProgress) {
   const owner = uid();
   const slug = opts.slug;
@@ -345,24 +351,26 @@ export async function takeDownload(drop) {
 }
 
 /**
- * Buyer records a UPI payment for a paid link, then gets the files.
- * TRUST-BASED: the UTR is stored, not verified (see the note at the top of this file).
+ * Buyer says they paid for a paid link (id = their order id), then gets the files.
+ * TRUST-BASED: the sale is stored, not verified (see the note at the top of this file).
  */
-export async function pay(slug, { txn, buyerUpi }) {
+export async function pay(slug, id) {
   const s = await getDoc(doc(db(), 'drops', slug));
   if (!s.exists() || !s.data().isPaid) throw new Error('This link is not for sale.');
   const d = s.data();
+  const ref = doc(db(), 'drops', slug, 'payments', id);
   try {
-    await setDoc(doc(db(), 'drops', slug, 'payments', txn), {
-      txn,
-      buyerUpi: String(buyerUpi).trim().toLowerCase().slice(0, 300),
+    // Already recorded: the page closed or lost its connection before the file opened.
+    if (!(await getDoc(ref)).exists()) await setDoc(ref, {
+      id,
       amountInr: d.priceInr,
-      priceUsd: d.price,
-      createdAt: Date.now(),
-      verified: false
+      feePct: d.feePct || 0,
+      status: 'auto_approved',
+      verified: false,
+      createdAt: Date.now()
     });
   } catch (e) {
-    if ((e.code || '').includes('permission-denied')) throw new Error('This transaction ID was already used for this link, or it is not valid.');
+    if ((e.code || '').includes('permission-denied')) throw new Error('Your payment could not be recorded. Refresh the page and try again.');
     throw friendly(e);
   }
   return open(slug, null, { unlocked: true });
@@ -374,7 +382,7 @@ export async function payments(slug) {
   return s.docs.map((x) => x.data());
 }
 
-/** Owner turns selling on (paid = { price, priceInr, sellerUpi, sellerName }) or off (paid = null). */
+/** Owner turns selling on (paid = { priceInr, sellerUpi, sellerName, sellerContact }) or off (paid = null). */
 export async function setPrice(drop, paid) {
   if (paid && drop.hasPassword) throw new Error('Remove the password first. A paid link cannot also have a password.');
   const prefix = await ownerPrefix(drop.slug);
