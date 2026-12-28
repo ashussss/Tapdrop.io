@@ -7,7 +7,7 @@ export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://tapdrop.me').
 export const BRAND = 'Tapdrop';
 export const TAGLINE = 'The file link you can still fix after you send it.';
 export const UPDATED = '2026-12-21';
-export const SUPPORT_EMAIL = 'hello@tapdrop.io';
+export const SUPPORT_EMAIL = 'hello@tapdrop.me';
 
 export const PLANS = {
   free: { name: 'Free', price: 0, storage: '1 GB', perFile: '100 MB' },
