@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Copy, Check, Trash2, Eye, Lock, Clock, ExternalLink, RefreshCw, Plus, QrCode, LogOut, Crown, Flame, Download, IndianRupee, ChevronDown } from 'lucide-react';
+import { Copy, Check, Trash2, Eye, Lock, Clock, ExternalLink, RefreshCw, Plus, QrCode, LogOut, Flame, Download, IndianRupee, ChevronDown } from 'lucide-react';
 import { useAuth } from '../lib/auth.jsx';
 import { listMyDrops, deleteDrop, replaceFiles, linkFor, updateDrop, dropPayments, setDropPrice } from '../lib/store.js';
 import { fmtInr, fmtPrice, cleanPrice, validUpi, split, orderCode, savedSeller, saveSeller, FEE_PCT, MAX_PRICE_INR } from '../lib/paid.js';
 import { Link, navigate } from '../lib/router.jsx';
 import UploadWidget from './UploadWidget.jsx';
 import ReceivedFiles from './ReceivedFiles.jsx';
+import Upgrade from './Upgrade.jsx';
 import { Qr, fmtBytes } from './ui.jsx';
-import { SUPPORT_EMAIL } from './content.js';
 
 const ago = (t) => {
   if (!t) return 'never';
@@ -42,12 +42,7 @@ export default function Dashboard({ query }) {
         </div>
       </div>
 
-      {wanted && (
-        <div className="mt-6 rounded-3xl border border-lime/40 bg-lime/5 p-6">
-          <p className="font-display text-xl font-bold text-white flex items-center gap-2"><Crown size={18} className="text-lime" />You picked {wanted === 'lifetime' ? 'Lifetime' : `Pro (${wanted})`}</p>
-          <p className="mt-2 text-zinc-300 text-sm">Online checkout is being switched on. Write to <a className="text-lime underline" href={`mailto:${SUPPORT_EMAIL}?subject=Upgrade%20to%20${wanted}`}>{SUPPORT_EMAIL}</a> and we will upgrade your account by hand today.</p>
-        </div>
-      )}
+      {ready && plan === 'free' && wanted && <Upgrade wanted={wanted} user={user} />}
 
       <div className="mt-6 grid gap-3 sm:grid-cols-4">
         {[['Links', drops?.length ?? '–'], ['Total opens', totalViews], ['Storage used', fmtBytes(used)], ['Plan', plan === 'free' ? 'Free · 1 GB' : 'Pro · 10 GB']].map(([l, v]) => (
