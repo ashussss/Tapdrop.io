@@ -1,0 +1,30 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "ONNXRUNTIME_NODE_INSTALL_CUDA=skip npm ci",
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "crons": [
+    {
+      "path": "/api/post?slot=1",
+      "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/post?slot=2",
+      "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/post?slot=3",
+      "schedule": "0 14 * * *"
+    }
+  ],
+  "functions": {
+    "api/post.js": {
+      "maxDuration": 300,
+      "includeFiles": "{assets/**,data/**,node_modules/ffmpeg-static/ffmpeg,node_modules/onnxruntime-node/bin/**,node_modules/@napi-rs/**}"
+    },
+    "api/preview.js": {
+      "maxDuration": 300,
+      "includeFiles": "{assets/**,data/**,node_modules/ffmpeg-static/ffmpeg,node_modules/onnxruntime-node/bin/**,node_modules/@napi-rs/**}"
+    }
+  }
+}

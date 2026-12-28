@@ -1,0 +1,619 @@
+[
+ {
+  "format": "card",
+  "topic": "product",
+  "title": "Send it once. Fix it any time.",
+  "sub": "Swap the file and the link you already sent opens the new one.",
+  "sheet": {
+   "name": "price-list.pdf",
+   "old": "Large, $18",
+   "new": "Large, $21"
+  },
+  "linkedin": "Most file links are frozen the moment you hit send. Spot a typo and you send a second link, then hope people open the right one.\n\nWith Tapdrop you swap the file and the first link opens the new version.\n\nWhich file do you end up resending most?\n\nhttps://tapdrop.me",
+  "facebook": "Send the link once. Fix the file any time. The link you already sent opens the new version.\n\nhttps://tapdrop.me",
+  "id": "card-1"
+ },
+ {
+  "format": "card",
+  "topic": "freelance",
+  "title": "\"Please ignore my last email.\"",
+  "sub": "You don't have to send that one again.",
+  "sheet": {
+   "name": "quote.pdf",
+   "old": "$1,200",
+   "new": "$1,450"
+  },
+  "linkedin": "The email that starts with \"please ignore the last attachment\" has cost all of us a little dignity.\n\nIf the quote was sent as a link, you can correct the PDF and say nothing. The client opens the right number.\n\nhttps://tapdrop.me/proposal-tracking",
+  "facebook": "Wrong number on the quote? Correct the file. The client keeps the same link.\n\nhttps://tapdrop.me/proposal-tracking",
+  "id": "card-2"
+ },
+ {
+  "format": "card",
+  "topic": "privacy",
+  "title": "Your ID is still in that chat.",
+  "sub": "Send a link that works for one download, then stops.",
+  "linkedin": "Think of the last time you sent a photo of your ID in a chat. It is probably still there.\n\nFor files like that, set the link to one download. The person gets their copy, and after that the link stops working.\n\nhttps://tapdrop.me/features/burn-link",
+  "facebook": "That photo of your ID is still in an old chat somewhere. Next time, send a link that works once.\n\nhttps://tapdrop.me/features/burn-link",
+  "id": "card-3"
+ },
+ {
+  "format": "card",
+  "topic": "jobs",
+  "title": "Your old CV is still out there.",
+  "sub": "Send a link, and every copy stays up to date.",
+  "sheet": {
+   "name": "your-name-cv.pdf",
+   "old": "Designer",
+   "new": "Design lead"
+  },
+  "linkedin": "A CV you emailed in March is still a CV from March.\n\nSend a link instead. When your job title or phone number changes, replace the PDF once and every application that has the link opens the new one.\n\nhttps://tapdrop.me/resume-link",
+  "facebook": "Changed your phone number? Every CV you already sent has the old one. Unless you sent a link.\n\nhttps://tapdrop.me/resume-link",
+  "id": "card-4"
+ },
+ {
+  "format": "card",
+  "topic": "qr",
+  "title": "Change the menu, keep the QR.",
+  "sub": "Upload the new PDF. The printed code opens it.",
+  "sheet": {
+   "name": "menu.pdf",
+   "old": "Flat white 3.50",
+   "new": "Flat white 3.90"
+  },
+  "linkedin": "Reprinting a menu because one price moved is a silly way to spend money.\n\nPut the menu behind a QR code you can update. Upload the new PDF, and the code already on the table opens it.\n\nhttps://tapdrop.me/menu-qr-code",
+  "facebook": "One price changed. The QR code on the table does not have to.\n\nhttps://tapdrop.me/menu-qr-code",
+  "id": "card-5"
+ },
+ {
+  "format": "card",
+  "topic": "file-sharing",
+  "title": "\"You need access.\"",
+  "sub": "Nobody should have to ask to open a file you sent them.",
+  "linkedin": "You send a file. They reply two days later: \"I need access.\"\n\nA shared file should open when someone taps it. If it is private, a password does the job better than a request button.\n\nhttps://tapdrop.me",
+  "facebook": "It is a PDF, not a nightclub. Nobody should have to request entry.\n\nhttps://tapdrop.me",
+  "id": "card-6"
+ },
+ {
+  "format": "card",
+  "topic": "photos",
+  "title": "Your photo looked better before you sent it.",
+  "sub": "Send the original file as a link. Nothing gets recompressed.",
+  "linkedin": "Chat apps often shrink your photos on the way through. You see it when the client zooms in.\n\nSend a link to the originals instead. Nothing is recompressed, and the whole set sits behind one link.\n\nhttps://tapdrop.me/client-photo-proofs",
+  "facebook": "Looks sharp on your phone, soft on theirs? Send the original file, not the chat version.\n\nhttps://tapdrop.me/client-photo-proofs",
+  "id": "card-7"
+ },
+ {
+  "format": "card",
+  "topic": "creators",
+  "title": "$0 and no card.",
+  "sub": "1 GB of space, files up to 100 MB, passwords, QR codes and open counts.",
+  "linkedin": "Our Free plan is meant to be enough for most people, so passwords, end dates, QR codes and open counts are all on it.\n\nPro is there when you need more space: 10 GB for $4 a month.\n\nhttps://tapdrop.me/pricing",
+  "facebook": "Free means 1 GB of space, files up to 100 MB, and no card. Passwords and QR codes included.\n\nhttps://tapdrop.me/pricing",
+  "id": "card-8"
+ },
+ {
+  "format": "list",
+  "topic": "file-sharing",
+  "title": "How to send it",
+  "sub": "A quick guide by what you are sending.",
+  "rows": [
+   {
+    "left": "A note nobody will edit",
+    "right": "Email"
+   },
+   {
+    "left": "A doc you write together",
+    "right": "Shared doc"
+   },
+   {
+    "left": "A folder you both use daily",
+    "right": "Synced drive"
+   },
+   {
+    "left": "A file you may need to fix",
+    "right": "Tapdrop"
+   }
+  ],
+  "linkedin": "Not every file should go out the same way. Here is a quick guide for picking how to send one.\n\nThe question that decides most of them: will this file change after you send it?\n\nhttps://tapdrop.me",
+  "facebook": "How should you send that file? Save this for later.\n\nhttps://tapdrop.me",
+  "id": "list-9"
+ },
+ {
+  "format": "list",
+  "topic": "privacy",
+  "title": "Match the lock to the file",
+  "sub": "Every one of these is on the Free plan.",
+  "rows": [
+   {
+    "left": "A contract for one person",
+    "right": "One download"
+   },
+   {
+    "left": "A price list for clients",
+    "right": "Password"
+   },
+   {
+    "left": "An offer that ends Friday",
+    "right": "End date"
+   },
+   {
+    "left": "Exam paper or results",
+    "right": "Time lock"
+   },
+   {
+    "left": "A public menu",
+    "right": "Open"
+   }
+  ],
+  "linkedin": "Before you send a private file, spend ten seconds on how long it should stay reachable.\n\nMost leaks from old links are not clever. The link was simply still open.\n\nhttps://tapdrop.me/features/burn-link",
+  "facebook": "Match the lock to the file. It takes ten seconds.\n\nhttps://tapdrop.me/features/burn-link",
+  "id": "list-10"
+ },
+ {
+  "format": "list",
+  "topic": "freelance",
+  "title": "Name files like a grown-up",
+  "sub": "The client reads this before they read your work.",
+  "rows": [
+   {
+    "left": "final_FINAL2.pdf",
+    "right": "Quote, Acme"
+   },
+   {
+    "left": "IMG 4032.jpg",
+    "right": "Logo, black"
+   },
+   {
+    "left": "doc1.docx",
+    "right": "Brief, May"
+   },
+   {
+    "left": "scan0007.pdf",
+    "right": "Signed NDA"
+   }
+  ],
+  "linkedin": "A file name is the first thing a client reads. These small changes make yours easier to find six months later.\n\nThe version number is the part you can drop if the link always opens the latest one.\n\nhttps://tapdrop.me/proposal-tracking",
+  "facebook": "Rename the file before you send it. Future you says thanks.\n\nhttps://tapdrop.me/proposal-tracking",
+  "id": "list-11"
+ },
+ {
+  "format": "steps",
+  "topic": "product",
+  "title": "Fix a file you already sent.",
+  "steps": [
+   {
+    "title": "Drop the file",
+    "text": "You get a link and a QR code."
+   },
+   {
+    "title": "Send it once",
+    "text": "It opens in the browser. They never sign up."
+   },
+   {
+    "title": "Press Replace",
+    "text": "New file, same link, same QR code."
+   }
+  ],
+  "linkedin": "How to fix a file you have already sent, in three steps.\n\nThe third step is the one most file links do not have.\n\nhttps://tapdrop.me",
+  "facebook": "Sent the wrong file? Three steps and it is fixed, with no second message.\n\nhttps://tapdrop.me",
+  "id": "steps-12"
+ },
+ {
+  "format": "steps",
+  "topic": "creators",
+  "title": "Collect files without chasing.",
+  "steps": [
+   {
+    "title": "Make a request link",
+    "text": "Say what you need, like photos or signed forms."
+   },
+   {
+    "title": "Share it once",
+    "text": "In the group chat, by email, anywhere."
+   },
+   {
+    "title": "They upload, you get it",
+    "text": "No account needed on their side."
+   }
+  ],
+  "linkedin": "Collecting files from a group is usually a week of \"did you send it yet?\"\n\nA file request link turns it around. You share one link, people upload to you, and nobody needs an account.\n\nhttps://tapdrop.me",
+  "facebook": "Need files from twenty people? Share one link and let them upload to you.\n\nhttps://tapdrop.me",
+  "id": "steps-13"
+ },
+ {
+  "format": "steps",
+  "topic": "qr",
+  "title": "A menu QR you print once.",
+  "steps": [
+   {
+    "title": "Upload the menu PDF",
+    "text": "You get a link and a QR code for it."
+   },
+   {
+    "title": "Print the QR code",
+    "text": "Put it on tables, the door or the window."
+   },
+   {
+    "title": "Replace the PDF",
+    "text": "New prices, new dishes. The same code opens them."
+   }
+  ],
+  "linkedin": "A QR code that survives a price change takes about as long to set up as one that does not.\n\nThe trick is to print a code whose file you can replace.\n\nhttps://tapdrop.me/menu-qr-code",
+  "facebook": "Print the menu code once. Change the menu as often as you like.\n\nhttps://tapdrop.me/menu-qr-code",
+  "id": "steps-14"
+ },
+ {
+  "format": "carousel",
+  "topic": "freelance",
+  "title": "4 files you will send twice",
+  "slides": [
+   {
+    "title": "The quote",
+    "text": "The scope grew. The number moved. The PDF in their inbox did not."
+   },
+   {
+    "title": "The contract",
+    "text": "Wrong company name on page one. It is always page one."
+   },
+   {
+    "title": "The draft",
+    "text": "You spotted the typo eleven seconds after you hit send."
+   },
+   {
+    "title": "The invoice",
+    "text": "New bank details, old PDF, one confused accounts team."
+   }
+  ],
+  "end": "Swap the file. Keep the link.",
+  "linkedin": "Four files almost every freelancer sends twice: the quote, the contract, the draft and the invoice.\n\nNot because anyone was careless. They are the files that keep changing after you send them.\n\nWhat would you add?\n\nhttps://tapdrop.me/proposal-tracking",
+  "facebook": "Four files you will end up sending twice. Which one got you this month?\n\nhttps://tapdrop.me/proposal-tracking",
+  "id": "carousel-15"
+ },
+ {
+  "format": "carousel",
+  "topic": "jobs",
+  "title": "4 CV fixes in ten minutes",
+  "slides": [
+   {
+    "title": "Put your name in the file name",
+    "text": "Recruiters save dozens of files called cv.pdf."
+   },
+   {
+    "title": "Send a PDF",
+    "text": "It looks the same on every screen. A Word file may not."
+   },
+   {
+    "title": "Check the phone number",
+    "text": "Read it out loud, once, slowly. This one hurts the most."
+   },
+   {
+    "title": "Use one link everywhere",
+    "text": "When the CV changes, you update it in one place."
+   }
+  ],
+  "end": "One link. Always your latest CV.",
+  "linkedin": "Small things that make a CV easier to say yes to, before anyone reads the first job.\n\nNone of them need a new template.\n\nhttps://tapdrop.me/resume-link",
+  "facebook": "Four small CV fixes that take ten minutes. Send this to someone who is applying.\n\nhttps://tapdrop.me/resume-link",
+  "id": "carousel-16"
+ },
+ {
+  "format": "carousel",
+  "topic": "photos",
+  "title": "Hand over photos like a pro",
+  "slides": [
+   {
+    "title": "One link, not forty messages",
+    "text": "Put the whole set in one album."
+   },
+   {
+    "title": "Send the originals",
+    "text": "Chat apps can shrink photos. A link to the file does not."
+   },
+   {
+    "title": "Lock the private ones",
+    "text": "A password keeps the family photos in the family."
+   },
+   {
+    "title": "Add the late ones",
+    "text": "Found more photos? Add them to the same album."
+   }
+  ],
+  "end": "One link for all of them.",
+  "linkedin": "Handing over event photos is the last thing a client remembers about you, so it is worth getting right.\n\nFour habits that make it feel easy for them.\n\nhttps://tapdrop.me/client-photo-proofs",
+  "facebook": "Sending event photos? Four habits your clients will notice.\n\nhttps://tapdrop.me/client-photo-proofs",
+  "id": "carousel-17"
+ },
+ {
+  "format": "video",
+  "topic": "freelance",
+  "tag": "Send the link once.",
+  "scenes": [
+   {
+    "say": "You sent the quote.",
+    "title": "You sent the quote.",
+    "show": "doc",
+    "name": "quote.pdf",
+    "text": "$1,200"
+   },
+   {
+    "say": "Wait. Wrong price!",
+    "title": "Wait. Wrong price.",
+    "show": "wrong"
+   },
+   {
+    "say": "Don't send it again. Swap the file.",
+    "title": "Swap the file.",
+    "show": "swap",
+    "name": "quote.pdf",
+    "old": "$1,200",
+    "new": "$1,450"
+   },
+   {
+    "say": "The link they have opens the new one.",
+    "title": "Same link.",
+    "show": "link",
+    "slug": "acme-quote"
+   }
+  ],
+  "linkedin": "You sent the quote. Then you saw the price was wrong.\n\nThe usual fix is a second email that says \"please ignore the last one\". The better fix is a link you can correct: replace the PDF and the client opens the new quote.\n\nhttps://tapdrop.me/proposal-tracking",
+  "facebook": "Wrong price on the quote you just sent? Swap the file. The link stays the same.\n\nhttps://tapdrop.me/proposal-tracking",
+  "id": "video-18"
+ },
+ {
+  "format": "video",
+  "topic": "qr",
+  "tag": "Print it once.",
+  "scenes": [
+   {
+    "say": "New prices on the menu.",
+    "title": "New prices.",
+    "show": "doc",
+    "name": "menu.pdf",
+    "text": "Latte 4.60"
+   },
+   {
+    "say": "But the QR code is already on every table.",
+    "title": "But the QR is printed.",
+    "show": "qr"
+   },
+   {
+    "say": "So upload the new menu.",
+    "title": "Upload the new menu.",
+    "show": "swap",
+    "name": "menu.pdf",
+    "old": "Latte 4.20",
+    "new": "Latte 4.60"
+   },
+   {
+    "say": "Same code, new prices. Nothing to reprint.",
+    "title": "Nothing to reprint.",
+    "show": "qr"
+   }
+  ],
+  "linkedin": "New prices, and a QR code already printed on every table.\n\nIf that code points to a Tapdrop link, you upload the new menu and you are done. The code on the table opens the new prices.\n\nhttps://tapdrop.me/menu-qr-code",
+  "facebook": "New prices? Keep the QR code you already printed. Just upload the new menu.\n\nKnow a cafe owner who needs this?\n\nhttps://tapdrop.me/menu-qr-code",
+  "id": "video-19"
+ },
+ {
+  "format": "video",
+  "topic": "jobs",
+  "tag": "One link for your CV.",
+  "scenes": [
+   {
+    "say": "CV. CV new. CV final. CV really final.",
+    "title": "Which one is it?",
+    "show": "stack",
+    "items": [
+     "cv.pdf",
+     "cv-new.pdf",
+     "cv-final.pdf",
+     "cv-really-final.pdf"
+    ]
+   },
+   {
+    "say": "Which one did you send?",
+    "title": "Which one did you send?",
+    "show": "big",
+    "text": "?"
+   },
+   {
+    "say": "Use one link instead.",
+    "title": "Use one link.",
+    "show": "link",
+    "slug": "your-name-cv"
+   },
+   {
+    "say": "Swap the file, and it always opens the latest.",
+    "title": "Always the latest.",
+    "show": "swap",
+    "name": "your-name-cv.pdf",
+    "old": "Designer",
+    "new": "Design lead"
+   }
+  ],
+  "linkedin": "Somewhere, a recruiter has your CV from two jobs ago.\n\nPut one link on your profile and in your applications. When your CV changes, replace the PDF, and every place that has the link opens the new one.\n\nhttps://tapdrop.me/resume-link",
+  "facebook": "cv, cv new, cv final, cv really final. Which one did you send?\n\nShare this with someone who is job hunting.\n\nhttps://tapdrop.me/resume-link",
+  "id": "video-20"
+ },
+ {
+  "format": "video",
+  "topic": "privacy",
+  "tag": "One and done.",
+  "scenes": [
+   {
+    "say": "Some files shouldn't sit in a chat forever.",
+    "title": "Files that shouldn't stay.",
+    "show": "stack",
+    "items": [
+     "contract.pdf",
+     "id-copy.jpg",
+     "payslip.pdf"
+    ]
+   },
+   {
+    "say": "Set the link to one download.",
+    "title": "Set it to one download.",
+    "show": "big",
+    "text": "1"
+   },
+   {
+    "say": "They get the file, once.",
+    "title": "They get it. Once.",
+    "show": "doc",
+    "name": "contract.pdf",
+    "text": "Signed"
+   },
+   {
+    "say": "After that, the link stops working.",
+    "title": "Then it stops.",
+    "show": "big",
+    "text": "0"
+   }
+  ],
+  "linkedin": "Contracts, ID copies and payslips often stay in old chats and inboxes for years.\n\nSet a Tapdrop link to one download. The person keeps their copy, and the link stops working, so it cannot be passed around.\n\nhttps://tapdrop.me/features/burn-link",
+  "facebook": "Some files should not sit in a chat forever. One download, then the link stops working.\n\nhttps://tapdrop.me/features/burn-link",
+  "id": "video-21"
+ },
+ {
+  "format": "video",
+  "topic": "freelance",
+  "tag": "See when it's opened.",
+  "scenes": [
+   {
+    "say": "You sent the proposal.",
+    "title": "You sent the proposal.",
+    "show": "doc",
+    "name": "proposal.pdf",
+    "text": "Proposal"
+   },
+   {
+    "say": "Did they even look at it?",
+    "title": "Did they open it?",
+    "show": "big",
+    "text": "?"
+   },
+   {
+    "say": "Don't guess.",
+    "title": "Don't guess.",
+    "show": "link",
+    "slug": "proposal"
+   },
+   {
+    "say": "Your link counts every open, so you know when to call.",
+    "title": "Every open is counted.",
+    "show": "count"
+   }
+  ],
+  "linkedin": "The hardest part of a proposal is the silence after you send it.\n\nA Tapdrop link counts every open and shows when the last one was. It will not tell you who opened it, but it does tell you whether today is a good day to call.\n\nhttps://tapdrop.me/proposal-tracking",
+  "facebook": "Sent the proposal and heard nothing? See if it has been opened before you follow up.\n\nhttps://tapdrop.me/proposal-tracking",
+  "id": "video-22"
+ },
+ {
+  "format": "video",
+  "topic": "product",
+  "tag": "Send it early.",
+  "scenes": [
+   {
+    "say": "The file is ready today.",
+    "title": "Ready today.",
+    "show": "doc",
+    "name": "launch-plan.pdf",
+    "text": "Launch plan"
+   },
+   {
+    "say": "But it should open on Friday.",
+    "title": "Opens on Friday.",
+    "show": "big",
+    "text": "Friday"
+   },
+   {
+    "say": "Set the day, and share the link now.",
+    "title": "Share it now.",
+    "show": "link",
+    "slug": "launch-plan"
+   },
+   {
+    "say": "They wait. Then it opens!",
+    "title": "Then it opens.",
+    "show": "lock"
+   }
+  ],
+  "linkedin": "Sometimes a file is ready before anyone should see it: a launch plan, an exam paper, results.\n\nSet a date and time on a Tapdrop link and share it early. The file opens when the time comes.\n\nhttps://tapdrop.me",
+  "facebook": "Send it today. It opens Friday.\n\nWhat would you lock?\n\nhttps://tapdrop.me",
+  "id": "video-23"
+ },
+ {
+  "format": "video",
+  "topic": "photos",
+  "tag": "One link for all of them.",
+  "scenes": [
+   {
+    "say": "Everyone wants the photos.",
+    "title": "Send me the photos!",
+    "show": "stack",
+    "items": [
+     "IMG-0412.jpg",
+     "IMG-0413.jpg",
+     "IMG-0414.jpg",
+     "IMG-0415.jpg"
+    ]
+   },
+   {
+    "say": "Please don't send them one by one.",
+    "title": "Not one by one.",
+    "show": "big",
+    "text": "No."
+   },
+   {
+    "say": "Put them all behind one link.",
+    "title": "One link.",
+    "show": "link",
+    "slug": "wedding"
+   },
+   {
+    "say": "Full quality. And you can add more later.",
+    "title": "Full quality.",
+    "show": "big",
+    "text": "100%"
+   }
+  ],
+  "linkedin": "Sending event photos one by one is slow for you and annoying for everyone in the group chat.\n\nPut them behind one link. People get the original files, and when you find more, you add them to the same album.\n\nhttps://tapdrop.me/client-photo-proofs",
+  "facebook": "One link for all the photos, full quality. Add more later and the link stays the same.\n\nhttps://tapdrop.me/client-photo-proofs",
+  "id": "video-24"
+ },
+ {
+  "format": "video",
+  "topic": "file-sharing",
+  "tag": "Links that just open.",
+  "scenes": [
+   {
+    "say": "You sent them a file.",
+    "title": "You sent a file.",
+    "show": "doc",
+    "name": "deck.pdf",
+    "text": "Pitch deck"
+   },
+   {
+    "say": "They got a login page.",
+    "title": "They got a login page.",
+    "show": "lock",
+    "stay": true
+   },
+   {
+    "say": "Send a link that just opens.",
+    "title": "Send one that opens.",
+    "show": "link",
+    "slug": "deck"
+   },
+   {
+    "say": "No account. No asking for access.",
+    "title": "No account needed.",
+    "show": "big",
+    "text": "0 logins"
+   }
+  ],
+  "linkedin": "You send a file. They tap it and see a sign-in page. Now they have to ask, and you have to notice.\n\nA Tapdrop link opens in the browser with no account. If the file is sensitive, put a password on it.\n\nhttps://tapdrop.me",
+  "facebook": "They tapped your link and hit a login page. Send one that just opens.\n\nhttps://tapdrop.me",
+  "id": "video-25"
+ }
+]

@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { rank, topicOf, parseFeed } from '../lib/trends.js';
+import { check } from '../lib/check.js';
+import { BANK, write, prompt } from '../lib/write.js';
+import { timeline } from '../lib/audio.js';
+import { run } from '../lib/run.js';
+
+const now = Date.parse('2026-12-29T04:10:00Z');
+const item = (title, o = {}) => ({ title, url: `https://example.com/${title.length}`, source: 'Hacker News', at: now - 864e5, votes: 10, ...o });
+const TREND = { ...item('Gmail raises its attachment limit to 50 MB'), topic: 'file-sharing', score: 1, rank: 5 };
+const LI = `People still split files into parts to get them through email.\n\nIf the limit really moves to 50 MB, that gets rarer. A link is still easier when the file may change later, since you can replace it.\n\n${TREND.url}\n\nhttps://tapdrop.me/large-file-transfer`;
+const good = { format: 'card', topic: 'file-sharing', title: 'Email got roomier.', sub: 'A link is still easier to fix.', sheet: null, linkedin: LI, facebook: 'Still splitting files to email them? There is an easier way.\n\nhttps://tapdrop.me/large-file-transfer' };
+
+test('every ready post passes the checks and has its own opening', () => {
+  for (const p of BANK) assert.deepEqual(check(p, { fixed: true }), [], p.id);
+  assert.equal(new Set(BANK.map((p) => p.facebook.split('\n')[0])).size, BANK.length);
+});
+test('trends: niche headlines stay, grim and off-topic ones go, repeats collapse', () => {
+  const r = rank([item('WeTransfer changes its free plan'), item('WeTransfer changes its free plan', { source: 'TechCrunch' }), item('New GPU released'), item('Dropbox layoffs announced'), item('QR code menus are back', { at: now - 30 * 864e5 }), item('Dropbox idea', { url: 'http://insecure.example' })], now);
+  assert.equal(r.length, 1); assert.equal(r[0].topic, 'file-sharing'); assert.equal(topicOf('Presume nothing'), null);
+});
+test('feeds: RSS and Atom both parse', () => {
+  const [a] = parseFeed('<rss><item><title><![CDATA[Gmail &amp; Drive]]></title><link>https://a.b/c</link><pubDate>Mon, 28 Dec 2026 10:00:00 GMT</pubDate></item></rss>', 'x'), [b] = parseFeed('<feed><entry><title type="html">Slack</title><link rel="alternate" href="https://d.e/f"/><updated>2026-12-28T10:00:00Z</updated></entry></feed>', 'y');
+  assert.deepEqual([a.title, a.url, b.url, a.at], ['Gmail & Drive', 'https://a.b/c', 'https://d.e/f', b.at]);
+});
+test('checks catch invented numbers, hype, stray links, markup and a missing source', () => {
+  assert.deepEqual(check(good, { source: TREND }), []);
+  const bad = (o) => check({ ...good, ...o }, { source: TREND }).join('|');
+  assert.match(bad({ sub: 'Used by 90,000 teams.' }), /90000/); assert.match(bad({ title: 'A seamless link' }), /seamless/);
+  assert.match(bad({ facebook: good.facebook + ' https://evil.example' }), /not allowed/); assert.match(bad({ linkedin: LI + ' (really)' }), /markup/); assert.match(bad({ linkedin: LI.replace(TREND.url, '') }), /source link/);
+});
+test('writer: a rejected answer is retried with the reason, a bad writer ends on the bank, a dead one too', async () => {
+  const asks = []; const ask = async (t) => { asks.push(t); return asks.length === 1 ? { ...good, title: 'A seamless link' } : good; };
+  const a = await write({ formats: ['card'], items: [TREND], recent: [], seed: 0, ask }); assert.equal(a.by, 'writer'); assert.match(asks[1], /rejected: remove "seamless"/);
+  const b = await write({ formats: ['card'], items: [TREND], recent: [], seed: 0, ask: async () => ({ format: 'card' }) }); assert.equal(b.by, 'bank');
+  const c = await write({ formats: ['video'], items: [], recent: [], seed: 0, ask: async () => { throw new Error('m: HTTP 429'); } }); assert.equal(c.by, 'bank'); assert.equal(c.post.format, 'video');
+  assert.match(prompt('video', TREND, [], ['old post']), /old post/);
+});
+test('bank: recent posts are not repeated while others remain', async () => {
+  const seen = []; for (let d = 0; d < 8; d++) { const { post } = await write({ formats: ['video'], items: [TREND], recent: seen, seed: d }); assert.ok(!seen.includes(post.facebook)); seen.push(post.facebook); }
+});
+test('timeline works without a voice', () => { const { L, D } = timeline(['a', 'bb', 'ccc', 'dddd', 'end'], Array(5).fill(null)); assert.equal(L.length, 5); assert.ok(D > L[4][0]); });
+
+const io = (on, past, fail) => { const sent = []; return { sent, open: async () => ({ connected: async () => on }), recent: async () => past, linkedin: async (s, t, m) => { if (fail) throw new Error('nope'); sent.push(['linkedin', m.linkedin.length]); }, facebook: async (s, t, m) => { sent.push(['facebook', m.facebook.length]); } }; };
+const read = async () => ({ items: [TREND], failed: [] }), log = () => {};
+test('run: dry by default, posts to both when live, one failure does not stop the other, no double post', async () => {
+  const both = { linkedin: true, facebook: true }, base = { slot: 3, now, read, log };
+  let x = io(both, []); const dry = await run({ ...base, io: x }); assert.ok(dry.dry && !x.sent.length);
+  assert.deepEqual((await run({ ...base, io: x, live: true })).posted, { linkedin: 'ok', facebook: 'ok' }); assert.equal(x.sent.length, 2);
+  x = io(both, [], true); assert.deepEqual((await run({ ...base, io: x, live: true })).posted, { linkedin: 'failed: nope', facebook: 'ok' });
+  x = io(both, [{ text: '', at: now - 6e4 }]); assert.ok((await run({ ...base, io: x, live: true })).skipped); assert.equal(x.sent.length, 0);
+  await assert.rejects(run({ ...base, io: io({ linkedin: false, facebook: false }, []), live: true }), /not connected/);
+});

@@ -1,0 +1,88 @@
+// Stills: card, list, steps and carousel at 1080x1350. Returns PNG buffers.
+import { createCanvas, THEMES, W, H, INK, WHITE, RED, fit, put, box, footer, font } from './kit.js';
+
+const L = 84, IN = W - 2 * L;
+const page = (theme) => { const cv = createCanvas(W, H), c = cv.getContext('2d'), t = THEMES[theme]; c.fillStyle = t.bg; c.fillRect(0, 0, W, H); return { cv, c, t }; };
+const png = (cv) => cv.encode('png');
+
+function sheet(c, s, y, h, t) {
+  c.save(); if (t.bg !== INK) { c.shadowColor = 'rgba(0,0,0,.28)'; c.shadowBlur = 60; c.shadowOffsetY = 30; }
+  box(c, L, y, IN, h, 44, WHITE); c.restore();
+  put(c, [s.name], L + 60, y + 54, 38, { face: 'Manro700', color: '#65656D' });
+  const o = fit(c, s.old, 'Manro600', { max: 72, w: IN - 120, lines: 1 }), n = fit(c, s.new, 'Brico800', { max: 132, w: IN - 120, lines: 1 });
+  const ny = y + h - 60 - n.size, oy = ny - 40 - o.size;
+  put(c, o.lines, L + 60, oy, o.size, { face: 'Manro600', color: '#7B7B83' });
+  font(c, 'Manro600', o.size); c.fillStyle = RED; c.fillRect(L + 56, oy + o.size * 0.5, c.measureText(o.lines[0]).width + 8, 8);
+  put(c, n.lines, L + 60, ny, n.size, { color: INK });
+}
+
+function card(p, theme) {
+  const { cv, c, t } = page(theme);
+  if (p.sheet) {
+    const h = fit(c, p.title, 'Brico800', { max: 128, w: IN, lines: 4, h: 420 }); let y = put(c, h.lines, L, 88, h.size, { color: t.fg });
+    if (p.sub) { const s = fit(c, p.sub, 'Manro600', { max: 40, w: IN, lines: 3 }); y = put(c, s.lines, L, y + 30, s.size, { face: 'Manro600', color: t.soft, lh: 1.35 }); }
+    const top = Math.max(y + 50, 640); sheet(c, p.sheet, top, 1140 - top, t);
+  } else {
+    const h = fit(c, p.title, 'Brico800', { max: 210, w: IN, lines: 7, h: 800 }); const y = put(c, h.lines, L, 88, h.size, { color: t.fg });
+    if (p.sub) { const s = fit(c, p.sub, 'Manro600', { max: 46, w: IN, lines: 4 }); put(c, s.lines, L, Math.max(y + 50, 1130 - s.lines.length * s.size * 1.35), s.size, { face: 'Manro600', color: t.soft, lh: 1.35 }); }
+  }
+  footer(c, t); return cv;
+}
+
+function list(p, theme) {
+  const { cv, c, t } = page(theme);
+  const h = fit(c, p.title, 'Brico800', { max: 128, w: IN, lines: 3, h: 330 }); let y = put(c, h.lines, L, 88, h.size, { color: t.fg });
+  if (p.sub) { const s = fit(c, p.sub, 'Manro600', { max: 40, w: IN, lines: 2 }); y = put(c, s.lines, L, y + 24, s.size, { face: 'Manro600', color: t.soft, lh: 1.35 }); }
+  y += 40; const rh = Math.min(164, (1150 - y) / p.rows.length);
+  // one size for every row, so the table reads as a table
+  const rs = Math.min(...p.rows.map((r) => fit(c, r.right, 'Brico800', { max: 76, w: 380, lines: 1 }).size));
+  const rw = Math.max(...p.rows.map((r) => { font(c, 'Brico800', rs); return c.measureText(r.right).width; }));
+  const ls = Math.min(...p.rows.map((r) => fit(c, r.left, 'Manro700', { max: 44, w: IN - rw - 40, lines: 2 }).size));
+  p.rows.forEach((r, i) => {
+    const on = /tapdrop/i.test(r.left + r.right), top = y + i * rh;
+    if (on) box(c, L - 36, top + 4, IN + 72, rh - 8, 26, t.hi); else if (!(i && /tapdrop/i.test(p.rows[i - 1].left + p.rows[i - 1].right))) { c.fillStyle = t.line; c.fillRect(L, top, IN, 2); }
+    const f = fit(c, r.left, 'Manro700', { max: ls, w: IN - rw - 40, lines: 2 });
+    put(c, f.lines, L, top + (rh - f.lines.length * f.size * 1.2) / 2 + 4, f.size, { face: 'Manro700', color: on ? t.onHi : t.fg, lh: 1.2 });
+    put(c, [r.right], W - L, top + (rh - rs) / 2 + rs * 0.1, rs, { color: on ? t.onHi : t.fg, align: 'right' });
+  });
+  footer(c, t); return cv;
+}
+
+function steps(p, theme) {
+  const { cv, c, t } = page(theme);
+  const h = fit(c, p.title, 'Brico800', { max: 124, w: IN, lines: 3, h: 330 }); const y = put(c, h.lines, L, 88, h.size, { color: t.fg }) + 50;
+  const n = p.steps.length, gap = 24, sh = Math.min(260, (1160 - y - gap * (n - 1)) / n), dark = t.bg === INK;
+  p.steps.forEach((s, i) => {
+    const top = y + i * (sh + gap); box(c, L, top, IN, sh, 36, dark ? '#1D1D22' : WHITE);
+    const num = Math.min(170, sh * 0.78); put(c, [String(i + 1)], L + 98, top + (sh - num * 0.8) / 2, num, { color: dark ? t.mark : INK, align: 'center' });
+    const a = fit(c, s.title, 'Brico800', { max: 58, w: IN - 230, lines: 1 }), b = fit(c, s.text, 'Manro600', { max: 36, w: IN - 230, lines: 2 });
+    const bh = a.size + 10 + b.lines.length * b.size * 1.32, ty = top + (sh - bh) / 2;
+    put(c, a.lines, L + 190, ty, a.size, { color: dark ? WHITE : INK });
+    put(c, b.lines, L + 190, ty + a.size + 12, b.size, { face: 'Manro600', color: dark ? '#CFCFD6' : '#4A4A50', lh: 1.32 });
+  });
+  footer(c, t); return cv;
+}
+
+function carousel(p, theme) {
+  const n = p.slides.length, order = theme === 'lime' ? ['paper', 'ink'] : theme === 'ink' ? ['lime', 'paper'] : ['ink', 'lime'], out = [];
+  { const { cv, c, t } = page(theme); const h = fit(c, p.title, 'Brico800', { max: 190, w: IN, lines: 6, h: 960 }); put(c, h.lines, L, 1150 - h.lines.length * h.size * 0.98, h.size, { color: t.fg }); footer(c, t, 'Swipe'); out.push(cv); }
+  p.slides.forEach((s, i) => {
+    const { cv, c, t } = page(order[i % 2]); put(c, [String(i + 1)], L - 12, 88, 330, { color: t.mark });
+    const h = fit(c, s.title, 'Brico800', { max: 120, w: IN, lines: 4, h: 420 }), b = fit(c, s.text, 'Manro600', { max: 46, w: IN, lines: 5 });
+    const bh = b.lines.length * b.size * 1.35, top = 1130 - bh - 40 - h.lines.length * h.size * 0.98;
+    put(c, h.lines, L, top, h.size, { color: t.fg }); put(c, b.lines, L, 1130 - bh, b.size, { face: 'Manro600', color: t.soft, lh: 1.35 });
+    footer(c, t, `${i + 1} / ${n}`); out.push(cv);
+  });
+  { const { cv, c, t } = page(theme); const h = fit(c, p.end, 'Brico800', { max: 190, w: IN, lines: 6, h: 960 }); put(c, h.lines, L, 88, h.size, { color: t.fg }); footer(c, t); out.push(cv); }
+  return out;
+}
+
+// Facebook gets one picture per post, so a carousel becomes a single page there.
+const asSteps = (p) => ({ title: p.title, steps: p.slides.slice(0, 4).map((s) => ({ title: s.title, text: s.text })) });
+
+export async function draw(p, seed = 0) {
+  const theme = ['ink', 'lime', 'paper'][seed % 3];
+  const one = { card, list, steps }[p.format];
+  if (one) { const a = await png(one(p, theme)); return { linkedin: [a], facebook: [a] }; }
+  return { linkedin: await Promise.all(carousel(p, theme).map(png)), facebook: [await png(steps(asSteps(p), theme === 'lime' ? 'paper' : theme))] };
+}

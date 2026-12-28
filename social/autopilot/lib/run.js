@@ -1,0 +1,32 @@
+// One slot, start to finish: read trends, write, check, draw, post.
+import { trends } from './trends.js';
+import { write } from './write.js';
+import { check } from './check.js';
+import { draw } from './draw.js';
+import * as pages from './publish.js';
+
+export const SLOTS = { 1: ['list', 'carousel', 'steps'], 2: ['video'], 3: ['card'] };
+const DAY = 864e5, IST = 5.5 * 36e5;
+
+export async function run({ slot, live = false, now = Date.now(), log = console.log, io = pages, read = trends, film }) {
+  const formats = SLOTS[slot]; if (!formats) throw new Error('slot must be 1, 2 or 3');
+  const day = Math.floor((now + IST) / DAY), seed = day; let s = null, past = [];
+  if (live) {
+    s = await io.open(); const on = await s.connected(), off = Object.keys(on).filter((k) => !on[k]);
+    if (off.length === 2) throw new Error('LinkedIn and Facebook are not connected');
+    if (off.length) log(`not connected: ${off.join(', ')}`);
+    if (on.facebook) past = await io.recent(s).catch((e) => { log(e.message); return []; });
+    if (past.some((p) => p.at > now - 36e5)) return { skipped: 'something was posted in the last hour' }; // Vercel can fire a cron twice
+    s.on = on;
+  }
+  const { items, failed } = await read(now); if (failed.length) log(`no answer from: ${failed.join(', ')}`);
+  const { post, source, by } = await write({ formats, items, recent: past.map((p) => p.text), seed, log });
+  const bad = check(post, { source, fixed: by === 'bank' }); if (bad.length) throw new Error(`post failed the checks: ${bad.join('; ')}`);
+  const media = post.format === 'video' ? await (film || (await import('./video.js')).film)(post, day + slot, log) : await draw(post, day + slot);
+  const result = { slot: +slot, format: post.format, by, trend: source && { title: source.title, url: source.url }, top: items.slice(0, 5).map((x) => `${x.topic}: ${x.title}`), post };
+  if (!live) return { ...result, dry: true, media };
+  const jobs = [['linkedin', () => io.linkedin(s, post.linkedin, media, post.tag || post.title)], ['facebook', () => io.facebook(s, post.facebook, media)]].filter(([k]) => s.on[k]);
+  const done = await Promise.allSettled(jobs.map(([, f]) => f()));
+  result.posted = Object.fromEntries(jobs.map(([k], i) => [k, done[i].status === 'fulfilled' ? 'ok' : `failed: ${done[i].reason.message}`]));
+  return result;
+}

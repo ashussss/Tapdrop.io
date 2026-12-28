@@ -1,0 +1,77 @@
+// Posts to the two Tapdrop Pages through Composio, which holds the LinkedIn and Facebook sign-ins.
+import { createHash } from 'node:crypto';
+
+const API = 'https://backend.composio.dev/api/v3.1', USER = process.env.COMPOSIO_USER_ID || 'tapdrop-autopilot';
+export const LINKEDIN_ORG = `urn:li:organization:${process.env.LINKEDIN_ORG_ID || '145662840'}`, FACEBOOK_PAGE = process.env.FACEBOOK_PAGE_ID || '61598379471536';
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function api(path, body, method = body ? 'POST' : 'GET') {
+  if (!process.env.COMPOSIO_API_KEY) throw new Error('COMPOSIO_API_KEY is not set');
+  const r = await fetch(API + path, { method, signal: AbortSignal.timeout(90000), headers: { 'x-api-key': process.env.COMPOSIO_API_KEY, 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`Composio ${path.split('/').pop()}: HTTP ${r.status} ${JSON.stringify(j.error || j).slice(0, 300)}`);
+  return j;
+}
+
+export async function open() {
+  // instant:false keeps every call on our own sign-ins, never on Composio's paid shared accounts
+  const { session_id: id } = await api('/tool_router/session', { user_id: USER, toolkits: { enable: ['linkedin', 'facebook'] }, instant: false });
+  const base = `/tool_router/session/${id}`;
+  return {
+    async connected() { const { items } = await api(`${base}/toolkits`); return Object.fromEntries(['linkedin', 'facebook'].map((s) => [s, items.find((i) => i.slug === s)?.connected_account?.status === 'ACTIVE'])); },
+    async connect(toolkit, callback_url) { return (await api(`${base}/link`, { toolkit, callback_url })).redirect_url; },
+    async tool(tool_slug, args) {
+      const r = await api(`${base}/execute`, { tool_slug, arguments: args });
+      if (r.result_type !== 'completed' || r.error) throw new Error(`${tool_slug}: ${r.error || r.message || r.result_type}`);
+      return r.data;
+    },
+    async linkedin(method, endpoint, body) {
+      const parameters = [['LinkedIn-Version', process.env.LINKEDIN_VERSION || '202611'], ['X-Restli-Protocol-Version', '2.0.0']].map(([name, value]) => ({ name, value, type: 'header' }));
+      const r = await api(`${base}/proxy_execute`, { toolkit_slug: 'linkedin', method, endpoint: `https://api.linkedin.com/rest/${endpoint}`, body, parameters });
+      if (r.result_type !== 'completed' || r.status >= 300) throw new Error(`LinkedIn ${endpoint.split('?')[0]}: ${r.status || ''} ${JSON.stringify(r.data || r.message).slice(0, 300)}`);
+      return r;
+    }
+  };
+}
+
+async function upload(buf, name, mimetype, toolkit_slug, tool_slug) {
+  const f = await api('/files/upload/request', { toolkit_slug, tool_slug, filename: name, mimetype, md5: createHash('md5').update(buf).digest('hex') });
+  const r = await fetch(f.new_presigned_url, { method: 'PUT', body: buf, signal: AbortSignal.timeout(90000), headers: { 'content-type': mimetype, ...(f.metadata?.storage_backend === 'azure_blob_storage' ? { 'x-ms-blob-type': 'BlockBlob' } : {}) } });
+  if (!r.ok) throw new Error(`file upload: HTTP ${r.status}`);
+  return { name, mimetype, s3key: f.key };
+}
+
+// What is already on the Page, newest first. This is also our memory: nothing else is stored.
+export async function recent(s) {
+  const d = await s.tool('FACEBOOK_GET_PAGE_POSTS', { page_id: FACEBOOK_PAGE, limit: 50, fields: 'id,message,created_time' });
+  const list = [d?.data, d?.posts, d?.response_data?.data, d].find(Array.isArray);
+  if (!list) throw new Error('could not read the Page posts');
+  return list.map((p) => ({ text: p.message || '', at: Date.parse(p.created_time) || 0 }));
+}
+
+export async function facebook(s, text, media) {
+  if (media.mp4) return s.tool('FACEBOOK_CREATE_VIDEO_POST', { page_id: FACEBOOK_PAGE, description: text, video: await upload(media.mp4, 'tapdrop.mp4', 'video/mp4', 'facebook', 'FACEBOOK_CREATE_VIDEO_POST') });
+  return s.tool('FACEBOOK_CREATE_PHOTO_POST', { page_id: FACEBOOK_PAGE, message: text, photo: await upload(media.facebook[0], 'tapdrop.png', 'image/png', 'facebook', 'FACEBOOK_CREATE_PHOTO_POST') });
+}
+
+export async function linkedin(s, text, media, title) {
+  if (!media.mp4) {
+    const images = await Promise.all(media.linkedin.map((b, i) => upload(b, `tapdrop-${i + 1}.png`, 'image/png', 'linkedin', 'LINKEDIN_CREATE_LINKED_IN_POST')));
+    return s.tool('LINKEDIN_CREATE_LINKED_IN_POST', { author: LINKEDIN_ORG, commentary: text, visibility: 'PUBLIC', images });
+  }
+  const { value } = (await s.linkedin('POST', 'videos?action=initializeUpload', { initializeUploadRequest: { owner: LINKEDIN_ORG, fileSizeBytes: media.mp4.length, uploadCaptions: false, uploadThumbnail: false } })).data;
+  const uploadedPartIds = [];
+  for (const p of value.uploadInstructions) {
+    const r = await fetch(p.uploadUrl, { method: 'PUT', body: media.mp4.subarray(p.firstByte, p.lastByte + 1), headers: { 'content-type': 'application/octet-stream' }, signal: AbortSignal.timeout(90000) });
+    if (!r.ok) throw new Error(`LinkedIn video upload: HTTP ${r.status}`);
+    uploadedPartIds.push((r.headers.get('etag') || '').replace(/"/g, ''));
+  }
+  await s.linkedin('POST', 'videos?action=finalizeUpload', { finalizeUploadRequest: { video: value.video, uploadToken: value.uploadToken || '', uploadedPartIds } });
+  for (let i = 0; i < 15; i++) {
+    const { status } = (await s.linkedin('GET', `videos/${encodeURIComponent(value.video)}`)).data;
+    if (status === 'AVAILABLE') break;
+    if (status === 'PROCESSING_FAILED' || i === 14) throw new Error(`LinkedIn video status: ${status}`);
+    await wait(4000);
+  }
+  return (await s.linkedin('POST', 'posts', { author: LINKEDIN_ORG, commentary: text, visibility: 'PUBLIC', distribution: { feedDistribution: 'MAIN_FEED', targetEntities: [], thirdPartyDistributionChannels: [] }, content: { media: { title, id: value.video } }, lifecycleState: 'PUBLISHED', isReshareDisabledByAuthor: false })).headers;
+}

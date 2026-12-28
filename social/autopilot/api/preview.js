@@ -1,0 +1,13 @@
+// Makes a post without posting it. /api/preview?key=...&slot=1|2|3 shows the text; add &file=1 for the picture or video (&n=2 for a carousel page).
+import { run } from '../lib/run.js';
+import { same } from '../lib/auth.js';
+
+export default async function handler(req, res) {
+  if (!same(req.query.key, process.env.SETUP_KEY)) return res.status(401).json({ error: 'no' });
+  const log = [], t = Date.now();
+  try {
+    const { media, ...out } = await run({ slot: req.query.slot || 1, now: Date.now() + (Number(req.query.day) || 0) * 864e5, log: (m) => log.push(String(m)) });
+    if (req.query.file) { const buf = media.mp4 || media.linkedin[(Number(req.query.n) || 1) - 1] || media.linkedin[0]; res.setHeader('content-type', media.mp4 ? 'video/mp4' : 'image/png'); return res.send(buf); }
+    res.json({ ...out, log, seconds: (Date.now() - t) / 1000, media: media.mp4 ? { videoBytes: media.mp4.length, voice: media.voiced, length: media.time.D } : { pictures: media.linkedin.length } });
+  } catch (e) { res.status(500).json({ error: e.message, log }); }
+}
