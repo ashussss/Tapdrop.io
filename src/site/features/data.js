@@ -3,11 +3,13 @@
 //
 // status: 'live' = on the site today, 'new' = just shipped, 'soon' = coming soon
 // (the page explains it and the CTA points to the closest thing that works now).
+// q = the question people type; `what` must answer it in its first sentence.
 // Keep the words simple: if a 10-year-old can't follow a sentence, rewrite it.
 
 export const FEATURES = [
   {
     slug: 'file-to-link',
+    q: 'How do I turn a file into a link?',
     status: 'live',
     nav: 'File to link',
     icon: 'Link2',
@@ -27,8 +29,8 @@ export const FEATURES = [
       { t: 'Send it anywhere', d: 'WhatsApp, email, Instagram bio, a printed poster. It just opens.' }
     ],
     why: [
-      ['Google Drive', 'Drive links often hit "You need access" or ask people to sign in. A Tapdrop link opens for whoever you send it to.'],
-      ['WeTransfer', 'Free WeTransfer links disappear after a few days and make people download first. Tapdrop links preview in the browser and last as long as you want.'],
+      ['Google Drive', 'A Drive link shows "You need access" unless you remember to set it to "Anyone with the link". A Tapdrop link opens for whoever you send it to.'],
+      ['WeTransfer', 'Free WeTransfer links stop working after 3 days. Tapdrop links last as long as you want.'],
       ['Tapdrop', 'Previews for PDFs, photos, video and audio, plus a QR code on every link.']
     ],
     cta: { label: 'Drop a file now', to: '/#upload' },
@@ -39,6 +41,7 @@ export const FEATURES = [
   },
   {
     slug: 'burn-link',
+    q: 'What is a burn link?',
     status: 'new',
     nav: 'Burn link',
     icon: 'Flame',
@@ -70,6 +73,7 @@ export const FEATURES = [
   },
   {
     slug: 'download-limit',
+    q: 'How does a download limit work?',
     status: 'new',
     nav: 'Download limit',
     icon: 'Users',
@@ -101,11 +105,12 @@ export const FEATURES = [
   },
   {
     slug: 'time-lock',
+    q: 'What is a time-locked link?',
     status: 'new',
     nav: 'Time-locked reveal',
     icon: 'Hourglass',
     h1: 'Time-locked reveal',
-    title: 'Time-Locked Links: A File That Unlocks at a Set Date and Time',
+    title: 'Time-Locked Links: Files That Unlock at a Set Time',
     hero: 'Like a gift you can see but not open until your birthday. The file unlocks at the time you choose.',
     what: 'Share the link today, and the file stays locked until a date and time you pick. Before that, people see a countdown. When the clock hits zero, the file opens by itself. Not even someone who knows the link can peek early.',
     audience: ['Musicians', 'Brands', 'Teachers', 'Event hosts', 'Families'],
@@ -132,6 +137,7 @@ export const FEATURES = [
   },
   {
     slug: 'file-request',
+    q: 'What is a file request link?',
     status: 'new',
     nav: 'File request',
     icon: 'Inbox',
@@ -163,6 +169,7 @@ export const FEATURES = [
   },
   {
     slug: 'password-protection',
+    q: 'How do I put a password on a file link?',
     status: 'live',
     nav: 'Password protection',
     icon: 'Lock',
@@ -183,7 +190,7 @@ export const FEATURES = [
     ],
     why: [
       ['Google Drive', 'Drive has no password on links. It controls access by Google account, which your recipient may not have.'],
-      ['WeTransfer', 'Passwords on WeTransfer are part of the paid plans.'],
+      ['WeTransfer', 'Free WeTransfer links are gone after 3 days, so a password there only protects a short-lived transfer.'],
       ['Tapdrop', 'Password lock is free on every plan, and we store only a scrambled version of it, never the real word.']
     ],
     cta: { label: 'Share with a password', to: '/#upload' },
@@ -194,6 +201,7 @@ export const FEATURES = [
   },
   {
     slug: 'expiry-date',
+    q: 'How do I make a link that expires?',
     status: 'live',
     nav: 'Expiry date',
     icon: 'CalendarClock',
@@ -213,7 +221,7 @@ export const FEATURES = [
       { t: 'Share and forget', d: 'The link turns off on time. Your dashboard shows a countdown.' }
     ],
     why: [
-      ['Google Drive', 'Expiring access in Drive is limited to some paid Workspace accounts and to people, not links.'],
+      ['Google Drive', 'Google offers expiry dates in Drive only on eligible work or school accounts.'],
       ['WeTransfer', 'On WeTransfer Free, you do not choose: links expire after a few days whether you want that or not.'],
       ['Tapdrop', 'You choose: an hour, a day, a week, a month, or never. Free on every plan.']
     ],
@@ -225,11 +233,12 @@ export const FEATURES = [
   },
   {
     slug: 'secure-zip',
+    q: 'How do I encrypt files into a ZIP in my browser?',
     status: 'new',
     nav: 'Secure ZIP creator',
     icon: 'FileArchive',
     h1: 'Secure ZIP creator',
-    title: 'Secure ZIP Creator: Encrypt Files with AES-256 in Your Browser',
+    title: 'Secure ZIP Creator: AES-256 Encryption in Your Browser',
     hero: 'Put your files in a locked box that only opens with your password. The box is made on your own computer.',
     what: 'Pick some files and a password, and Tapdrop packs them into one encrypted file using AES-256, the same strength banks use. Everything happens inside your browser, so your files and password never leave your device. You can also check a ZIP someone sent you for tricks before you open it.',
     audience: ['Accountants', 'Lawyers', 'IT teams', 'Developers', 'Anyone emailing sensitive papers'],
@@ -256,11 +265,12 @@ export const FEATURES = [
   },
   {
     slug: 'upi-paid-links',
+    q: 'How do I sell a file online with UPI?',
     status: 'new',
     nav: 'UPI paid links',
     icon: 'IndianRupee',
-    h1: 'UPI paid links',
-    title: 'UPI Paid Links: Sell Notes, PDFs and Files with UPI',
+    h1: 'Sell files with UPI paid links',
+    title: 'Sell Files Online in India with UPI: Notes, PDFs, Templates',
     hero: 'Put a price on your file. People pay you with UPI, and then they get the file.',
     what: 'Set a price on any link and add your UPI ID. Buyers scan the QR or tap to pay in GPay, PhonePe or Paytm, tap "I\'ve paid", and the file unlocks for them. The money goes straight to your bank account through UPI.',
     audience: ['Students selling notes', 'Teachers and tutors', 'Designers', 'Creators', 'Small businesses in India'],
@@ -282,18 +292,21 @@ export const FEATURES = [
     cta: { label: 'Sell a file', to: '/#upload' },
     faq: [
       ['Does Tapdrop take a cut?', 'Yes, 8% of each sale. On a ₹100 file you keep ₹92. The buyer\'s full payment goes straight to your UPI ID, and the fee is settled with you separately.'],
+      ['Do I need a website or a GST number to start?', 'You do not need a website, and Tapdrop does not ask for a GST number. You need a Tapdrop account and a UPI ID. Tax rules depend on what and how much you sell, so check them for your own case.'],
+      ['Can buyers outside India pay?', 'Not through a UPI paid link. Buyers need a UPI app. For cards and international buyers, use a store such as Gumroad or Payhip.'],
       ['How do I know they really paid?', 'The file unlocks when the buyer taps "I\'ve paid", so it works on trust. Every order has a short code in the UPI payment note. Match it with the sales list in your dashboard.']
     ]
   },
   {
     slug: 'replace-file',
+    q: 'Can I replace a file and keep the same link?',
     status: 'live',
     nav: 'Replace file, keep link',
     icon: 'RefreshCw',
     h1: 'Replace file, keep the link',
     title: 'Replace a File and Keep the Same Link (File Versioning)',
     hero: 'Made a mistake? Swap in the fixed file. The link and QR code stay exactly the same.',
-    what: 'You sent the link, then found a typo. With Tapdrop you upload the new file onto the old link. Everyone who opens it now gets the fixed version, with a "Latest version" badge, and any QR you already printed keeps working.',
+    what: 'Yes. Say you sent the link, then found a typo. With Tapdrop you upload the new file onto the old link. Everyone who opens it now gets the fixed version, with a "Latest version" badge, and any QR you already printed keeps working.',
     audience: ['Restaurants', 'Job seekers', 'Shops with catalogues', 'Teachers', 'Event organisers'],
     useCases: [
       { who: 'A restaurant', what: 'prints a menu QR on every table, then updates prices each month without reprinting a single sticker.' },
@@ -318,6 +331,7 @@ export const FEATURES = [
   },
   {
     slug: 'qr-code',
+    q: 'How do I get a QR code for a file?',
     status: 'live',
     nav: 'QR code',
     icon: 'QrCode',
@@ -349,11 +363,12 @@ export const FEATURES = [
   },
   {
     slug: 'send-a-secret',
+    q: 'How do I send a password safely?',
     status: 'new',
     nav: 'Send a secret',
     icon: 'KeyRound',
     h1: 'Send a secret',
-    title: 'Send a Secret: One-Time Self-Destructing Notes and Passwords',
+    title: 'Send a Password or Secret with a One-Time Link',
     hero: 'Type a secret, like a password. We give you a link. It can be read once, then it disappears.',
     what: 'Sometimes you need to send a Wi-Fi password, a bank PIN for a family member, or a login for a teammate. Pasting it in a chat leaves it there forever. With Send a Secret, you type it, get a one-time link, and once it is read the secret is wiped.',
     audience: ['IT and dev teams', 'Office managers', 'Families', 'Freelancers', 'Anyone sharing passwords'],

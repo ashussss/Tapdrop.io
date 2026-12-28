@@ -194,6 +194,9 @@ export function Faq({ items, title = 'Questions people ask' }) {
   );
 }
 
+// The next n items after index i, wrapping round, so "related" blocks link to every page equally.
+export const nextAfter = (list, i, n) => Array.from({ length: Math.min(n, list.length - 1) }, (_, k) => list[(i + 1 + k) % list.length]);
+
 export function Qr({ value, size = 180, download }) {
   const [src, setSrc] = useState('');
   useEffect(() => {

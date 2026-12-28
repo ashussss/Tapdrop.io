@@ -4,9 +4,6 @@ import { usePath } from '../lib/router.jsx';
 import { Nav, Footer, CookieBanner } from './ui.jsx';
 import Home from './Home.jsx';
 import { Landing, Hub, Pricing, FaqPage, About, Contact, Developers, Legal, AuthPage, NotFound } from './Pages.jsx';
-import Dashboard from './Dashboard.jsx';
-import Viewer from './Viewer.jsx';
-import RequestPage from './RequestPage.jsx';
 import { SecretPage, SecretRead } from './Secret.jsx';
 import { BlogIndex, BlogPost, postFor } from './Blog.jsx';
 import { PAGES, LEGAL } from './content.js';
@@ -15,7 +12,11 @@ import { featureFor } from './features/data.js';
 import { applyHead } from './seo.js';
 import { trackPage } from '../lib/analytics.js';
 
+// App screens are not prerendered, so public pages don't have to download them.
 const Studio = lazy(() => import('../legacy/Studio.jsx'));
+const Dashboard = lazy(() => import('./Dashboard.jsx'));
+const Viewer = lazy(() => import('./Viewer.jsx'));
+const RequestPage = lazy(() => import('./RequestPage.jsx'));
 
 export function Routes({ pathname, query }) {
   if (pathname === '/') return <Home />;
@@ -41,7 +42,7 @@ export function Routes({ pathname, query }) {
     case '/secret': return <SecretPage />;
     case '/login': return <AuthPage mode="login" query={query} />;
     case '/signup': return <AuthPage mode="signup" query={query} />;
-    case '/dashboard': return <Dashboard query={query} />;
+    case '/dashboard': return <Suspense fallback={null}><Dashboard query={query} /></Suspense>;
     default: return <NotFound />;
   }
 }
@@ -79,14 +80,14 @@ export default function Root() {
   if (pathname.startsWith('/request/')) {
     return (
       <AuthProvider>
-        <RequestPage id={decodeURIComponent(pathname.slice(9))} />
+        <Suspense fallback={null}><RequestPage id={decodeURIComponent(pathname.slice(9))} /></Suspense>
       </AuthProvider>
     );
   }
   if (pathname.startsWith('/d/')) {
     return (
       <AuthProvider>
-        <Viewer slug={decodeURIComponent(pathname.slice(3))} />
+        <Suspense fallback={null}><Viewer slug={decodeURIComponent(pathname.slice(3))} /></Suspense>
       </AuthProvider>
     );
   }
