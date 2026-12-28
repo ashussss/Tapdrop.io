@@ -12,6 +12,9 @@ what makes the next post go live. It needs the `VERCEL_TOKEN` repository secret.
 - Preview every post locally, including future ones: `BLOG_DRAFTS=1 npm run dev`
 - Build as of another day: `PUBLISH_DATE=2027-01-05 npm run build`
 
+A post can link to one that is still queued: the link shows as plain text until
+that post is live. A link to a post that doesn't exist fails the build.
+
 ## Front matter
 
 ```
