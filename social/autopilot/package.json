@@ -4,7 +4,7 @@
   "type": "module",
   "engines": { "node": "22.x" },
   "scripts": {
-    "postinstall": "node build/prune.js",
+    "postinstall": "node scripts/prune.js",
     "test": "node --test test/autopilot.test.js"
   },
   "dependencies": {
