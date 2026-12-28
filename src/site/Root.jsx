@@ -13,6 +13,7 @@ import { PAGES, LEGAL } from './content.js';
 import { FeaturePage, FeaturesHub } from './features/FeaturePage.jsx';
 import { featureFor } from './features/data.js';
 import { applyHead } from './seo.js';
+import { trackPage } from '../lib/analytics.js';
 
 const Studio = lazy(() => import('../legacy/Studio.jsx'));
 
@@ -61,6 +62,12 @@ export function Shell({ pathname, query }) {
 export default function Root() {
   const { pathname, query } = usePath();
   useEffect(() => { applyHead(pathname); }, [pathname]);
+  useEffect(() => {
+    const send = () => trackPage(pathname);
+    send();
+    window.addEventListener('td-cookies-changed', send);
+    return () => window.removeEventListener('td-cookies-changed', send);
+  }, [pathname]);
   useEffect(() => {
     const id = window.location.hash.slice(1);
     if (id) setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 50);
