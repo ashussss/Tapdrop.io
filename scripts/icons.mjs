@@ -32,7 +32,7 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
 <text x="80" y="395" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="84" fill="#C6FF00">Fix it later.</text>
 <text x="80" y="480" font-family="Arial, sans-serif" font-size="32" fill="#a1a1aa">Swap the file. The link stays the same.</text>
 <rect x="80" y="530" width="560" height="56" rx="28" fill="#131316" stroke="#26262c"/>
-<text x="110" y="567" font-family="Courier New, monospace" font-size="26" fill="#C6FF00">tapdrop.io/d/your-file</text>
+<text x="110" y="567" font-family="Courier New, monospace" font-size="26" fill="#C6FF00">tapdrop.me/d/your-file</text>
 <g transform="translate(860 170)"><rect width="260" height="330" rx="28" fill="#131316" stroke="#26262c" stroke-width="2"/><rect x="30" y="34" width="200" height="200" rx="16" fill="#fff"/>
 ${Array.from({ length: 100 }, (_, i) => { const x = i % 10, y = Math.floor(i / 10); const on = ((x * 7 + y * 13 + x * y) % 3 === 0) || (x < 3 && y < 3) || (x > 6 && y < 3) || (x < 3 && y > 6); return on ? `<rect x="${42 + x * 17.6}" y="${46 + y * 17.6}" width="16" height="16" rx="3" fill="#0A0A0C"/>` : ''; }).join('')}
 <rect x="30" y="256" width="200" height="44" rx="22" fill="#C6FF00"/><text x="130" y="285" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="20" fill="#0A0A0C">Link is live</text></g>
