@@ -116,6 +116,10 @@ export function Footer() {
           </div>
         ))}
       </div>
+      <div className="mx-auto max-w-6xl px-4 pb-10 flex flex-wrap items-center gap-4">
+        <a href="https://fazier.com/launches/tapdrop.me" target="_blank" rel="noopener"><img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=light" width="120" alt="Fazier badge" /></a>
+        <a href="https://fazier.com/launches/tapdrop.me" target="_blank" rel="noopener"><img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=featured&theme=light" width="250" alt="Fazier badge" /></a>
+      </div>
       <div className="border-t border-line">
         <div className="mx-auto max-w-6xl px-4 py-5 flex flex-wrap gap-4 justify-between text-xs text-zinc-500">
           <span>© {new Date().getFullYear()} {BRAND}. Send once. Fix forever.</span>
