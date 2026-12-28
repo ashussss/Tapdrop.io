@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>TapDrop</title>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<header>
+  <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1.5C16 1.5 5 13.2 5 20.2a11 11 0 0 0 22 0C27 13.2 16 1.5 16 1.5Z" fill="#C6FF00"/><path d="M9.6 20.6a6.4 6.4 0 0 0 12.8 0" fill="none" stroke="#0A0A0C" stroke-width="2.1" stroke-linecap="round"/><circle cx="16" cy="18.4" r="3.1" fill="#0A0A0C"/><circle cx="20.6" cy="11.2" r="1.25" fill="#0A0A0C" opacity=".85"/></svg>
+  <span class="word">tap<b>drop</b></span>
+</header>
+
+<main>
+  <form id="make">
+    <label id="drop" class="drop">
+      <input id="pick" type="file" multiple>
+      <strong>Drop a file here</strong>
+      <span>or <u>choose one</u>, or paste it</span>
+    </label>
+    <button type="button" id="shot" class="ghost wide">Screenshot this page</button>
+    <ul id="files" hidden></ul>
+
+    <fieldset id="options" hidden>
+      <label class="field"><span>Link name (optional)</span>
+        <span class="slug"><i>tapdrop.me/d/</i><input id="name" autocomplete="off" spellcheck="false" maxlength="48" placeholder="my-file"></span></label>
+      <label class="field"><span>Password (optional)</span>
+        <input id="password" type="password" autocomplete="new-password" placeholder="None"></label>
+      <div class="pair">
+        <label class="field"><span>Link expires</span>
+          <select id="expiry"><option value="0">Never</option><option value="3600000">In 1 hour</option><option value="86400000">In 1 day</option><option value="604800000">In 7 days</option><option value="2592000000">In 30 days</option></select></label>
+        <label class="field"><span>Downloads</span>
+          <select id="limit"><option value="0">No limit</option><option value="1">Just once</option></select></label>
+      </div>
+    </fieldset>
+
+    <p id="error" role="alert" hidden></p>
+    <div id="progress" hidden><div class="bar"><div id="fill"></div></div><p id="pct" role="status"></p></div>
+    <button id="go" class="lime wide" hidden>Make my link</button>
+    <p id="notice" class="small">Files you add are uploaded to TapDrop when you press “Make my link”. Anyone with the link can open them. <a href="https://tapdrop.me/privacy" target="_blank">Privacy</a></p>
+  </form>
+
+  <section id="result" hidden>
+    <h1>Your link is ready</h1>
+    <canvas id="qr" role="img" aria-label="QR code for your link"></canvas>
+    <a id="url" target="_blank"></a>
+    <button id="copy" class="lime wide">Copy link</button>
+    <div class="pair"><button id="saveqr" class="ghost">Save QR code</button><button id="again" class="ghost">New link</button></div>
+    <p id="kept" class="small"></p>
+  </section>
+
+  <section id="recent" hidden>
+    <div class="head"><h2>Your recent links</h2><button id="clear" class="text">Clear list</button></div>
+    <ul id="list"></ul>
+  </section>
+</main>
+
+<footer>Need to swap a file later, or send more than 25 MB? <a href="https://tapdrop.me/#upload" target="_blank">Sign in on tapdrop.me</a></footer>
+<script src="panel.js"></script>
+</body>
+</html>

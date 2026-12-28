@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "TapDrop: File to Link & QR Code",
+  "short_name": "TapDrop",
+  "version": "1.0.0",
+  "description": "Turn any file, picture or screenshot into a link and QR code. Add a password, an expiry, or a one-time download. No account needed.",
+  "homepage_url": "https://tapdrop.me",
+  "minimum_chrome_version": "116",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": {
+    "default_title": "Make a TapDrop link",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png" }
+  },
+  "background": { "service_worker": "background.js" },
+  "side_panel": { "default_path": "panel.html" },
+  "permissions": ["sidePanel", "contextMenus", "activeTab", "storage"],
+  "host_permissions": ["__FILES_URL__/*"]
+}

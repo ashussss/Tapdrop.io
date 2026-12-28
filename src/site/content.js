@@ -162,6 +162,7 @@ export const LEGAL = {
     ['What we collect', 'Your email address when you sign up, the files you upload, link settings, and basic open counts (number and time of opens). We do not sell personal data.'],
     ['How we use it', 'To store and deliver your files, to show you analytics for your own links, to keep the service secure and to contact you about your account.'],
     ['Website analytics', 'If you allow it in the cookie banner, Google Analytics tells us which public pages are visited, roughly where visitors are and what device they use. It does not see your files or the addresses of your links.'],
+    ['Chrome extension', 'The TapDrop extension uploads only the files, pictures or screenshots you add to it, and only when you press Make my link, along with the link settings you choose. It takes a screenshot only when you ask for one. It does not collect your browsing history. The list of your recent links is kept in your own browser and you can clear it.'],
     ['Viewers', 'People opening a link are counted as an open. We do not ask viewers for accounts or personal details.'],
     ['Storage', 'Files are stored with our cloud infrastructure provider. Deleting a link deletes its files.'],
     ['Your rights', `You can export or delete your data at any time. Write to ${SUPPORT_EMAIL}.`]
