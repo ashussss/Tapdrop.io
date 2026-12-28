@@ -141,7 +141,7 @@ export function CookieBanner() {
     return () => window.removeEventListener('td-cookie-settings', on);
   }, []);
   if (!show) return null;
-  const set = (v) => { localStorage.setItem('td_cookies', v); setShow(false); };
+  const set = (v) => { localStorage.setItem('td_cookies', v); setShow(false); window.dispatchEvent(new Event('td-cookies-changed')); };
   return (
     <div className="fixed bottom-4 inset-x-4 md:left-auto md:right-6 md:w-[380px] z-50 rounded-2xl border border-line bg-surface p-5 shadow-2xl">
       <p className="text-sm text-zinc-300">We use essential storage to keep you signed in. Optional analytics only run if you allow them. <Link to="/cookies" className="text-lime underline">Cookie policy</Link></p>

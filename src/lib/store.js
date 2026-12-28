@@ -2,6 +2,7 @@
 // Cloud: metadata in Firestore, bytes in Cloudflare R2 (see cloud.js), so a link opens on every device.
 // Local: IndexedDB, only read for old links that were saved in this browser.
 import * as cloud from './cloud.js';
+import { track } from './analytics.js';
 
 const GB = 1024 ** 3, MB = 1024 ** 2;
 export const FREE_QUOTA = 1 * GB;   // total storage per Free account
@@ -98,6 +99,7 @@ export async function createDrop(files, opts, onProgress = () => {}) {
   }
   const d = await cloud.create(files, { ...opts, slug }, onProgress);
   if (!d.ownerUid) addGuest(slug);
+  track('link_created', { kind: opts.kind || 'file', paid: !!opts.paid });
   return d;
 }
 

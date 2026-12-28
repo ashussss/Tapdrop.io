@@ -161,13 +161,14 @@ export const LEGAL = {
   '/privacy': { title: 'Privacy Policy', body: [
     ['What we collect', 'Your email address when you sign up, the files you upload, link settings, and basic open counts (number and time of opens). We do not sell personal data.'],
     ['How we use it', 'To store and deliver your files, to show you analytics for your own links, to keep the service secure and to contact you about your account.'],
+    ['Website analytics', 'If you allow it in the cookie banner, Google Analytics tells us which public pages are visited, roughly where visitors are and what device they use. It does not see your files or the addresses of your links.'],
     ['Viewers', 'People opening a link are counted as an open. We do not ask viewers for accounts or personal details.'],
     ['Storage', 'Files are stored with our cloud infrastructure provider. Deleting a link deletes its files.'],
     ['Your rights', `You can export or delete your data at any time. Write to ${SUPPORT_EMAIL}.`]
   ] },
   '/cookies': { title: 'Cookie Policy', body: [
     ['Essential storage', 'We use browser storage to keep you signed in, remember your cookie choice and keep links you created as a guest.'],
-    ['Analytics', 'Optional analytics are only enabled if you accept them in the cookie banner.'],
+    ['Analytics', 'If you choose "Allow all" in the cookie banner, we use Google Analytics to count visits to our public pages. It sets cookies whose names start with _ga. It stays off if you choose "Essential only", and it never runs on file, request or secret links.'],
     ['Changing your choice', 'Use the Cookie settings link in the footer to change your choice at any time.']
   ] },
   '/refunds': { title: 'Refund Policy', body: [
