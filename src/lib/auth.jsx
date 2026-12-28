@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { auth } from './firebase.js';
+import { getPlan } from './cloud.js';
 import {
   onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
   signOut, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, sendPasswordResetEmail
@@ -14,19 +15,27 @@ export function AuthProvider({ children }) {
   const [plan, setPlanState] = useState('free');
 
   useEffect(() => {
-    setPlanState(localStorage.getItem('td_plan') || 'free');
     if (!auth) { setReady(true); return; }
     getRedirectResult(auth).catch((e) => sessionStorage.setItem('td_auth_err', authError(e)));
     return onAuthStateChanged(auth, (u) => {
       setUser(u ? { uid: u.uid, email: u.email, name: u.displayName, photo: u.photoURL } : null);
+      setPlanState('free');
       setReady(true);
+      if (u) getPlan(u.uid).then((p) => { if (auth.currentUser?.uid === u.uid) setPlanState(p); });
     });
   }, []);
 
+  const refreshPlan = async () => {
+    const u = auth?.currentUser;
+    if (!u) return 'free';
+    const p = await getPlan(u.uid);
+    if (auth.currentUser?.uid === u.uid) setPlanState(p);
+    return p;
+  };
+
   const value = {
-    user, ready, plan,
+    user, ready, plan, refreshPlan,
     isPro: plan !== 'free',
-    setPlan: (p) => { localStorage.setItem('td_plan', p); setPlanState(p); },
     google: async () => {
       const p = new GoogleAuthProvider();
       p.setCustomParameters({ prompt: 'select_account' });

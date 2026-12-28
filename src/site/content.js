@@ -193,12 +193,13 @@ export const LEGAL = {
     ['Using Tapdrop', 'By uploading files or opening Tapdrop links you agree to these terms. You must be old enough to form a binding contract where you live.'],
     ['Your content', 'You keep ownership of everything you upload. You give Tapdrop the limited permission needed to store your files and show them to people who open your links.'],
     ['What you may not upload', 'Anything illegal, anything that infringes someone else\'s rights, malware, and anything listed in our Acceptable Use Policy. We may remove links that break these rules.'],
-    ['Plans and payment', 'Paid plans renew until cancelled. You can cancel at any time and keep Pro until the end of the period you paid for.'],
+    ['Plans and payment', 'Payments are processed by Dodo Payments, which sells the plan as merchant of record and sends your invoice. Pro renews until cancelled; Lifetime is paid once. You can cancel at any time and keep Pro until the end of the period you paid for.'],
     ['Availability', 'We work hard to keep links online but provide the service as is, without guarantees of uninterrupted availability.'],
     ['Contact', `Questions about these terms: ${SUPPORT_EMAIL}.`]
   ] },
   '/privacy': { title: 'Privacy Policy', body: [
     ['What we collect', 'Your email address when you sign up, the files you upload, link settings, and basic open counts (number and time of opens). We do not sell personal data.'],
+    ['Payments', 'Card and other payment details are entered on the Dodo Payments checkout and are not seen or stored by Tapdrop. We pass Dodo your email address and keep its customer and subscription reference with your account.'],
     ['How we use it', 'To store and deliver your files, to show you analytics for your own links, to keep the service secure and to contact you about your account.'],
     ['Website analytics', 'If you allow it in the cookie banner, Google Analytics tells us which public pages are visited, roughly where visitors are and what device they use. It does not see your files or the addresses of your links.'],
     ['Chrome extension', 'The TapDrop extension uploads only the files, pictures or screenshots you add to it, and only when you press Make my link, along with the link settings you choose. It takes a screenshot only when you ask for one. It does not collect your browsing history. The list of your recent links is kept in your own browser and you can clear it.'],

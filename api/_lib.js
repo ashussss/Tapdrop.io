@@ -30,16 +30,18 @@ export const writeJson = (path, data) =>
   put(path, JSON.stringify(data), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json', cacheControlMaxAge: 60 });
 export const removeBlobs = (urls) => urls.length && del(urls).catch(() => {});
 
-export async function uidFrom(req) {
-  const t = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+// Who sent this Firebase ID token ("Bearer ..."), or null.
+export async function userFrom(authorization) {
+  const t = (authorization || '').replace(/^Bearer\s+/i, '');
   if (!t) return null;
   try {
     const { payload } = await jwtVerify(t, JWKS, { issuer: `https://securetoken.google.com/${FIREBASE_PROJECT}`, audience: FIREBASE_PROJECT });
-    return payload.sub || null;
+    return payload.sub ? { uid: payload.sub, email: payload.email || null, emailVerified: payload.email_verified === true } : null;
   } catch {
     return null;
   }
 }
+export const uidFrom = async (req) => (await userFrom(req.headers.authorization))?.uid || null;
 
 export async function body(req) {
   if (req.body && typeof req.body === 'object') return req.body;
