@@ -39,6 +39,14 @@ export const db = () => {
   return _db;
 };
 
+/** 'free', or the paid plan the owner switched on for this account (see pay.js). */
+export async function getPlan(uid) {
+  try {
+    const d = (await getDoc(doc(db(), 'plans', uid))).data();
+    return d && ['monthly', 'yearly', 'lifetime'].includes(d.plan) && !(d.until && d.until < Date.now()) ? d.plan : 'free';
+  } catch { return 'free'; }
+}
+
 const ALPHA = 'abcdefghjkmnpqrstuvwxyz23456789';
 export const randomKey = (n = 24) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (x) => ALPHA[x % ALPHA.length]).join('');
 
