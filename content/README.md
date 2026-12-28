@@ -28,6 +28,12 @@ coverNote: "One line under the headline on the cover"
 ---
 ```
 
+## Quick answers
+
+End every post with `## Quick answers`: each question in bold on its own line
+(ending in `?`), then one short paragraph. The build turns these into FAQ
+schema and adds them to `llms-full.txt`.
+
 ## Images
 
 `node scripts/blog-images.mjs` draws a cover (`public/blog/<slug>/cover.webp`)

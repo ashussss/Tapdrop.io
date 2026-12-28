@@ -1,150 +1,194 @@
 // Per-route <head> data: title, description, canonical, robots and JSON-LD.
 // Used by the build-time prerenderer and by the client on navigation.
 import {
-  SITE_URL, BRAND, PAGES, STATIC_ROUTES, LEGAL, HOME_FAQ, STEPS, PLANS, FACTS, pageFaq, UPDATED, SUPPORT_EMAIL, questionFor, SECRET
+  SITE_URL, BRAND, PAGES, STATIC_ROUTES, LEGAL, HOME_FAQ, STEPS, PLANS, FACTS, DEFINITION, pageFaq, PRICING_FAQ, FAQ_PAGE, howFor, howTitle, UPDATED, SUPPORT_EMAIL, questionFor, SECRET
 } from './content.js';
 import { FEATURES, FEATURE_PATHS, featureFor, featurePath } from './features/data.js';
 import { POSTS } from 'virtual:blog';
 
+const ref = (id) => ({ '@id': `${SITE_URL}/#${id}` });
+
+// No made-up data here: no ratings, reviews or social profiles until real ones exist.
 const ORG = {
   '@type': 'Organization',
-  '@id': `${SITE_URL}/#org`,
+  ...ref('org'),
   name: BRAND,
-  url: SITE_URL,
-  logo: `${SITE_URL}/icon-512.png`,
+  alternateName: ['TapDrop', 'tapdrop.me'],
+  url: `${SITE_URL}/`,
+  logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon-512.png`, width: 512, height: 512 },
   email: SUPPORT_EMAIL,
-  description: FACTS[0]
+  description: DEFINITION,
+  contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: SUPPORT_EMAIL, url: `${SITE_URL}/contact` }
 };
 
+const offer = (name, price, unit) => ({
+  '@type': 'Offer', name, price: String(price), priceCurrency: 'USD', url: `${SITE_URL}/pricing`,
+  ...(unit ? { priceSpecification: { '@type': 'UnitPriceSpecification', price: String(price), priceCurrency: 'USD', billingDuration: 1, unitCode: unit } } : {})
+});
 const APP = {
-  '@type': 'SoftwareApplication',
-  '@id': `${SITE_URL}/#app`,
+  '@type': 'WebApplication',
+  ...ref('app'),
   name: BRAND,
+  alternateName: 'TapDrop',
   applicationCategory: 'UtilitiesApplication',
-  operatingSystem: 'Web browser',
-  url: SITE_URL,
-  description: 'Send a file as a URL and QR code you can still fix after sending: replace the file and the same URL serves the new one.',
-  publisher: { '@id': `${SITE_URL}/#org` },
-  featureList: ['File to link', 'Photo album links', 'Voice note recording', 'Password protection', 'Link expiry', 'View limits', 'QR codes', 'Open tracking', 'Custom link names', 'Replace file keep link', 'HTML page hosting'],
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript and a modern browser',
+  url: `${SITE_URL}/`,
+  image: `${SITE_URL}/og-image.png`,
+  description: DEFINITION,
+  publisher: ref('org'),
+  featureList: FEATURES.filter((f) => f.status !== 'soon').map((f) => f.h1),
   offers: [
-    { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'USD' },
-    { '@type': 'Offer', name: 'Pro Monthly', price: String(PLANS.monthly.price), priceCurrency: 'USD' },
-    { '@type': 'Offer', name: 'Pro Yearly', price: String(PLANS.yearly.price), priceCurrency: 'USD' },
-    { '@type': 'Offer', name: 'Lifetime', price: String(PLANS.lifetime.price), priceCurrency: 'USD' }
+    offer('Free', 0),
+    offer('Pro Monthly', PLANS.monthly.price, 'MON'),
+    offer('Pro Yearly', PLANS.yearly.price, 'ANN'),
+    offer('Lifetime', PLANS.lifetime.price)
   ]
+};
+
+const VIDEO = {
+  '@type': 'VideoObject',
+  ...ref('video'),
+  name: 'Tapdrop explained in one minute',
+  description: 'How to turn a file into a link, replace the file later, and use one-time links, download limits, time-locks, file requests, secure ZIP, secret messages and UPI sales.',
+  thumbnailUrl: `${SITE_URL}/tapdrop-explainer-poster.jpg`,
+  contentUrl: `${SITE_URL}/tapdrop-explainer.mp4`,
+  uploadDate: '2026-12-27T00:00:00+05:30',
+  duration: 'PT56S',
+  publisher: ref('org')
 };
 
 const faqLd = (items) => ({
   '@type': 'FAQPage',
   mainEntity: items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } }))
 });
-const howTo = (name) => ({
+const howTo = (name, steps) => ({
   '@type': 'HowTo',
   name,
-  totalTime: 'PT1M',
-  step: STEPS.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.t, text: s.d }))
+  step: steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.t, text: s.d }))
 });
 const crumbs = (list) => ({
   '@type': 'BreadcrumbList',
-  itemListElement: list.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE_URL + path }))
+  itemListElement: [['Home', '/'], ...list].map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE_URL + path }))
 });
-const webPage = (path, title, desc) => ({
-  '@type': 'WebPage', '@id': SITE_URL + path, url: SITE_URL + path, name: title, description: desc,
-  dateModified: UPDATED, isPartOf: { '@id': `${SITE_URL}/#website` }, about: { '@id': `${SITE_URL}/#app` }, inLanguage: 'en'
+const itemList = (items) => ({
+  '@type': 'ItemList', itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, url: SITE_URL + path }))
 });
-const WEBSITE = { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, url: SITE_URL, name: BRAND, publisher: { '@id': `${SITE_URL}/#org` } };
+const webPage = (path, title, desc, type = 'WebPage') => ({
+  '@type': type, '@id': SITE_URL + path, url: SITE_URL + path, name: title, description: desc,
+  dateModified: UPDATED, isPartOf: ref('website'), about: ref('app'), inLanguage: 'en'
+});
+const WEBSITE = { '@type': 'WebSite', ...ref('website'), url: `${SITE_URL}/`, name: BRAND, alternateName: ['TapDrop', 'tapdrop.me'], publisher: ref('org'), inLanguage: 'en' };
 
 const hub = { usecase: ['Use cases', '/use-cases'], tool: ['Tools', '/tools'], hosting: ['Tools', '/tools'], compare: ['Compare', '/compare'] };
+const HUB_LISTS = {
+  '/tools': PAGES.filter((p) => p.kind === 'tool' || p.kind === 'hosting'),
+  '/use-cases': PAGES.filter((p) => p.kind === 'usecase'),
+  '/compare': PAGES.filter((p) => p.kind === 'compare')
+};
 
-const AUTHOR = { '@type': 'Person', '@id': `${SITE_URL}/#ashu`, name: 'Ashu', jobTitle: 'Founder', worksFor: { '@id': `${SITE_URL}/#org` }, url: `${SITE_URL}/about` };
+const AUTHOR = { '@type': 'Person', ...ref('ashu'), name: 'Ashu', jobTitle: 'Founder', worksFor: ref('org'), url: `${SITE_URL}/about` };
+
+// Google cuts titles near 60 characters, so the brand is added only when it fits.
+const withBrand = (t) => (new RegExp(BRAND, 'i').test(t) || t.length + BRAND.length + 3 > 60 ? t : `${t} | ${BRAND}`);
+// Whole words, and whole sentences where possible, inside the ~155 characters shown in results.
+function fit(text, max = 155) {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max + 1);
+  const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '));
+  if (end > 90) return cut.slice(0, end + 1);
+  return text.slice(0, max - 1).replace(/[\s,;:]+\S*$/, '') + '…';
+}
 
 export function headFor(path) {
   const feature = featureFor(path);
   if (feature) {
-    const desc = `${feature.hero} ${feature.what}`.slice(0, 155).replace(/\s\S*$/, '') + '…';
+    const desc = fit(`${feature.hero} ${feature.what}`);
     return {
-      title: `${feature.title} | ${BRAND}`,
-      desc,
-      path,
+      title: withBrand(feature.title), desc, path,
       ld: [
         WEBSITE, ORG, webPage(path, feature.title, desc), APP,
-        {
-          '@type': 'HowTo', name: `How to use ${feature.h1.toLowerCase()} on ${BRAND}`, totalTime: 'PT1M',
-          step: feature.steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.t, text: s.d }))
-        },
-        faqLd([{ q: `What is ${feature.h1.toLowerCase()} on ${BRAND}?`, a: feature.what }, ...feature.faq.map(([q, a]) => ({ q, a }))]),
-        crumbs([['Home', '/'], ['Features', '/features'], [feature.nav, path]])
+        howTo(`How to use ${feature.nav.toLowerCase()} on ${BRAND}`, feature.steps),
+        faqLd([{ q: feature.q, a: feature.what }, ...feature.faq.map(([q, a]) => ({ q, a }))]),
+        crumbs([['Features', '/features'], [feature.nav, path]])
       ]
     };
   }
   if (path === '/features') {
-    const title = `${BRAND} Features: Burn Links, Time Locks, File Requests and More`;
-    const desc = `Every ${BRAND} feature explained simply: file to link, burn links, download limits, time-locked files, file requests, passwords, expiry, secure ZIP, UPI paid links and QR codes.`;
-    return {
-      title, desc, path,
-      ld: [WEBSITE, ORG, webPage(path, title, desc), {
-        '@type': 'ItemList', itemListElement: FEATURES.map((f, i) => ({ '@type': 'ListItem', position: i + 1, name: f.h1, url: SITE_URL + featurePath(f) }))
-      }, crumbs([['Home', '/'], ['Features', '/features']])]
-    };
+    const title = `${BRAND} Features: Burn Links, Time Locks and More`;
+    const desc = 'Every Tapdrop feature explained simply: burn links, download limits, time locks, file requests, passwords, expiry, secure ZIP, UPI sales and QR codes.';
+    return { title, desc, path, ld: [WEBSITE, ORG, webPage(path, title, desc, 'CollectionPage'), itemList(FEATURES.map((f) => [f.h1, featurePath(f)])), crumbs([['Features', '/features']])] };
   }
   if (path === '/blog') {
-    const title = `${BRAND} Blog: File Sharing Fixes and Ways to Earn from Your Files`;
+    const title = `${BRAND} Blog: File Sharing Fixes and Selling Files`;
     const desc = 'Fixes for files that are too big, links that expired and access requests, plus practical guides to selling notes, PDFs and photos online.';
     return {
       title, desc, path,
-      ld: [WEBSITE, ORG, { '@type': 'Blog', '@id': `${SITE_URL}/blog#blog`, url: `${SITE_URL}/blog`, name: `${BRAND} Blog`, description: desc, publisher: { '@id': `${SITE_URL}/#org` },
+      ld: [WEBSITE, ORG, { '@type': 'Blog', '@id': `${SITE_URL}/blog#blog`, url: `${SITE_URL}/blog`, name: `${BRAND} Blog`, description: desc, publisher: ref('org'),
         blogPost: POSTS.slice(0, 30).map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: SITE_URL + p.path, datePublished: p.date, image: SITE_URL + p.cover })) },
-        crumbs([['Home', '/'], ['Blog', '/blog']])]
+        crumbs([['Blog', '/blog']])]
     };
   }
   const post = POSTS.find((p) => p.path === path);
   if (post) {
     return {
-      title: `${post.title} | ${BRAND}`,
-      desc: post.description,
+      title: withBrand(post.title),
+      desc: fit(post.description, 160),
       path,
       image: SITE_URL + post.cover,
       type: 'article',
+      published: post.date,
+      modified: post.updated,
       ld: [WEBSITE, ORG, AUTHOR, {
         '@type': 'BlogPosting', '@id': `${SITE_URL}${path}#post`, mainEntityOfPage: SITE_URL + path, headline: post.title, description: post.description,
         image: { '@type': 'ImageObject', url: SITE_URL + post.cover, width: 1200, height: 630 }, datePublished: post.date, dateModified: post.updated,
-        author: { '@id': `${SITE_URL}/#ashu` }, publisher: { '@id': `${SITE_URL}/#org` }, articleSection: post.category, keywords: post.keyword,
+        author: ref('ashu'), publisher: ref('org'), articleSection: post.category, keywords: post.keyword,
         wordCount: post.words, inLanguage: 'en', isPartOf: { '@id': `${SITE_URL}/blog#blog` }
-      }, crumbs([['Home', '/'], ['Blog', '/blog'], [post.h1, path]])]
+      }, ...(post.faq.length ? [faqLd(post.faq)] : []), crumbs([['Blog', '/blog'], [post.h1, path]])]
     };
   }
 
   const page = PAGES.find((p) => p.path === path);
   if (page) {
-    const desc = page.sub.length > 155 ? page.sub.slice(0, 152) + '…' : page.sub;
+    const desc = fit(page.sub);
+    const how = howFor(page);
     return {
-      title: `${page.title} | ${BRAND}`,
-      desc,
-      path,
-      ld: [WEBSITE, ORG, webPage(path, page.title, desc), APP, howTo(questionFor(page)), faqLd([{ q: questionFor(page), a: page.answer }, ...pageFaq(page)]), crumbs([['Home', '/'], hub[page.kind], [page.nav, path]])]
+      title: withBrand(page.title), desc, path,
+      ld: [
+        WEBSITE, ORG, webPage(path, page.title, desc), APP,
+        ...(how ? [howTo(howTitle(page), how)] : []),
+        faqLd([{ q: questionFor(page), a: page.answer }, ...pageFaq(page)]),
+        crumbs([hub[page.kind], [page.nav, path]])
+      ]
     };
   }
   if (LEGAL[path]) {
     const t = LEGAL[path].title;
-    return { title: `${t} | ${BRAND}`, desc: `${BRAND} ${t.toLowerCase()}: ${LEGAL[path].body[0][1]}`.slice(0, 155), path, ld: [WEBSITE, webPage(path, t, t)] };
+    const desc = fit(`${BRAND} ${t.toLowerCase()}: ${LEGAL[path].body.map(([, x]) => x).join(' ')}`);
+    return { title: withBrand(t), desc, path, ld: [WEBSITE, ORG, webPage(path, t, desc), crumbs([[t, path]])] };
   }
   const s = STATIC_ROUTES.find((r) => r.path === path);
   if (s) {
-    const ld = [WEBSITE, ORG, webPage(path, s.title, s.desc)];
-    if (path === '/') ld.push(APP, howTo('How to share a file as a link with Tapdrop'), faqLd(HOME_FAQ));
-    if (path === '/faq') ld.push(faqLd(HOME_FAQ));
-    if (path === '/pricing') ld.push(APP);
+    const type = { '/about': 'AboutPage', '/contact': 'ContactPage' }[path] || (HUB_LISTS[path] ? 'CollectionPage' : 'WebPage');
+    const ld = [WEBSITE, ORG, webPage(path, s.title, s.desc, type)];
+    if (path === '/') ld.push(APP, VIDEO, howTo('How to share a file as a link with Tapdrop', STEPS), faqLd([{ q: 'What is Tapdrop?', a: DEFINITION }, ...HOME_FAQ]));
+    if (path === '/faq') ld.push(faqLd(FAQ_PAGE));
+    if (path === '/pricing') ld.push(APP, faqLd(PRICING_FAQ));
+    if (HUB_LISTS[path]) ld.push(itemList(HUB_LISTS[path].map((p) => [p.nav, p.path])));
     if (path === '/secret') ld.push(
-      { '@type': 'WebApplication', name: 'Tapdrop Send a Secret', url: SITE_URL + path, applicationCategory: 'SecurityApplication', operatingSystem: 'Web browser', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, description: SECRET.desc, publisher: { '@id': `${SITE_URL}/#org` } },
-      { '@type': 'HowTo', name: 'How to send a self-destructing secret message', totalTime: 'PT1M', step: SECRET.steps.map((st, i) => ({ '@type': 'HowToStep', position: i + 1, name: st.t, text: st.d })) },
-      faqLd(SECRET.faq),
-      crumbs([['Home', '/'], ['Send a secret', '/secret']])
+      { '@type': 'WebApplication', name: 'Tapdrop Send a Secret', url: SITE_URL + path, applicationCategory: 'SecurityApplication', operatingSystem: 'Any', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, description: SECRET.desc, publisher: ref('org') },
+      howTo('How to send a self-destructing secret message', SECRET.steps),
+      faqLd(SECRET.faq)
     );
-    if (path === '/about') ld.push({ '@type': 'AboutPage', url: SITE_URL + path, mainEntity: { '@id': `${SITE_URL}/#org` } });
+    if (path !== '/') ld.push(crumbs([[CRUMB[path] || s.title, path]]));
     return { title: s.title, desc: s.desc, path, ld, noindex: s.noindex, image: s.image && SITE_URL + s.image };
   }
-  return { title: `${BRAND}: File to Link in Seconds`, desc: FACTS[0], path, ld: [], noindex: true };
+  return { title: `Page not found | ${BRAND}`, desc: FACTS[0], path, ld: [], noindex: true };
 }
+const CRUMB = {
+  '/pricing': 'Pricing', '/faq': 'FAQ', '/about': 'About', '/contact': 'Contact', '/use-cases': 'Use cases', '/tools': 'Tools',
+  '/secret': 'Send a secret', '/compare': 'Compare', '/docs/developers': 'Developers', '/login': 'Log in', '/signup': 'Sign up'
+};
 
 export function applyHead(path) {
   const h = headFor(path);

@@ -3,16 +3,20 @@ import { Check, ArrowRight, Minus, RefreshCw } from 'lucide-react';
 import UploadWidget from './UploadWidget.jsx';
 import ZipStudio from './ZipStudio.jsx';
 import { HowItWorks } from './Home.jsx';
-import { Section, Faq, PricingCards, FinalCta, Qr } from './ui.jsx';
+import { Section, Faq, PricingCards, FinalCta, Qr, nextAfter } from './ui.jsx';
+import RelatedLinks from './RelatedLinks.jsx';
+import { COMPARE, CHECKED } from './compare.js';
 import { Link, navigate } from '../lib/router.jsx';
 import { useAuth, authError } from '../lib/auth.jsx';
 import {
-  PAGES, CONTROLS, HOME_FAQ, FACTS, LEGAL, USE_CASE_PAGES, TOOL_PAGES, COMPARE_PAGES, pageFaq, SUPPORT_EMAIL, UPDATED, PLANS, questionFor, SITE_URL
+  PAGES, CONTROLS, FACTS, LEGAL, USE_CASE_PAGES, TOOL_PAGES, COMPARE_PAGES, pageFaq, SUPPORT_EMAIL, UPDATED, PLANS, questionFor, howFor, howTitle, SITE_URL, DEFINITION, FIT, PRICING_FAQ, FAQ_PAGE
 } from './content.js';
 
 // ---------- Landing template (tools, use cases, compare, hosting) ----------
 export function Landing({ page }) {
-  const related = PAGES.filter((p) => p.kind === page.kind && p.path !== page.path).slice(0, 6);
+  const siblings = PAGES.filter((p) => p.kind === page.kind || (page.kind === 'hosting' && p.kind === 'tool'));
+  const related = nextAfter(siblings, siblings.findIndex((p) => p.path === page.path), 6);
+  const how = howFor(page);
   return (
     <>
       <section className="relative overflow-hidden">
@@ -53,9 +57,10 @@ export function Landing({ page }) {
         </Section>
       )}
 
-      {page.kind === 'compare' && <CompareTable rival={page.rival} />}
+      {page.kind === 'compare' && <CompareTable rival={page.rival} data={COMPARE[page.path]} />}
 
-      {page.zipTool ? <ZipCompare /> : <HowItWorks />}
+      {how ? <HowItWorks title={howTitle(page)} steps={how} /> : <HowItWorks />}
+      {page.zipTool && <ZipCompare />}
 
       <Section eyebrow="Free plan too" title="The other switches">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -69,7 +74,8 @@ export function Landing({ page }) {
       </Section>
 
       <Section eyebrow="Pricing" title="Pay for space, not for features"><PricingCards compact /></Section>
-      <Faq items={pageFaq(page)} title={`Asked about ${page.nav.toLowerCase()}`} />
+      <Faq items={pageFaq(page)} title={`${page.nav}: questions and answers`} />
+      <RelatedLinks path={page.path} />
 
       {related.length > 0 && (
         <Section eyebrow="Nearby" title="Similar pages">
@@ -124,27 +130,20 @@ function ZipCompare() {
 const hubFor = (k) => (k === 'usecase' ? '/use-cases' : k === 'compare' ? '/compare' : '/tools');
 const hubName = (k) => (k === 'usecase' ? 'Use cases' : k === 'compare' ? 'Compare' : 'Tools');
 
-function CompareTable({ rival }) {
-  const rows = [
-    ['Recipients view in the browser without signing in', true, 'Depends on settings'],
-    ['Password on the free plan', true, 'Varies by plan'],
-    ['Expiry date and max-open limits', true, 'Varies by plan'],
-    ['Open tracking on the free plan', true, 'Varies by plan'],
-    ['QR code generated for every link', true, rival === 'LinkInSeconds'],
-    ['Swap the file, URL and QR unchanged', true, 'Varies'],
-    ['Viewer sees "latest version" stamp after an update', true, false],
-    ['No default expiry timer on free links', true, 'Varies by plan'],
-    ['Your name and email hidden from viewers', true, 'Varies'],
-    ['Record a voice note in the browser', true, rival === 'LinkInSeconds' ? 'Varies' : false]
-  ];
-  const cell = (v) => (v === true ? <Check className="text-lime mx-auto" size={18} /> : v === false ? <Minus className="text-zinc-600 mx-auto" size={18} /> : <span className="text-zinc-400 text-xs">{v}</span>);
+function CompareTable({ rival, data }) {
+  const cell = (v) => (v === true ? <><Check className="text-lime mx-auto" size={18} aria-hidden="true" /><span className="sr-only">Yes</span></> : v === false ? <><Minus className="text-zinc-600 mx-auto" size={18} aria-hidden="true" /><span className="sr-only">No</span></> : v);
   return (
-    <Section eyebrow="Side by side" title={`Tapdrop vs ${rival}`} sub={`${rival} is good at what it was built for. This is about sending a file that may change; check ${rival}'s current plans for exact limits.`}>
+    <Section eyebrow="Side by side" title={`Tapdrop vs ${rival}`}>
       <div className="overflow-x-auto rounded-3xl border border-line">
         <table className="w-full text-sm">
-          <thead className="bg-surface text-zinc-300"><tr><th className="text-left p-4">Feature</th><th className="p-4 text-lime">Tapdrop</th><th className="p-4">{rival}</th></tr></thead>
-          <tbody>{rows.map(([f, a, b]) => <tr key={f} className="border-t border-line"><td className="p-4 text-zinc-200">{f}</td><td className="p-4 text-center">{cell(a)}</td><td className="p-4 text-center">{cell(b)}</td></tr>)}</tbody>
+          <thead className="bg-surface text-zinc-300"><tr><th scope="col" className="text-left p-4">Feature</th><th scope="col" className="p-4 text-lime">Tapdrop</th><th scope="col" className="p-4">{rival}</th></tr></thead>
+          <tbody>{data.rows.map(([f, a, b]) => <tr key={f} className="border-t border-line"><th scope="row" className="p-4 text-left font-normal text-zinc-200">{f}</th><td className="p-4 text-center text-zinc-200">{cell(a)}</td><td className="p-4 text-center text-zinc-400">{cell(b)}</td></tr>)}</tbody>
         </table>
+      </div>
+      <p className="mt-3 text-xs text-zinc-500">Checked {CHECKED}. {rival} details from {data.sources.map(([l, h], i) => <React.Fragment key={h}>{i > 0 && ' and '}<a href={h} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">{l}</a></React.Fragment>)}. Plans change, so check before you decide.</p>
+      <div className="mt-8 grid gap-4 md:grid-cols-2">
+        <div className="rounded-3xl border border-lime/40 bg-lime/[.04] p-6"><h3 className="font-display text-xl font-bold text-white">Choose Tapdrop if</h3><p className="mt-2 text-zinc-300">{data.pickUs}</p></div>
+        <div className="rounded-3xl border border-line bg-surface p-6"><h3 className="font-display text-xl font-bold text-white">Choose {rival} if</h3><p className="mt-2 text-zinc-300">{data.pickThem}</p></div>
       </div>
     </Section>
   );
@@ -168,8 +167,9 @@ export function Hub({ kind }) {
   const title = kind === 'usecase' ? 'Files that change after you send them' : kind === 'compare' ? 'Where Tapdrop is different' : 'Every file type, fixable after sending';
   return (
     <>
-      <Section eyebrow={hubName(kind)} title={title}>
-        <h1 className="sr-only">{title}</h1>
+      <Section>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-lime mb-3">{hubName(kind)}</p>
+        <h1 className="mb-10 max-w-3xl font-display text-4xl md:text-6xl font-extrabold tracking-tight text-white">{title}</h1>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((p) => (
             <Link key={p.path} to={p.path} className="group rounded-3xl border border-line bg-surface p-6 hover:border-lime">
@@ -187,11 +187,6 @@ export function Hub({ kind }) {
 
 // ---------- Pricing ----------
 export function Pricing() {
-  const faq = HOME_FAQ.filter((f) => /cost|die|private|WeTransfer/i.test(f.q)).concat([
-    { q: 'If I stop paying, do my links break?', a: 'No. Links you already sent keep working. New uploads just have to fit inside the Free 1 GB.' },
-    { q: 'How do I stop Pro?', a: 'Turn it off from your account. Pro stays on until the end of the period you paid for.' },
-    { q: 'What if Pro is not for me?', a: 'Write to us within 14 days of your first payment and we refund all of it.' }
-  ]);
   return (
     <>
       <Section className="text-center">
@@ -211,17 +206,16 @@ export function Pricing() {
           </table>
         </div>
       </Section>
-      <Faq items={faq} title="About paying" />
+      <Faq items={PRICING_FAQ} title="About paying" />
     </>
   );
 }
 
 export function FaqPage() {
-  const all = [...HOME_FAQ, ...pageFaq({ faqThing: 'file' }).slice(3)];
   return (
     <>
       <Section className="!pb-0"><h1 className="font-display text-5xl font-extrabold text-white">Questions, answered</h1><p className="mt-3 text-zinc-400">Fixing sent files, privacy, limits and price.</p></Section>
-      <Faq items={all} title="The full list" />
+      <Faq items={FAQ_PAGE} title="The full list" />
       <FinalCta />
     </>
   );
@@ -232,6 +226,7 @@ export function About() {
     <Section>
       <h1 className="font-display text-5xl font-extrabold text-white">About Tapdrop</h1>
       <div className="mt-6 max-w-3xl space-y-5 text-lg text-zinc-300 leading-relaxed">
+        <p className="text-white">{DEFINITION}</p>
         <p>Every file-sharing tool treats "send" as the end. In real life it is the middle: the quote gets revised, the deck gets new numbers, the menu gets new prices, and the link you sent is now wrong.</p>
         <p>Tapdrop is built for that. You send a URL once, and you can keep replacing the file behind it. The person on the other end always lands on the latest version, sees when it was updated, never signs in, and never sees your email.</p>
       </div>
@@ -239,7 +234,15 @@ export function About() {
       <ul className="mt-4 max-w-3xl space-y-2 text-zinc-300">
         {FACTS.map((f) => <li key={f} className="flex gap-2"><Check className="text-lime shrink-0 mt-1" size={16} />{f}</li>)}
       </ul>
-      <p className="mt-8 text-zinc-400">Contact: <a className="text-lime" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></p>
+      <div className="mt-12 grid max-w-5xl gap-6 md:grid-cols-2">
+        {[['When to use Tapdrop', FIT.good, Check, 'text-lime'], ['When something else fits better', FIT.bad, Minus, 'text-zinc-500']].map(([h, list, Icon, tone]) => (
+          <div key={h} className="rounded-3xl border border-line bg-surface p-7">
+            <h2 className="font-display text-2xl font-bold text-white">{h}</h2>
+            <ul className="mt-4 space-y-2 text-zinc-300">{list.map((x) => <li key={x} className="flex gap-2"><Icon className={`${tone} shrink-0 mt-1`} size={16} />{x}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+      <p className="mt-8 text-zinc-400">The official site is {SITE_URL.replace(/^https?:\/\//, '')}. Questions: <a className="text-lime" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></p>
     </Section>
   );
 }

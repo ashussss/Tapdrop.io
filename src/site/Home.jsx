@@ -1,9 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Sparkles, ShieldCheck, Check, Lock, Presentation, Briefcase, GraduationCap, Globe, Images, Link2, Quote, FileStack, RefreshCw, Infinity as InfinityIcon, Volume2 } from 'lucide-react';
 import UploadWidget from './UploadWidget.jsx';
 import { Section, Faq, PricingCards, FinalCta, Qr } from './ui.jsx';
 import { Link } from '../lib/router.jsx';
-import { SITE_URL, CONTROLS, JOBS, STEPS, HOME_FAQ, PAINS } from './content.js';
+import { SITE_URL, CONTROLS, JOBS, STEPS, HOME_FAQ, PAINS, DEFINITION, PAGES } from './content.js';
 
 const FORMATS = ['PDF', 'JPG', 'PNG', 'HEIC', 'MP4', 'MOV', 'MP3', 'WAV', 'DOCX', 'PPTX', 'XLSX', 'CSV', 'JSON', 'HTML', 'ZIP', 'TXT', 'MD', 'WEBP', 'GIF', 'M4A', 'JS', 'PY', 'SVG', 'WEBM'];
 
@@ -12,6 +12,7 @@ export default function Home() {
     <>
       <Hero />
       <FormatStrip />
+      <WhatIsIt />
       <Problems />
       <HowItWorks />
       <Controls />
@@ -59,6 +60,17 @@ function Hero() {
 function ExplainerVideo() {
   const video = useRef(null);
   const [muted, setMuted] = useState(true);
+  // The film is several MB: fetch and play it only once it is on screen.
+  useEffect(() => {
+    const v = video.current;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      v.play().catch(() => {});
+    }, { threshold: 0.25 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
   const playWithSound = () => {
     const v = video.current;
     v.muted = false;
@@ -73,7 +85,7 @@ function ExplainerVideo() {
         className="w-full aspect-video rounded-[22px] bg-ink"
         src="/tapdrop-explainer.mp4"
         poster="/tapdrop-explainer-poster.jpg"
-        autoPlay muted loop playsInline controls preload="metadata"
+        muted loop playsInline controls preload="none"
         onVolumeChange={(e) => setMuted(e.currentTarget.muted)}
         aria-label="TapDrop in one minute, with voice: turn a file into a link, swap the file, one-time links, download limits, time-lock, file requests, secure ZIP, secret messages and selling files on UPI"
       />
@@ -86,6 +98,25 @@ function ExplainerVideo() {
         <span>One-minute tour: one-time links, download limits, time-lock, replace a file on the same link, file requests, secure ZIP, secret messages and selling files on UPI.</span>
       </figcaption>
     </>
+  );
+}
+
+const POPULAR = ['/pdf-to-link', '/image-to-link', '/video-to-link', '/pdf-to-qr-code', '/large-file-transfer', '/password-protected-pdf', '/image-to-url', '/pdf-to-url', '/video-to-url', '/html-hosting', '/secure-zip', '/qr-code-generator'];
+
+function WhatIsIt() {
+  return (
+    <Section className="!pb-0">
+      <div className="rounded-3xl border border-line bg-surface p-7 md:p-9">
+        <h2 className="font-display text-2xl md:text-3xl font-bold text-white">What is Tapdrop?</h2>
+        <p className="mt-3 max-w-3xl text-lg text-zinc-300 leading-relaxed">{DEFINITION}</p>
+        <ul className="mt-6 flex flex-wrap gap-2 text-sm">
+          {POPULAR.map((x) => PAGES.find((p) => p.path === x)).map((p) => (
+            <li key={p.path}><Link to={p.path} className="inline-block rounded-full border border-line px-3.5 py-1.5 text-zinc-300 hover:border-lime hover:text-white">{p.nav}</Link></li>
+          ))}
+          <li><Link to="/features/upi-paid-links" className="inline-block rounded-full border border-line px-3.5 py-1.5 text-zinc-300 hover:border-lime hover:text-white">Sell files with UPI</Link></li>
+        </ul>
+      </div>
+    </Section>
   );
 }
 
@@ -164,11 +195,11 @@ function Jobs() {
   );
 }
 
-export function HowItWorks() {
+export function HowItWorks({ title = 'Send once. Fix forever.', steps = STEPS }) {
   return (
-    <Section eyebrow="The flow" title="Send once. Fix forever.">
+    <Section eyebrow="The flow" title={title}>
       <ol className="grid gap-4 md:grid-cols-3">
-        {STEPS.map((s, i) => (
+        {steps.map((s, i) => (
           <li key={s.t} className="rounded-3xl border border-line bg-surface p-7">
             <span className="grid h-10 w-10 place-items-center rounded-full bg-lime font-display font-extrabold text-ink">{i + 1}</span>
             <h3 className="mt-5 font-display text-xl font-bold text-white">{s.t}</h3>

@@ -7,9 +7,9 @@ import { pathToFileURL } from 'url';
 
 const dist = resolve('dist');
 const ssr = await import(pathToFileURL(resolve('dist-ssr/entry-server.js')).href);
-const { render, headFor, ALL_PATHS, POSTS, content, features } = ssr;
+const { render, headFor, ALL_PATHS, POSTS, content, features, compare } = ssr;
 const { FEATURES, featurePath } = features;
-const { SITE_URL, BRAND, FACTS, PAGES, LEGAL, STATIC_ROUTES, HOME_FAQ, PLANS, STEPS, UPDATED, SUPPORT_EMAIL, pageFaq, questionFor, SECRET } = content;
+const { SITE_URL, BRAND, FACTS, PAGES, LEGAL, STATIC_ROUTES, HOME_FAQ, PLANS, STEPS, UPDATED, SUPPORT_EMAIL, pageFaq, howFor, questionFor, SECRET, DEFINITION, FIT, COMPARE, CHECKED } = { ...content, ...compare };
 
 const template = readFileSync(resolve(dist, 'index.html'), 'utf8').replaceAll('https://tapdrop.me', SITE_URL);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -27,6 +27,7 @@ function page(path, html, head) {
     .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`);
   if (head.image) out = out.replace(/(<meta property="og:image" content=")[^"]*/, `$1${head.image}`).replace(/(<meta name="twitter:image" content=")[^"]*/, `$1${head.image}`).replace(/(<meta property="og:image:alt" content=")[^"]*/, `$1${esc(head.title)}`);
   if (head.type) out = out.replace(/(<meta property="og:type" content=")[^"]*/, `$1${head.type}`);
+  if (head.published) out = out.replace('</head>', `    <meta property="article:published_time" content="${head.published}" />\n    <meta property="article:modified_time" content="${head.modified}" />\n    <meta property="article:author" content="${SITE_URL}/about" />\n  </head>`);
   if (path === '/blog' || path.startsWith('/blog/')) out = out.replace('</head>', `    <link rel="alternate" type="application/rss+xml" title="${BRAND} Blog" href="${SITE_URL}/blog/rss.xml" />\n  </head>`);
   if (head.noindex) out = out.replace(/(<meta name="robots" content=")[^"]*/, '$1noindex, follow');
   const ld = head.ld?.length ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': head.ld }).replace(/</g, '\\u003c')}</script>` : '';
@@ -36,6 +37,9 @@ function page(path, html, head) {
 // App shell (viewer, dashboard, studio, 404) — no prerendered content, not indexable.
 const shell = template.replace('<!--head-ld-->', '').replace(/(<meta name="robots" content=")[^"]*/, '$1noindex, nofollow').replace('<!--app-html-->', '');
 writeFileSync(resolve(dist, 'app.html'), shell);
+// Vercel serves 404.html with a real 404 status for addresses that match nothing.
+const missing = '/page-not-found';
+writeFileSync(resolve(dist, '404.html'), page(missing, render(missing), headFor(missing)).replace(/\s*<link rel="canonical"[^>]*>/, '').replace(` data-prerendered="${missing}"`, ''));
 
 for (const path of ALL_PATHS) {
   const html = render(path);
@@ -83,43 +87,64 @@ ${POSTS.slice(0, 50).map((p) => `  <item>
 console.log(`blog: ${POSTS.length} published posts`);
 
 // ---------- robots.txt (search + AI crawlers welcome; private links blocked) ----------
-const bots = ['Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'anthropic-ai', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot', 'Applebot-Extended', 'DuckDuckBot', 'YandexBot', 'CCBot', 'Meta-ExternalAgent', 'Amazonbot', 'cohere-ai', 'MistralAI-User'];
-writeFileSync(resolve(dist, 'robots.txt'), `# Tapdrop robots.txt — public pages are open to search engines and AI assistants.
-# Shared file links (/d/*) are private to whoever holds them and are never indexed.
-${bots.map((b) => `User-agent: ${b}\nAllow: /\nDisallow: /d/\nDisallow: /secret/\nDisallow: /dashboard\n`).join('\n')}
-User-agent: *
+// A crawler obeys only the group that names it, so named bots share one group with the same rules.
+const bots = ['Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot', 'Applebot-Extended', 'DuckDuckBot', 'DuckAssistBot', 'YandexBot', 'CCBot', 'Meta-ExternalAgent', 'Amazonbot', 'cohere-ai', 'MistralAI-User'];
+const rules = `Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 Disallow: /d/
+Disallow: /request/
 Disallow: /secret/
 Disallow: /dashboard
-Disallow: /studio
-Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Disallow: /studio`;
+writeFileSync(resolve(dist, 'robots.txt'), `# Tapdrop robots.txt: public pages are open to search engines and AI assistants.
+# Shared file links (/d/*) are private to whoever holds them and are never indexed.
+${bots.map((b) => `User-agent: ${b}`).join('\n')}
+${rules}
+
+User-agent: *
+${rules}
 
 Sitemap: ${SITE_URL}/sitemap.xml
 `);
 
-// ---------- llms.txt / llms-full.txt (GEO) ----------
+// ---------- llms.txt / llms-full.txt ----------
+// Format: https://llmstxt.org. Google Search ignores these files; other assistants and agents may read them.
 const toolPages = PAGES.filter((p) => p.kind === 'tool' || p.kind === 'hosting');
-const linkList = (list) => list.map((p) => `- [${p.h1}](${SITE_URL}${p.path}): ${p.sub}`).join('\n');
+const linkList = (list) => list.map((p) => `- [${p.nav}](${SITE_URL}${p.path}): ${p.sub}`).join('\n');
+const bullets = (list) => list.map((x) => `- ${x}`).join('\n');
+const pricing = `- Free: $0, no card. 1 GB of space, files up to 100 MB each.
+- Pro: $${PLANS.monthly.price} a month or $${PLANS.yearly.price} a year. 10 GB of space, files up to 100 MB each.
+- Lifetime: $${PLANS.lifetime.price} paid once. Everything in Pro.
+- Without an account: up to 25 MB a link.`;
+const intro = `> ${DEFINITION}
+
+Tapdrop (also written TapDrop) is at ${SITE_URL}. Contact: ${SUPPORT_EMAIL}. Last updated: ${UPDATED}.`;
+
+
 writeFileSync(resolve(dist, 'llms.txt'), `# ${BRAND}
 
-> ${BRAND} is a web app for sending a file as a URL and QR code that can still be corrected after it has been sent: replace the file and the same URL serves the new version, with a "latest version" stamp for the viewer. Viewers never sign in or see the sender's email, and links have no default expiry. Passwords, end dates, open caps, QR codes and open counts are on every plan, Free included.
+${intro}
 
 Key facts:
-${FACTS.map((f) => `- ${f}`).join('\n')}
+${bullets(FACTS)}
 
-Pricing (USD): Free $0 (1 GB storage). Pro $${PLANS.monthly.price}/month or $${PLANS.yearly.price}/year ($${PLANS.yearly.perMonth}/month), 10 GB storage, 100 MB per file. Lifetime $${PLANS.lifetime.price} one-time.
-Website: ${SITE_URL}
-Contact: ${SUPPORT_EMAIL}
-Last updated: ${UPDATED}
+Pricing (USD):
+${pricing}
+
+Good fit:
+${bullets(FIT.good)}
+
+Not a good fit:
+${bullets(FIT.bad)}
 
 ## Core pages
 - [Home](${SITE_URL}/): Upload a file, voice note or photo album and get a link.
 - [Pricing](${SITE_URL}/pricing): Free, Pro and Lifetime plans.
 - [FAQ](${SITE_URL}/faq): Privacy, expiry, file types, limits.
-- [About](${SITE_URL}/about): What Tapdrop is and who it is for.
-- [Send a Secret](${SITE_URL}/secret): Free self-destructing message links. Encrypted in the browser (AES-256-GCM), opened once, then deleted. No sign-up.
-- [For developers and AI assistants](${SITE_URL}/docs/developers)
+- [About](${SITE_URL}/about): What Tapdrop is, when to use it and when not to.
+- [Security](${SITE_URL}/security): How links, passwords and files are protected.
+- [Full reference](${SITE_URL}/llms-full.txt): Every page's answers, steps and comparisons in one text file.
+- [Developers and AI assistants](${SITE_URL}/docs/developers): Sharing files made by scripts and assistants. API and MCP server are in private beta.
 
 ## Features
 ${FEATURES.map((f) => `- [${f.h1}](${SITE_URL}${featurePath(f)})${f.status === 'soon' ? ' (coming soon)' : ''}: ${f.hero}`).join('\n')}
@@ -137,55 +162,85 @@ ${linkList(PAGES.filter((p) => p.kind === 'compare'))}
 ${POSTS.map((p) => `- [${p.title}](${SITE_URL}${p.path}): ${p.description}`).join('\n')}
 
 ## Optional
-- [Full content for LLMs](${SITE_URL}/llms-full.txt)
-- [Terms](${SITE_URL}/terms), [Privacy](${SITE_URL}/privacy), [Security](${SITE_URL}/security)
+- [Terms](${SITE_URL}/terms): Terms of service.
+- [Privacy](${SITE_URL}/privacy): What is collected and why.
+- [Refunds](${SITE_URL}/refunds): 14-day refund on the first payment.
 `);
 
 const qa = (list) => list.map((f) => `### ${f.q}\n${f.a}`).join('\n\n');
+const steps = (list) => list.map((s, i) => `${i + 1}. ${s.t}: ${s.d}`).join('\n');
+const say = (v) => (v === true ? 'Yes' : v === false ? 'No' : v);
+const table = (p) => {
+  const c = COMPARE[p.path];
+  return `Checked ${CHECKED}. Sources: ${c.sources.map(([l, h]) => `[${l}](${h})`).join(', ')}.
+
+| Feature | Tapdrop | ${p.rival} |
+| --- | --- | --- |
+${c.rows.map((r) => `| ${r.map(say).join(' | ')} |`).join('\n')}
+
+- Choose Tapdrop if ${c.pickUs}
+- Choose ${p.rival} if ${c.pickThem}`;
+};
+// The shared questions are the same on many pages, so only the page's own ones are repeated here.
+const ownFaq = (p) => p.faq || p.extraFaq || [];
+
 writeFileSync(resolve(dist, 'llms-full.txt'), `# ${BRAND}: full reference
 
-${FACTS.join('\n')}
+${intro}
+
+## Key facts
+${bullets(FACTS)}
+
+## Good fit
+${bullets(FIT.good)}
+
+## Not a good fit
+${bullets(FIT.bad)}
 
 ## How it works
-${STEPS.map((s, i) => `${i + 1}. ${s.t}: ${s.d}`).join('\n')}
+${steps(STEPS)}
 
-## Pricing
-- Free: $0, no card, 1 GB of storage, all sharing controls.
-- Pro Monthly: $${PLANS.monthly.price}/month, unlimited links, 10 GB storage, files up to 100 MB, HTML page hosting.
-- Pro Yearly: $${PLANS.yearly.price}/year (about $${PLANS.yearly.perMonth}/month), same as Pro Monthly.
-- Lifetime: $${PLANS.lifetime.price} once, everything in Pro.
+## Pricing (USD)
+${pricing}
 
 ## Frequently asked questions
 ${qa(HOME_FAQ)}
 
-## Send a Secret (${SITE_URL}/secret)
-${SECRET.desc}
-
-${SECRET.steps.map((s, i) => `${i + 1}. ${s.t}: ${s.d}`).join('\n')}
-
-${qa(SECRET.faq)}
-
 ${FEATURES.map((f) => `## Feature: ${f.h1}${f.status === 'soon' ? ' (coming soon)' : ''}
 URL: ${SITE_URL}${featurePath(f)}
+
+### ${f.q}
 ${f.what}
 
 Who it is for: ${f.audience.join(', ')}.
 
-How it works:
-${f.steps.map((s, i) => `${i + 1}. ${s.t}: ${s.d}`).join('\n')}
+${steps(f.steps)}
 
 ${f.faq.map(([q, a]) => `### ${q}\n${a}`).join('\n\n')}`).join('\n\n')}
 
-${PAGES.map((p) => `## ${p.h1}
+## Send a Secret
+URL: ${SITE_URL}/secret
+${SECRET.desc}
+
+${steps(SECRET.steps)}
+
+${qa(SECRET.faq)}
+
+${PAGES.map((p) => [`## ${p.nav}: ${p.h1}
 URL: ${SITE_URL}${p.path}
 ${p.sub}
 
 ### ${questionFor(p)}
-${p.answer}
+${p.answer}`, howFor(p) && steps(howFor(p)), p.kind === 'compare' && table(p), ownFaq(p).length && qa(ownFaq(p))].filter(Boolean).join('\n\n')).join('\n\n')}
 
-Highlights: ${p.points.join('; ')}.
+# Blog: quick answers
 
-${qa(pageFaq(p))}`).join('\n\n')}
+${POSTS.filter((p) => p.faq.length).map((p) => `## ${p.title}
+URL: ${SITE_URL}${p.path}
+Published: ${p.date}
+${p.description}
+
+${qa(p.faq)}`).join('\n\n')}
 `);
 
 // ---------- web manifest ----------
