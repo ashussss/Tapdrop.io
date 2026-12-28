@@ -6,7 +6,8 @@ import { fmtInr, fmtPrice, cleanPrice, validUpi, split, orderCode, savedSeller, 
 import { Link, navigate } from '../lib/router.jsx';
 import UploadWidget from './UploadWidget.jsx';
 import ReceivedFiles from './ReceivedFiles.jsx';
-import Upgrade from './Upgrade.jsx';
+import Upgrade, { PaymentReturn, BillingButton } from './Upgrade.jsx';
+import { CARD_CHECKOUT, PAID_PLANS } from '../lib/pay.js';
 import { Qr, fmtBytes } from './ui.jsx';
 
 const ago = (t) => {
@@ -23,6 +24,7 @@ export default function Dashboard({ query }) {
   const [drops, setDrops] = useState(null);
   const [showNew, setShowNew] = useState(false);
   const wanted = query.get('plan');
+  const paid = query.get('paid'); // back from checkout
   const load = () => listMyDrops(user, setDrops).then(setDrops);
   useEffect(() => { if (ready) load(); }, [ready, user]);
 
@@ -37,12 +39,14 @@ export default function Dashboard({ query }) {
           <p className="text-zinc-400 text-sm mt-1">{user ? `Signed in as ${user.email}` : 'Links made in this browser. Sign in to see them on any device.'}</p>
         </div>
         <div className="flex gap-2">
+          {CARD_CHECKOUT && user && plan !== 'free' && <BillingButton />}
           <button onClick={() => setShowNew(!showNew)} className="btn-lime"><Plus size={16} />New link</button>
           {user ? <button onClick={() => logout().then(() => navigate('/'))} className="btn-ghost"><LogOut size={16} />Log out</button> : <Link to="/login" className="btn-ghost">Log in</Link>}
         </div>
       </div>
 
-      {ready && plan === 'free' && wanted && <Upgrade wanted={wanted} user={user} />}
+      {ready && wanted && (plan === 'free' || (wanted === 'lifetime' && plan !== 'lifetime')) && <Upgrade wanted={wanted} user={user} />}
+      {ready && user && PAID_PLANS.includes(paid) && <PaymentReturn paid={paid} status={query.get('status')} />}
 
       <div className="mt-6 grid gap-3 sm:grid-cols-4">
         {[['Links', drops?.length ?? '–'], ['Total opens', totalViews], ['Storage used', fmtBytes(used)], ['Plan', plan === 'free' ? 'Free · 1 GB' : 'Pro · 10 GB']].map(([l, v]) => (

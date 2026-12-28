@@ -51,7 +51,7 @@ service cloud.firestore {
         || (d.currency == 'USD' && d.price <= 500);
     }
 
-    // Paid plans. Added by hand in the console after a payment is checked; never from the site.
+    // Paid plans. Written by the Dodo Payments webhook (server), or by hand in the console; never from the site.
     match /plans/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
       allow list, write: if false;

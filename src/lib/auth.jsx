@@ -25,8 +25,16 @@ export function AuthProvider({ children }) {
     });
   }, []);
 
+  const refreshPlan = async () => {
+    const u = auth?.currentUser;
+    if (!u) return 'free';
+    const p = await getPlan(u.uid);
+    if (auth.currentUser?.uid === u.uid) setPlanState(p);
+    return p;
+  };
+
   const value = {
-    user, ready, plan,
+    user, ready, plan, refreshPlan,
     isPro: plan !== 'free',
     google: async () => {
       const p = new GoogleAuthProvider();

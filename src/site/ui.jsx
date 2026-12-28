@@ -4,6 +4,7 @@ import { ChevronDown, Menu, X, Download, Check } from 'lucide-react';
 import { Link } from '../lib/router.jsx';
 import FooterTools from './FooterTools.jsx';
 import { useAuth } from '../lib/auth.jsx';
+import { startCheckout, CARD_CHECKOUT } from '../lib/pay.js';
 import { FOOTER, PLANS, BRAND, SUPPORT_EMAIL, TOOL_PAGES, USE_CASE_PAGES, SITE_URL } from './content.js';
 
 // ---------- Logo: a drop whose centre is a fingertip tap with a ripple ----------
@@ -215,6 +216,26 @@ export function Qr({ value, size = 180, download }) {
   );
 }
 
+// Signed in with checkout on: straight to Dodo. Otherwise sign up first, or see the plan on the dashboard.
+function BuyButton({ plan, className, children }) {
+  const { user, plan: current } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const canBuy = current === 'free' || (plan === 'lifetime' && current !== 'lifetime');
+  if (!CARD_CHECKOUT || !user || !canBuy) {
+    return <Link to={user ? `/dashboard?plan=${plan}` : `/signup?plan=${plan}`} className={className}>{children}</Link>;
+  }
+  return (
+    <>
+      <button disabled={busy} className={className} onClick={async () => {
+        setBusy(true); setErr('');
+        try { await startCheckout(plan); } catch (e) { setErr(e.message); setBusy(false); }
+      }}>{busy ? 'Opening checkout…' : children}</button>
+      {err && <p className="mt-2 text-xs text-red-400">{err}</p>}
+    </>
+  );
+}
+
 export function PricingCards({ compact = false }) {
   const [yearly, setYearly] = useState(true);
   const pro = yearly ? PLANS.yearly : PLANS.monthly;
@@ -246,7 +267,7 @@ export function PricingCards({ compact = false }) {
           <ul className="mt-6 space-y-2.5 text-sm text-zinc-300 flex-1">
             {['10 GB of space', 'As many links as fit', 'Files up to 100 MB', 'HTML pages', 'All of Free'].map(tick)}
           </ul>
-          <Link to={`/signup?plan=${yearly ? 'yearly' : 'monthly'}`} className="btn-lime mt-8 w-full">Get Pro</Link>
+          <BuyButton plan={yearly ? 'yearly' : 'monthly'} className="btn-lime mt-8 w-full">Get Pro</BuyButton>
         </div>
         <div className="rounded-3xl border border-line bg-surface p-7 flex flex-col">
           <h3 className="font-display text-xl font-bold text-white">Lifetime</h3>
@@ -256,7 +277,7 @@ export function PricingCards({ compact = false }) {
           <ul className="mt-6 space-y-2.5 text-sm text-zinc-300 flex-1">
             {['All of Pro', 'Never renews', 'New features first'].map(tick)}
           </ul>
-          <Link to="/signup?plan=lifetime" className="btn-ghost mt-8 w-full">Get Lifetime</Link>
+          <BuyButton plan="lifetime" className="btn-ghost mt-8 w-full">Get Lifetime</BuyButton>
         </div>
       </div>
       {!compact && <p className="text-center text-xs text-zinc-500 mt-6">Prices in USD. 14-day refund on your first payment.</p>}
