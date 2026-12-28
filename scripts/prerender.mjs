@@ -11,7 +11,7 @@ const { render, headFor, ALL_PATHS, POSTS, content, features } = ssr;
 const { FEATURES, featurePath } = features;
 const { SITE_URL, BRAND, FACTS, PAGES, LEGAL, STATIC_ROUTES, HOME_FAQ, PLANS, STEPS, UPDATED, SUPPORT_EMAIL, pageFaq, questionFor, SECRET } = content;
 
-const template = readFileSync(resolve(dist, 'index.html'), 'utf8').replaceAll('https://tapdrop-dusky.vercel.app', SITE_URL);
+const template = readFileSync(resolve(dist, 'index.html'), 'utf8').replaceAll('https://tapdrop.me', SITE_URL);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 function page(path, html, head) {

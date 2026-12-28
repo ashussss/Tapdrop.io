@@ -80,7 +80,7 @@ function visual(p, qrSvg) {
       return `<div style="display:flex;align-items:center;gap:22px">
         <div style="width:170px;height:210px;border-radius:24px;background:#C6FF00;display:grid;place-items:center;transform:rotate(-6deg);box-shadow:0 30px 70px -20px #000">${icon.file}<p style="position:absolute;bottom:20px;font-weight:800;color:#0A0A0C;font-size:22px">.PDF</p></div>
         <svg width="70" height="30" viewBox="0 0 70 30"><path d="M2 15h60M50 4l12 11-12 11" fill="none" stroke="#C6FF00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <div class="card" style="padding:22px 24px;display:flex;gap:12px;align-items:center">${icon.link}<span style="font-size:22px;font-weight:700">tapdrop.io/d/<span class="lime">menu</span></span></div>
+        <div class="card" style="padding:22px 24px;display:flex;gap:12px;align-items:center">${icon.link}<span style="font-size:22px;font-weight:700">tapdrop.me/d/<span class="lime">menu</span></span></div>
       </div>`;
     case 'audio':
       return `<div class="card" style="width:470px;padding:32px">
@@ -193,7 +193,7 @@ const ILLUSTRATIONS = {
   'voice-note-link': () => panel(`<div style="display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center;height:100%">
       <div><p class="chip"><span class="dot"></span>Voice note as a link</p><h2 class="d" style="font-size:50px;font-weight:800;margin-top:22px;line-height:1.05">Record once. Anyone can listen.</h2><p style="font-size:22px;color:#a1a1aa;margin-top:18px;line-height:1.5">The listener taps the link and it plays in the browser. WhatsApp, email, iMessage, Slack: it doesn't matter.</p></div>
       <div style="display:flex;justify-content:center"><div style="width:340px;border-radius:44px;border:10px solid #1e1e24;background:#0f0f12;padding:30px 24px;box-shadow:0 40px 90px -30px #000">
-        <p style="font-size:16px;color:#71717a;font-weight:600">tapdrop.io/d/</p><p style="font-size:22px;font-weight:800">directions-to-shop</p>
+        <p style="font-size:16px;color:#71717a;font-weight:600">tapdrop.me/d/</p><p style="font-size:22px;font-weight:800">directions-to-shop</p>
         <div style="margin-top:26px;border-radius:24px;background:#18181c;padding:22px"><div style="display:flex;align-items:center;gap:4px;height:70px">${Array.from({ length: 26 }, (_, i) => `<i style="flex:1;border-radius:3px;height:${20 + Math.round(Math.abs(Math.sin(i * 1.3)) * 75)}%;background:${i < 9 ? '#C6FF00' : '#33333b'}"></i>`).join('')}</div>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-top:20px"><div style="width:60px;height:60px;border-radius:50%;background:#C6FF00;display:grid;place-items:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="#0A0A0C"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></div><span style="font-weight:700;color:#a1a1aa;font-size:18px">3:12 / 12:48</span></div></div>
         <p style="margin-top:20px;font-size:15px;color:#71717a;text-align:center">No app · no account</p></div></div></div>`),
@@ -225,7 +225,7 @@ function readPosts() {
   });
 }
 
-const qrSvg = await QRCode.toString('https://tapdrop.io/d/riya-and-arjun', { type: 'svg', margin: 0, color: { dark: '#0A0A0C', light: '#ffffff00' } });
+const qrSvg = await QRCode.toString('https://tapdrop.me/d/riya-and-arjun', { type: 'svg', margin: 0, color: { dark: '#0A0A0C', light: '#ffffff00' } });
 const browser = await playwright.chromium.launch();
 const page = await browser.newPage({ deviceScaleFactor: 1 });
 

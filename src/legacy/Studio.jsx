@@ -68,7 +68,7 @@ const DEFAULT_PAYMENT_CONFIG = {
   upiId: 'creator@upi',
   upiName: 'TapDrop Creator',
   paypalHandle: 'https://paypal.me/tapdrop',
-  paypalEmail: 'payments@tapdrop.io'
+  paypalEmail: 'hello@tapdrop.me'
 };
 
 const CURRENCIES = {
@@ -165,7 +165,7 @@ function buildInitialDrops() {
   const now = Date.now();
   const sampleKitId = 'drop-sample-kit';
   const sampleKitUrl = createSampleBlobUrl(
-    'Welcome to TapDrop (tapdrop.io)!\n\nThis sample file demonstrates instant file delivery & paid drops.\nCreator tip: Combine instant drops with password protection and paid unlocks to monetize client handoffs, presets, and code bundles.'
+    'Welcome to TapDrop (tapdrop.me)!\n\nThis sample file demonstrates instant file delivery & paid drops.\nCreator tip: Combine instant drops with password protection and paid unlocks to monetize client handoffs, presets, and code bundles.'
   );
   FILE_MEMORY_STORE.set(sampleKitId, {
     url: sampleKitUrl,
@@ -243,7 +243,7 @@ function TapDropLogo({ onClick, size = 'md' }) {
           Tap<span className="text-[#C6FF00]">Drop</span>
         </span>
         <span className="block text-[10px] font-bold text-zinc-500 tracking-wider uppercase">
-          tapdrop.io
+          tapdrop.me
         </span>
       </div>
     </button>

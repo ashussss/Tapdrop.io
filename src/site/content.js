@@ -2,12 +2,12 @@
 // sitemap and llms.txt are generated from the same source as the UI.
 import { FEATURES, featurePath } from './features/data.js';
 
-// Set VITE_SITE_URL in Vercel (e.g. https://tapdrop.io) when the custom domain is live.
-export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://tapdrop-dusky.vercel.app').replace(/\/$/, '');
+// Set VITE_SITE_URL in Vercel to override the domain, e.g. for a preview.
+export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://tapdrop.me').replace(/\/$/, '');
 export const BRAND = 'Tapdrop';
 export const TAGLINE = 'The file link you can still fix after you send it.';
 export const UPDATED = '2026-12-21';
-export const SUPPORT_EMAIL = 'hello@tapdrop.io';
+export const SUPPORT_EMAIL = 'hello@tapdrop.me';
 
 export const PLANS = {
   free: { name: 'Free', price: 0, storage: '1 GB', perFile: '100 MB' },
@@ -45,7 +45,7 @@ export const PAINS = [
 ];
 
 export const CONTROLS = [
-  { id: 'name', title: 'Pick the words in the URL', d: 'Replace the random code with something people can read out loud, like /d/acme-quote.', demo: 'tapdrop.io/d/acme-quote' },
+  { id: 'name', title: 'Pick the words in the URL', d: 'Replace the random code with something people can read out loud, like /d/acme-quote.', demo: 'tapdrop.me/d/acme-quote' },
   { id: 'password', title: 'Password gate', d: 'No password, no file. Everyone else stops at a lock screen.', demo: '••••••••' },
   { id: 'expiry', title: 'End date or open cap', d: 'Shut it off on a date you choose, or after a set number of opens. Your call, not ours.', demo: 'Ends 31 Dec · max 25 opens' },
   { id: 'qr', title: 'QR that survives updates', d: 'Every URL gets a QR. Because the file can be swapped, the printed code never goes stale.', demo: 'QR ready to download' },

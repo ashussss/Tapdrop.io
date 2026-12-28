@@ -156,7 +156,7 @@ function TrackerTool() {
   const check = async (e) => {
     e.preventDefault();
     const slug = slugFromInput(v);
-    if (slug.length < 3) { setState({ status: 'error', msg: 'Paste a Tapdrop link like tapdrop.io/d/your-name.' }); return; }
+    if (slug.length < 3) { setState({ status: 'error', msg: 'Paste a Tapdrop link like tapdrop.me/d/your-name.' }); return; }
     setState({ status: 'loading' });
     try {
       const r = await dropStats(slug);
