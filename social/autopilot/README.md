@@ -34,3 +34,5 @@ Facts or prices changed on the site? Change `lib/facts.js` and `data/bank.json` 
 `npm test` runs the checks. `node test/out.mjs stills` and `node test/out.mjs film` render the ready posts into `out/`.
 
 Pinterest: connect it on /api/connect with the account that owns the TapDrop board. Pins go to the board named TapDrop (or PINTEREST_BOARD_ID).
+
+The LinkedIn company Page is posted through Buffer when BUFFER_API_KEY is set (free plan; connect the Page in Buffer).

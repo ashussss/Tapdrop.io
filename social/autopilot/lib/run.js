@@ -27,7 +27,7 @@ export async function run({ slot, live = false, now = Date.now(), log = console.
   if (!live) return { ...result, dry: true, media };
   const title = post.tag || post.title, personal = process.env.LINKEDIN_PERSONAL !== '0';
   const jobs = [
-    s.on.linkedin && ['linkedin', () => io.linkedin(s, post.linkedin, media, title)],
+    process.env.BUFFER_API_KEY ? ['linkedin', () => io.bufferPage(post.linkedin, media)] : s.on.linkedin && ['linkedin', () => io.linkedin(s, post.linkedin, media, title)],
     s.on.linkedin && personal && ['linkedin_personal', async () => io.linkedin(s, post.linkedin, media, title, (await io.person(s)).urn)],
     s.on.facebook && ['facebook', () => io.facebook(s, post.facebook, media)],
     s.on.pinterest && ['pinterest', () => io.pinterest(s, post.facebook, media, title)]
