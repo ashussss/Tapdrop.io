@@ -47,7 +47,17 @@ jobs:
         if: steps.check.outputs.go == '1'
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          # Naming the project here skips `vercel link`, which needs wider rights.
+          VERCEL_ORG_ID: team_zs5Vi8nCcazQpFezmVJL4vgI
+          VERCEL_PROJECT_ID: prj_opHZMQMZBY7wePi8z4b9XVlJVpKY
         run: |
           if [ -z "$VERCEL_TOKEN" ]; then echo "::error::Add the VERCEL_TOKEN repository secret first."; exit 1; fi
-          npx --yes vercel@latest link --yes --project tapdrop --scope tap-drop1 --token "$VERCEL_TOKEN"
-          npx --yes vercel@latest deploy --prod --yes --scope tap-drop1 --token "$VERCEL_TOKEN"
+          api() { curl -s -o /tmp/r.json -w '%{http_code}' -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com$1"; }
+          PROJECT=$(api "/v9/projects/$VERCEL_PROJECT_ID?teamId=$VERCEL_ORG_ID")
+          if [ "$PROJECT" != "200" ]; then
+            USER=$(api /v2/user); TEAM=$(api "/v2/teams/$VERCEL_ORG_ID")
+            LIST=$(api "/v9/projects?teamId=$VERCEL_ORG_ID&limit=100"); SEEN=$(jq -r '[.projects[].name] | join(", ")' /tmp/r.json || echo '?')
+            echo "::error::VERCEL_TOKEN can't open project tapdrop (project $PROJECT, account $USER, team $TEAM, list $LIST : $SEEN). Create it again with scope: team TapDrop, all projects."
+            exit 1
+          fi
+          npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"

@@ -36,7 +36,9 @@ function frontMatter(raw, file) {
 
 const slugify = (s) => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-function toHtml(body) {
+// `live` holds the slugs in this build, `known` every slug in the folder. A link to a post that is still queued
+// renders as plain text, and becomes a link in the build that publishes the post.
+function toHtml(body, live, known, file) {
   const toc = [];
   const md = new Marked({ gfm: true });
   md.use({
@@ -53,6 +55,11 @@ function toHtml(body) {
       },
       link({ href, title, tokens }) {
         const text = this.parser.parseInline(tokens);
+        const post = href.match(/^\/blog\/([a-z0-9-]+)\/?(?:[#?].*)?$/);
+        if (post && !live.has(post[1])) {
+          if (!known.has(post[1])) throw new Error(`${file}: links to a post that does not exist: ${href}`);
+          return text;
+        }
         const ext = /^https?:/.test(href) && !href.includes('tapdrop');
         return `<a href="${href}"${title ? ` title="${title}"` : ''}${ext ? ' target="_blank" rel="noopener"' : ''}>${text}</a>`;
       }
@@ -75,14 +82,19 @@ function quickAnswers(body) {
 export function loadPosts({ all = false, asOf = process.env.PUBLISH_DATE || today() } = {}) {
   if (!existsSync(DIR)) return [];
   const showAll = all || process.env.BLOG_DRAFTS === '1';
-  return readdirSync(DIR)
+  const files = readdirSync(DIR)
     .filter((f) => f.endsWith('.md'))
     .map((f) => {
-      const raw = readFileSync(resolve(DIR, f), 'utf8');
-      const { data, body } = frontMatter(raw, f);
-      const slug = data.slug || f.replace(/\.md$/, '');
+      const { data, body } = frontMatter(readFileSync(resolve(DIR, f), 'utf8'), f);
       for (const k of ['title', 'description', 'date', 'category']) if (!data[k]) throw new Error(`${f}: missing ${k}`);
-      const { html, toc } = toHtml(body);
+      return { f, data, body, slug: data.slug || f.replace(/\.md$/, '') };
+    });
+  const published = files.filter(({ data }) => showAll || data.date <= asOf);
+  const live = new Set(published.map(({ slug }) => slug));
+  const known = new Set(files.map(({ slug }) => slug));
+  return published
+    .map(({ f, data, body, slug }) => {
+      const { html, toc } = toHtml(body, live, known, f);
       const words = body.split(/\s+/).filter(Boolean).length;
       return {
         slug,
@@ -104,7 +116,6 @@ export function loadPosts({ all = false, asOf = process.env.PUBLISH_DATE || toda
         html
       };
     })
-    .filter((p) => showAll || p.date <= asOf)
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.slug.localeCompare(b.slug)));
 }
 
