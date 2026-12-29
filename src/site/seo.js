@@ -183,6 +183,8 @@ export function headFor(path) {
     if (path !== '/') ld.push(crumbs([[CRUMB[path] || s.title, path]]));
     return { title: s.title, desc: s.desc, path, ld, noindex: s.noindex, image: s.image && SITE_URL + s.image };
   }
+  if (path === '/dashboard') return { title: `My links | ${BRAND}`, desc: 'Manage your Tapdrop links.', path, ld: [], noindex: true };
+  if (path === '/studio') return { title: `${BRAND} Studio`, desc: FACTS[0], path, ld: [], noindex: true };
   return { title: `Page not found | ${BRAND}`, desc: FACTS[0], path, ld: [], noindex: true };
 }
 const CRUMB = {
