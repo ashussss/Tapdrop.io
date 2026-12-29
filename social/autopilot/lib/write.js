@@ -6,7 +6,7 @@ import { check } from './check.js';
 import { heat } from './trends.js';
 
 export const PLAY = JSON.parse(readFileSync(new URL('../data/play.json', import.meta.url)));
-export const BANK = [...JSON.parse(readFileSync(new URL('../data/bank.json', import.meta.url))), ...PLAY]; // PLAY: hand-written know and fun posts
+export const BANK = [...JSON.parse(readFileSync(new URL('../data/bank.json', import.meta.url))), ...PLAY, ...JSON.parse(readFileSync(new URL('../data/sell.json', import.meta.url)))]; // PLAY: hand-written know and fun posts; sell.json: sales and FOMO
 const MODELS = (process.env.GROQ_MODELS || 'openai/gpt-oss-120b,openai/gpt-oss-20b,qwen/qwen3.8-27b').split(',');
 
 const SHAPES = {
@@ -27,7 +27,15 @@ const BRIEF = {
   fun: `THIS POST IS FOR FUN. It is not an advert. A small joke or a "that is so me" moment from office, college or family life with files: names like final final v3, the wrong attachment, the 40 photo family dump, the menu QR that opens last year's prices. Make it playful: a quiz, this or that, a tiny story or a list people want to tag a friend in. No facts or statistics. Do not pitch Tapdrop and put no link in the captions. End each caption with a question people can answer in one line.`
 };
 
-export function prompt(format, source, topics, recent, kind = 'promo') {
+// The one post a day that is about Tapdrop takes turns between these.
+export const ANGLES = ['marketing', 'sales', 'fomo'];
+const ANGLE = {
+  marketing: 'ANGLE: marketing. Show one thing Tapdrop does through a situation people know.',
+  sales: 'ANGLE: sales. Ask the reader to act: start on the Free plan, or say plainly what Pro or Lifetime costs, using only the prices in FACTS. No discounts, offers or deadlines.',
+  fomo: 'ANGLE: fear of missing out, honestly. Show the real moment the reader regrets not having a link they can fix: the old price still in an inbox, the printed code that cannot change. Never invent scarcity, deadlines, countdowns, user counts or that others are already using it.'
+};
+
+export function prompt(format, source, topics, recent, kind = 'promo', angle = 'marketing') {
   const topic = source?.topic || topics.find((t) => PAGES[t]) || 'product';
   let out = `You write social posts for Tapdrop. Reply with one JSON object and nothing else.
 
@@ -41,7 +49,7 @@ Never describe what another company's product does beyond the words of the headl
 
 FORMAT: ${SHAPES[format]}
 ${format === 'video' ? VIDEO_HELP : ''}
-${kind === 'promo' ? `Page to link in both captions, on its own line, exactly this one URL: ${PAGES[topic]}` : `${BRIEF[kind]}${kind === 'know' ? `\nKNOWLEDGE:\n${[...KNOWLEDGE, ...KNOW.map((k) => k.fact)].map((f) => `- ${f}`).join('\n')}` : ''}\nThis overrides anything above or below about linking or bringing in Tapdrop.${source ? ' The source link still goes in the linkedin text.' : ''}`}
+${kind === 'promo' ? `${ANGLE[angle]}\nPage to link in both captions, on its own line, exactly this one URL: ${PAGES[topic]}` : `${BRIEF[kind]}${kind === 'know' ? `\nKNOWLEDGE:\n${[...KNOWLEDGE, ...KNOW.map((k) => k.fact)].map((f) => `- ${f}`).join('\n')}` : ''}\nThis overrides anything above or below about linking or bringing in Tapdrop.${source ? ' The source link still goes in the linkedin text.' : ''}`}
 
 STYLE
 - Plain English a ten year old can read. Short sentences. Specific, warm, a little dry. No hype, no hashtags, no emoji, no long dashes.
@@ -70,12 +78,14 @@ async function ask(text) {
 
 const said = (text, recent) => { const k = text.split('\n')[0].toLowerCase().slice(0, 60); return recent.some((r) => r.toLowerCase().includes(k)); };
 
-export function fromBank(formats, items, recent, seed, kind = 'promo', bank = BANK) {
+export function fromBank(formats, items, recent, seed, kind = 'promo', bank = BANK, angle = ANGLES[seed % 3]) {
   const h = heat(items);
   const shaped = bank.filter((b) => formats.includes(b.format));
-  const same = shaped.filter((b) => (b.kind || 'promo') === kind), fits = same.length ? same : shaped;
+  const ofKind = shaped.filter((b) => (b.kind || 'promo') === kind), fits = ofKind.length ? ofKind : shaped;
   const pool = fits.filter((b) => !said(b.facebook, recent) && !said(b.linkedin, recent));
-  const from = pool.length ? pool : fits;
+  // Today's angle first; another unused angle beats repeating a post.
+  const angled = kind === 'promo' ? pool.filter((b) => (b.angle || 'marketing') === angle) : [];
+  const from = angled.length ? angled : pool.length ? pool : fits;
   const n = from.length;
   return from.map((b, i) => ({ b, s: Math.min(6, h[b.topic] || 0) + ((i * 7 + seed * 5) % n) / n * 5 })).sort((a, b) => b.s - a.s)[0].b;
 }
@@ -87,7 +97,7 @@ export async function write({ formats, items, recent, seed, kind = 'promo', ask:
   if (process.env.GROQ_API_KEY || call !== ask) {
     const fresh = items.filter((x) => !recent.some((r) => r.includes(x.url)));
     for (const source of [...(kind === 'fun' ? [] : fresh.slice(0, 3)), null]) {
-      let text = prompt(format, source, Object.keys(heat(items)).concat('product'), recent, kind);
+      let text = prompt(format, source, Object.keys(heat(items)).concat('product'), recent, kind, ANGLES[seed % 3]);
       for (let i = 0; i < 2; i++) {
         try {
           const p = await call(text);

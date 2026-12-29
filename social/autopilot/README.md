@@ -56,3 +56,5 @@ Pinterest is search, so it does not get the Facebook caption as is. `lib/pintere
 `/api/tiktok` puts one video a day on @tapdropme, at 9:30 to 10:30 PM IST (`lib/tiktok.js`), through Buffer. Composio's TikTok app is not audited by TikTok, so it can only post privately. Same videos as YouTube Shorts, ready ones first, then new ones. Buffer's sent posts are the memory. `/api/tiktok?key=SETUP_KEY` shows what is next, `&live=1` posts it.
 
 TikTok is in a second Buffer account, whose API key is `BUFFER_API_KEY_2`. Channels of both accounts are used. Instagram is posted directly through Composio (`instagram` in `lib/publish.js`) once it is connected on `/api/connect`; before that it goes through Buffer.
+
+The daily Tapdrop post takes turns: marketing, sales, FOMO (data/sell.json holds the ready sales and FOMO posts).

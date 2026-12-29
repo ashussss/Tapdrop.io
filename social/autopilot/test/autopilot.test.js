@@ -230,3 +230,9 @@ test('buffer: two accounts, each channel keeps to its own key, and one broken ke
     broken = true; assert.equal((await channels()).length, 1);
   } finally { globalThis.fetch = real; delete process.env.BUFFER_API_KEY; delete process.env.BUFFER_API_KEY_2; }
 });
+test('selling posts take turns: marketing, sales, fomo, each with a ready post for every picture and video slot', async () => {
+  for (const angle of ['sales', 'fomo']) for (const format of ['card', 'video', 'list', 'steps', 'carousel']) assert.ok(BANK.some((p) => p.angle === angle && p.format === format), `${angle} ${format}`);
+  const dead = async () => { throw new Error('m: HTTP 429'); };
+  for (const [seed, angle] of [[0, 'marketing'], [1, 'sales'], [2, 'fomo']]) { const { post } = await write({ formats: ['video'], items: [], recent: [], seed, ask: dead }); assert.equal(post.angle || 'marketing', angle); }
+  assert.match(prompt('card', null, [], [], 'promo', 'fomo'), /Never invent scarcity/);
+});

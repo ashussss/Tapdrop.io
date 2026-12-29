@@ -1,0 +1,261 @@
+[
+ {
+  "kind": "promo",
+  "angle": "sales",
+  "format": "card",
+  "topic": "creators",
+  "linkedin": "Paying every month for simple file links adds up.\n\nTapdrop Lifetime is $49 once, with 10 GB of space. The Free plan stays free if that is all you need.\n\nStart free and upgrade only when you fill it.\n\nhttps://tapdrop.me/pricing",
+  "facebook": "Tired of one more monthly bill? Lifetime is $49, once. Or start free.\n\nhttps://tapdrop.me/pricing",
+  "id": "sales-card",
+  "title": "$49 once. No monthly bill.",
+  "sub": "10 GB of space. Start free and upgrade when you need it.",
+  "sheet": null
+ },
+ {
+  "kind": "promo",
+  "angle": "sales",
+  "format": "list",
+  "topic": "creators",
+  "linkedin": "Which plan fits you? Here it is on one screen.\n\nMost people should start on Free. Passwords, end dates, open counts and QR codes are all included there.\n\nhttps://tapdrop.me/pricing",
+  "facebook": "Free, Pro or Lifetime? Pick in ten seconds.\n\nhttps://tapdrop.me/pricing",
+  "id": "sales-list",
+  "title": "Pick your plan",
+  "sub": "Start free. No card needed.",
+  "rows": [
+   {
+    "left": "Just trying it",
+    "right": "Free, $0"
+   },
+   {
+    "left": "Month by month",
+    "right": "$4 a month"
+   },
+   {
+    "left": "Paying yearly",
+    "right": "$29 a year"
+   },
+   {
+    "left": "Pay once, done",
+    "right": "$49"
+   }
+  ]
+ },
+ {
+  "kind": "promo",
+  "angle": "sales",
+  "format": "steps",
+  "topic": "product",
+  "linkedin": "Your first link takes about as long as attaching a file to an email.\n\nNo card, and the person opening it never signs up.\n\nhttps://tapdrop.me",
+  "facebook": "Your first link is free. Three steps and you are done.\n\nhttps://tapdrop.me",
+  "id": "sales-steps",
+  "title": "Your first link, free",
+  "steps": [
+   {
+    "title": "Drop a file",
+    "text": "Up to 100 MB on the Free plan."
+   },
+   {
+    "title": "Copy the link",
+    "text": "You also get a QR code."
+   },
+   {
+    "title": "Send it",
+    "text": "Fix the file later without a new link."
+   }
+  ]
+ },
+ {
+  "kind": "promo",
+  "angle": "sales",
+  "format": "carousel",
+  "topic": "freelance",
+  "linkedin": "What you get before paying a rupee or a dollar.\n\nUse it for your next proposal and see.\n\nhttps://tapdrop.me/proposal-tracking",
+  "facebook": "Everything here is on the Free plan. See what you get.\n\nhttps://tapdrop.me/proposal-tracking",
+  "id": "sales-carousel",
+  "title": "What Free gives you",
+  "slides": [
+   {
+    "title": "1 GB of space",
+    "text": "Files up to 100 MB each, no card needed."
+   },
+   {
+    "title": "Passwords and end dates",
+    "text": "Choose who gets in and for how long."
+   },
+   {
+    "title": "Open counts",
+    "text": "See how many times your link was opened."
+   },
+   {
+    "title": "Swap the file",
+    "text": "The same link and QR code open the new version."
+   }
+  ],
+  "end": "Start free today."
+ },
+ {
+  "kind": "promo",
+  "angle": "sales",
+  "format": "video",
+  "topic": "creators",
+  "linkedin": "One payment instead of a monthly bill.\n\nTapdrop Lifetime is $49 once. You can start on Free first.\n\nhttps://tapdrop.me/pricing",
+  "facebook": "Start free. Stay forever for $49, once.\n\nhttps://tapdrop.me/pricing",
+  "id": "sales-video",
+  "tag": "Start free.",
+  "scenes": [
+   {
+    "say": "Another monthly bill?",
+    "title": "Another monthly bill?",
+    "show": "big",
+    "text": "Again?"
+   },
+   {
+    "say": "Start on the Free plan. No card.",
+    "title": "Start free.",
+    "show": "big",
+    "text": "$0"
+   },
+   {
+    "say": "Need more room? Pay once.",
+    "title": "Pay once.",
+    "show": "big",
+    "text": "$49"
+   },
+   {
+    "say": "Same link, new file, any time.",
+    "title": "Keep your links.",
+    "show": "link",
+    "slug": "my-portfolio"
+   }
+  ]
+ },
+ {
+  "kind": "promo",
+  "angle": "fomo",
+  "format": "card",
+  "topic": "freelance",
+  "linkedin": "Right now someone may be reading your old price.\n\nThe file in their inbox cannot change. A link can: swap the file and they see the new one.\n\nhttps://tapdrop.me/proposal-tracking",
+  "facebook": "Somebody is reading your old version right now. Want to fix that?\n\nhttps://tapdrop.me/proposal-tracking",
+  "id": "fomo-card",
+  "title": "They still have the old one.",
+  "sub": "An attachment cannot change. A link can.",
+  "sheet": {
+   "name": "quote.pdf",
+   "old": "$1,200",
+   "new": "$1,450"
+  }
+ },
+ {
+  "kind": "promo",
+  "angle": "fomo",
+  "format": "list",
+  "topic": "qr",
+  "linkedin": "Printed codes are where people feel it most. The menu changes, the print does not.\n\nPut a link behind the code before you print, not after.\n\nhttps://tapdrop.me/menu-qr-code",
+  "facebook": "Printing this week? Read this before you do.\n\nhttps://tapdrop.me/menu-qr-code",
+  "id": "fomo-list",
+  "title": "Before you hit print",
+  "sub": "The regret is always after.",
+  "rows": [
+   {
+    "left": "Price goes up next month",
+    "right": "Reprint?"
+   },
+   {
+    "left": "One dish is sold out",
+    "right": "Reprint?"
+   },
+   {
+    "left": "Typo on the poster",
+    "right": "Reprint?"
+   },
+   {
+    "left": "Tapdrop code, new file",
+    "right": "Same code"
+   }
+  ]
+ },
+ {
+  "kind": "promo",
+  "angle": "fomo",
+  "format": "steps",
+  "topic": "jobs",
+  "linkedin": "The job you want may open your resume weeks after you sent it.\n\nMake sure what they open is still your best one.\n\nhttps://tapdrop.me/resume-link",
+  "facebook": "Will the recruiter see your latest resume, or the one from before your new skill?\n\nhttps://tapdrop.me/resume-link",
+  "id": "fomo-steps",
+  "title": "Your resume, opened later",
+  "steps": [
+   {
+    "title": "You send it",
+    "text": "It is your best version that day."
+   },
+   {
+    "title": "You improve it",
+    "text": "New project, new skill, fixed typo."
+   },
+   {
+    "title": "They open the link",
+    "text": "With Tapdrop they get the new one."
+   }
+  ]
+ },
+ {
+  "kind": "promo",
+  "angle": "fomo",
+  "format": "carousel",
+  "topic": "file-sharing",
+  "linkedin": "Three moments you only notice after the file has gone.\n\nWhich one have you lived through?\n\nhttps://tapdrop.me",
+  "facebook": "The sinking feeling after pressing send. Which one got you?\n\nhttps://tapdrop.me",
+  "id": "fomo-carousel",
+  "title": "The second after Send",
+  "slides": [
+   {
+    "title": "Wrong file",
+    "text": "It is already in their inbox."
+   },
+   {
+    "title": "Old price",
+    "text": "They are about to say yes to it."
+   },
+   {
+    "title": "Forwarded",
+    "text": "Now five people have the wrong one."
+   }
+  ],
+  "end": "Send a link you can fix."
+ },
+ {
+  "kind": "promo",
+  "angle": "fomo",
+  "format": "video",
+  "topic": "photos",
+  "linkedin": "Everyone at the event has photos. A week later nobody can find them.\n\nOne link and one QR code, made before the day, collects the view in one place.\n\nhttps://tapdrop.me/client-photo-proofs",
+  "facebook": "Planning an event? Make the photo link before, not after.\n\nhttps://tapdrop.me/client-photo-proofs",
+  "id": "fomo-video",
+  "tag": "Make the link first.",
+  "scenes": [
+   {
+    "say": "The event was great.",
+    "title": "Great event.",
+    "show": "big",
+    "text": "Wow"
+   },
+   {
+    "say": "A week later, where are the photos?",
+    "title": "Where are the photos?",
+    "show": "big",
+    "text": "???"
+   },
+   {
+    "say": "Put the photos behind one link.",
+    "title": "One link.",
+    "show": "link",
+    "slug": "our-event"
+   },
+   {
+    "say": "Share the QR code. Add more later.",
+    "title": "Share the code.",
+    "show": "qr"
+   }
+  ]
+ }
+]
