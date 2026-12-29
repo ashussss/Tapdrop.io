@@ -13,7 +13,7 @@ export async function run({ slot, live = false, now = Date.now(), log = console.
   const day = Math.floor((now + IST) / DAY), seed = day; let s = null, past = [];
   if (live) {
     s = await io.open(); const on = await s.connected(), off = Object.keys(on).filter((k) => !on[k]);
-    if (off.length === 2) throw new Error('LinkedIn and Facebook are not connected');
+    if (off.length === Object.keys(on).length) throw new Error('no account is connected');
     if (off.length) log(`not connected: ${off.join(', ')}`);
     if (on.facebook) past = await io.recent(s).catch((e) => { log(e.message); return []; });
     if (past.some((p) => p.at > now - 36e5)) return { skipped: 'something was posted in the last hour' }; // Vercel can fire a cron twice
@@ -29,7 +29,8 @@ export async function run({ slot, live = false, now = Date.now(), log = console.
   const jobs = [
     s.on.linkedin && ['linkedin', () => io.linkedin(s, post.linkedin, media, title)],
     s.on.linkedin && personal && ['linkedin_personal', async () => io.linkedin(s, post.linkedin, media, title, (await io.person(s)).urn)],
-    s.on.facebook && ['facebook', () => io.facebook(s, post.facebook, media)]
+    s.on.facebook && ['facebook', () => io.facebook(s, post.facebook, media)],
+    s.on.pinterest && ['pinterest', () => io.pinterest(s, post.facebook, media, title)]
   ].filter(Boolean);
   const done = await Promise.allSettled(jobs.map(([, f]) => f()));
   result.posted = Object.fromEntries(jobs.map(([k], i) => [k, done[i].status === 'fulfilled' ? 'ok' : `failed: ${done[i].reason.message}`]));

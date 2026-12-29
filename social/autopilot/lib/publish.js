@@ -15,10 +15,10 @@ async function api(path, body, method = body ? 'POST' : 'GET') {
 
 export async function open() {
   // instant:false keeps every call on our own sign-ins, never on Composio's paid shared accounts
-  const { session_id: id } = await api('/tool_router/session', { user_id: USER, toolkits: { enable: ['linkedin', 'facebook'] }, instant: false });
+  const { session_id: id } = await api('/tool_router/session', { user_id: USER, toolkits: { enable: ['linkedin', 'facebook', 'pinterest'] }, instant: false });
   const base = `/tool_router/session/${id}`;
   return {
-    async connected() { const { items } = await api(`${base}/toolkits`); return Object.fromEntries(['linkedin', 'facebook'].map((s) => [s, items.find((i) => i.slug === s)?.connected_account?.status === 'ACTIVE'])); },
+    async connected() { const { items } = await api(`${base}/toolkits`); return Object.fromEntries(['linkedin', 'facebook', 'pinterest'].map((s) => [s, items.find((i) => i.slug === s)?.connected_account?.status === 'ACTIVE'])); },
     async connect(toolkit, callback_url) { return (await api(`${base}/link`, { toolkit, callback_url })).redirect_url; },
     async tool(tool_slug, args) {
       const r = await api(`${base}/execute`, { tool_slug, arguments: args });
@@ -93,4 +93,35 @@ export async function linkedin(s, text, media, title, author = LINKEDIN_ORG) {
     await wait(4000);
   }
   return (await s.linkedin('POST', 'posts', { author, commentary: text, visibility: 'PUBLIC', distribution: { feedDistribution: 'MAIN_FEED', targetEntities: [], thirdPartyDistributionChannels: [] }, content: { media: { title, id: value.video } }, lifecycleState: 'PUBLISHED', isReshareDisabledByAuthor: false })).headers;
+}
+
+// The TapDrop board on whoever signed in to Pinterest.
+export async function boardId(s) {
+  const d = await s.tool('PINTEREST_LIST_BOARDS', { page_size: 250 });
+  const list = [d?.items, d?.data?.items, d?.response_data?.items].find(Array.isArray) || [];
+  const board = list.find((b) => String(b.id) === process.env.PINTEREST_BOARD_ID) || list.find((b) => /^tap ?drop$/i.test(b.name || ''));
+  if (!board) throw new Error(`no TapDrop board on this Pinterest sign-in (it has: ${list.map((b) => b.name).join(', ') || 'none'})`);
+  return String(board.id);
+}
+
+export async function pinterest(s, text, media, title) {
+  const link = text.match(/https:\/\/tapdrop\.me[^\s]*/)?.[0] || 'https://tapdrop.me';
+  const pin = { board_id: await boardId(s), title: String(title).slice(0, 100), description: text.slice(0, 800), link };
+  if (media.mp4) {
+    const up = await s.tool('PINTEREST_REGISTER_MEDIA', {}), m = up?.media_id ? up : up.data;
+    const form = new FormData();
+    for (const [k, v] of Object.entries(m.upload_parameters)) form.append(k, v);
+    form.append('file', new Blob([media.mp4], { type: 'video/mp4' }), 'tapdrop.mp4');
+    const r = await fetch(m.upload_url, { method: 'POST', body: form, signal: AbortSignal.timeout(90000) });
+    if (!r.ok) throw new Error(`Pinterest video upload: HTTP ${r.status}`);
+    for (let i = 0; i < 20; i++) {
+      const d = await s.tool('PINTEREST_GET_MEDIA', { media_id: m.media_id }), status = d?.status || d?.data?.status;
+      if (status === 'succeeded') break;
+      if (status === 'failed' || i === 19) throw new Error(`Pinterest video status: ${status}`);
+      await wait(4000);
+    }
+    return s.tool('PINTEREST_CREATE_PIN', { ...pin, media_source: { source_type: 'video_id', media_id: m.media_id, cover_image_key_frame_time: 1 } });
+  }
+  const items = media.linkedin.slice(0, 5).map((b) => ({ content_type: 'image/png', data: b.toString('base64') }));
+  return s.tool('PINTEREST_CREATE_PIN', { ...pin, media_source: items.length > 1 ? { source_type: 'multiple_image_base64', items } : { source_type: 'image_base64', ...items[0] } });
 }
