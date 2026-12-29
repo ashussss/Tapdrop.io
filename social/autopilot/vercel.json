@@ -30,7 +30,7 @@
     },
     {
       "path": "/api/tutorial",
-      "schedule": "0 15 * * 4"
+      "schedule": "0 15 * * 4-6"
     }
   ],
   "functions": {

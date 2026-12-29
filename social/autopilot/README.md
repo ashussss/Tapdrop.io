@@ -61,6 +61,6 @@ The daily Tapdrop post takes turns: marketing, sales, FOMO (data/sell.json holds
 
 ## YouTube tutorials
 
-`/api/tutorial` puts one full-length video a week on @tapdropme, Thursdays at 8:30 to 9:30 PM IST (`lib/tutorials.js`). It takes the next one in `data/tutorials.json` whose title is not on the channel yet, so don't rename a tutorial on YouTube. When the list runs out it posts nothing. To add one, put the MP4 in `tutorials/` and add its title, description and tags to the list. `/api/tutorial?key=SETUP_KEY` shows what is next, `&live=1` posts it.
+`/api/tutorial` puts one full-length video a week on @tapdropme, Thursdays at 8:30 to 9:30 PM IST (`lib/tutorials.js`). If that fails, for example on a used-up YouTube quota, Friday and Saturday try again at the same time. It takes the next one in `data/tutorials.json` whose title is not on the channel yet, so don't rename a tutorial on YouTube. When the list runs out it posts nothing. To add one, put the MP4 in `tutorials/` and add its title, description and tags to the list. `/api/tutorial?key=SETUP_KEY` shows what is next, `&live=1` posts it.
 
 The PNG next to each video, with the same name, becomes its thumbnail (1280x720, under 2 MB). YouTube allows that only after the channel is phone-verified at youtube.com/verify; until then the video goes up without it.

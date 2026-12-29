@@ -253,6 +253,7 @@ test('tutorials: one a week, never twice, only to our channel', async () => {
   x = yt([]); const open = x.open; x.open = async () => { const s = await open(), tool = s.tool; return { ...s, tool: (k, a) => (k === 'YOUTUBE_UPDATE_THUMBNAIL' ? Promise.reject(new Error('403')) : tool(k, a)) }; };
   assert.equal((await tutorial({ live: true, now, io: x, log })).thumbnail, false);
   x = yt([up(q, now - 864e5)]); assert.ok((await tutorial({ live: true, now, io: x, log, queue: two })).skipped); assert.ok(!x.calls.some(([k]) => /UPLOAD/.test(k)));
+  x = yt([up(q, now - 2 * 864e5)]); assert.ok((await tutorial({ live: true, now, io: x, log, queue: two })).skipped);
   x = yt([up(q, now - 7 * 864e5)]); assert.equal((await tutorial({ live: true, now, io: x, log, queue: two })).title, next.title);
   x = yt([up(q, now - 7 * 864e5)]); assert.ok((await tutorial({ live: true, now, io: x, log, queue: [q] })).skipped);
   x = yt([]); assert.ok((await tutorial({ now, io: x, log })).dry); assert.ok(!x.calls.some(([k]) => /UPLOAD/.test(k)));

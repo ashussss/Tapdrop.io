@@ -14,9 +14,9 @@ export async function tutorial({ live = false, force = false, now = Date.now(), 
   const s = await io.open(), on = await s.connected();
   if (!on.youtube) { if (live) throw new Error('YouTube is not connected yet'); log('YouTube is not connected yet'); }
   const past = on.youtube ? (await channel(s), await uploads(s)) : [];
-  // Vercel can fire a cron twice, and a new title in the queue must not go up in the same week.
+  // The cron also runs on Friday and Saturday, to retry a Thursday that failed (YouTube quota, for one). This keeps it to one a week.
   const last = past.find((v) => queue.some((q) => !nextReady([v], [q])));
-  if (live && !force && last && last.at > now - 5 * DAY) return { skipped: 'a tutorial went up in the last 5 days' };
+  if (live && !force && last && last.at > now - 4 * DAY) return { skipped: 'a tutorial went up in the last 4 days' };
   const item = nextReady(past, queue);
   if (!item) return { skipped: 'no tutorial is ready' };
   const { file, title, description, tags, categoryId } = item, left = queue.filter((q) => nextReady(past, [q])).length;
