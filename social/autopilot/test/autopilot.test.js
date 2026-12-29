@@ -168,3 +168,6 @@ test('pinterest: targeted pins fit their pictures, one per board first, then two
   for (let i = 0; i < 5; i++) await pins({ now, io, live: true }); assert.equal(out.length, PINS.length); assert.equal(new Set(out).size, PINS.length);
   assert.ok((await pins({ now: now + 90 * 864e5, io })).done);
 });
+test('pinterest: every targeted pin goes through the real composer to its own board', async () => {
+  for (const p of PINS) { const o = await compose({ service: 'pinterest' }, p, { linkedin: [1] }, async (c, want) => want); assert.equal(o.text, pin(p).text, p.id); assert.deepEqual(o.metadata.pinterest, { boardServiceId: lane(p).board, title: p.pinTitle, url: p.link }, p.id); }
+});

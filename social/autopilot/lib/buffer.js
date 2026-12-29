@@ -56,8 +56,8 @@ export async function compose(c, post, media, board = boardOf) {
   const title = String(post.name || post.tag || post.title).slice(0, 100), link = post.link || linkIn(post.facebook);
   if (c.service === 'pinterest') {
     const pictures = media.mp4 ? [] : media.linkedin.slice(0, 1);
-    // A post that brings its own link (an announcement) keeps its words; the rest are rewritten to be searched for.
-    const p = post.link ? { text: post.facebook.slice(0, 500), title, url: link, board: undefined } : pin(post);
+    // A post that brings its own link (an announcement) keeps its words; targeted pins and the rest are rewritten to be searched for.
+    const p = post.link && !post.pinTitle ? { text: post.facebook.slice(0, 500), title, url: link, board: undefined } : pin(post);
     return { text: p.text, metadata: { pinterest: { boardServiceId: await board(c, p.board), title: p.title, url: p.url } }, pictures };
   }
   const short = ['twitter', 'bluesky'].includes(c.service) ? `${title.slice(0, 200)}\n\n${link}` : null;
