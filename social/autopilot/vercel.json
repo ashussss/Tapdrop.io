@@ -27,9 +27,17 @@
     {
       "path": "/api/tiktok",
       "schedule": "0 16 * * *"
+    },
+    {
+      "path": "/api/tutorial",
+      "schedule": "0 15 * * 4"
     }
   ],
   "functions": {
+    "api/tutorial.js": {
+      "maxDuration": 300,
+      "includeFiles": "{data/**,tutorials/**}"
+    },
     "api/launch.js": {
       "maxDuration": 300,
       "includeFiles": "{assets/launch.png,data/launch.json}"

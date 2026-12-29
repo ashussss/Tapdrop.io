@@ -9,6 +9,7 @@ import { compose } from '../lib/buffer.js';
 import { pin, pins, pickBoard, lane, LANES, PINS } from '../lib/pinterest.js';
 import { existsSync } from 'node:fs';
 import { short, QUEUE } from '../lib/youtube.js';
+import { tutorial, TUTORIALS } from '../lib/tutorials.js';
 import { PAGES } from '../lib/facts.js';
 
 const now = Date.parse('2026-12-29T04:10:00Z');
@@ -235,4 +236,25 @@ test('selling posts take turns: marketing, sales, fomo, each with a ready post f
   const dead = async () => { throw new Error('m: HTTP 429'); };
   for (const [seed, angle] of [[0, 'marketing'], [1, 'sales'], [2, 'fomo']]) { const { post } = await write({ formats: ['video'], items: [], recent: [], seed, ask: dead }); assert.equal(post.angle || 'marketing', angle); }
   assert.match(prompt('card', null, [], [], 'promo', 'fomo'), /Never invent scarcity/);
+});
+
+test('tutorials: every video is there, with text YouTube accepts', () => {
+  for (const q of TUTORIALS) {
+    assert.ok(existsSync(new URL(`../tutorials/${q.file}`, import.meta.url)), q.file);
+    assert.ok(q.title.length <= 100 && q.description.length < 5000 && !/[<>\u2013\u2014]/.test(q.title + q.description) && q.tags.join(',').length < 450);
+    assert.match(q.description, /\n0:00 /); assert.ok(!QUEUE.some((x) => x.title === q.title));
+  }
+});
+test('tutorials: one a week, never twice, only to our channel', async () => {
+  const [q] = TUTORIALS, next = { ...q, title: 'Another tutorial' }, two = [q, next];
+  let x = yt([up(QUEUE[0], now - 36e5)]); assert.equal((await tutorial({ live: true, now, io: x, log })).url, 'https://www.youtube.com/watch?v=abc');
+  const [thumb, sent] = x.calls.slice(-2).reverse(); assert.equal(sent[1].title, q.title);
+  assert.equal(thumb[0], 'YOUTUBE_UPDATE_THUMBNAIL'); assert.match(thumb[1].thumbnailUrl, /tutorials\/file-to-link\.png$/); assert.ok(existsSync(new URL('../tutorials/file-to-link.png', import.meta.url)));
+  x = yt([]); const open = x.open; x.open = async () => { const s = await open(), tool = s.tool; return { ...s, tool: (k, a) => (k === 'YOUTUBE_UPDATE_THUMBNAIL' ? Promise.reject(new Error('403')) : tool(k, a)) }; };
+  assert.equal((await tutorial({ live: true, now, io: x, log })).thumbnail, false);
+  x = yt([up(q, now - 864e5)]); assert.ok((await tutorial({ live: true, now, io: x, log, queue: two })).skipped); assert.ok(!x.calls.some(([k]) => /UPLOAD/.test(k)));
+  x = yt([up(q, now - 7 * 864e5)]); assert.equal((await tutorial({ live: true, now, io: x, log, queue: two })).title, next.title);
+  x = yt([up(q, now - 7 * 864e5)]); assert.ok((await tutorial({ live: true, now, io: x, log, queue: [q] })).skipped);
+  x = yt([]); assert.ok((await tutorial({ now, io: x, log })).dry); assert.ok(!x.calls.some(([k]) => /UPLOAD/.test(k)));
+  await assert.rejects(tutorial({ live: true, now, io: yt([], '@someone'), log }), /not @tapdropme/);
 });

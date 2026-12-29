@@ -58,3 +58,9 @@ Pinterest is search, so it does not get the Facebook caption as is. `lib/pintere
 TikTok is in a second Buffer account, whose API key is `BUFFER_API_KEY_2`. Channels of both accounts are used. Instagram is posted directly through Composio (`instagram` in `lib/publish.js`) once it is connected on `/api/connect`; before that it goes through Buffer.
 
 The daily Tapdrop post takes turns: marketing, sales, FOMO (data/sell.json holds the ready sales and FOMO posts).
+
+## YouTube tutorials
+
+`/api/tutorial` puts one full-length video a week on @tapdropme, Thursdays at 8:30 to 9:30 PM IST (`lib/tutorials.js`). It takes the next one in `data/tutorials.json` whose title is not on the channel yet, so don't rename a tutorial on YouTube. When the list runs out it posts nothing. To add one, put the MP4 in `tutorials/` and add its title, description and tags to the list. `/api/tutorial?key=SETUP_KEY` shows what is next, `&live=1` posts it.
+
+The PNG next to each video, with the same name, becomes its thumbnail (1280x720, under 2 MB). YouTube allows that only after the channel is phone-verified at youtube.com/verify; until then the video goes up without it.
