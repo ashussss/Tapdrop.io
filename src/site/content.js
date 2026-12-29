@@ -9,6 +9,7 @@ export const BRAND = 'Tapdrop';
 export const TAGLINE = 'The file link you can still fix after you send it.';
 export const UPDATED = '2026-12-28';
 export const SUPPORT_EMAIL = 'hello@tapdrop.me';
+export const CHROME_STORE_URL = 'https://chromewebstore.google.com/detail/tapdrop-file-to-link-qr-c/jjjkakfnjbkkbclgalmobmhhoemidddk';
 
 export const PLANS = {
   free: { name: 'Free', price: 0, storage: '1 GB', perFile: '100 MB' },
