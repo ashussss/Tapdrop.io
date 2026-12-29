@@ -1,5 +1,5 @@
 // Setup page: shows what is connected and makes a fresh sign-in link on every tap, so links never go stale.
-import { open } from '../lib/publish.js';
+import { open, pageId } from '../lib/publish.js';
 import { same } from '../lib/auth.js';
 
 const page = (body) => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Tapdrop autopilot</title><link rel="icon" href="/favicon.svg"><style>body{margin:0;background:#0A0A0C;color:#fff;font:600 18px/1.5 system-ui;padding:12vh 24px}main{max-width:460px;margin:auto}h1{font-size:40px;line-height:1.05;letter-spacing:-.03em;margin:0 0 28px}div{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #2E2E36;padding:20px 0}a{background:#C6FF00;color:#0A0A0C;padding:12px 22px;border-radius:99px;text-decoration:none}a:focus-visible{outline:3px solid #fff}b{color:#C6FF00}p{color:#CFCFD6}</style><main>${body}</main></html>`;
@@ -14,6 +14,7 @@ export default async function handler(req, res) {
     const s = await open(), here = `https://${req.headers.host}/api/connect?key=${encodeURIComponent(key)}`;
     if (NAMES[req.query.app]) { res.setHeader('location', await s.connect(req.query.app, here)); return res.status(302).end(); }
     const on = await s.connected();
-    res.send(page(`<h1>${on.linkedin && on.facebook ? 'Both are connected.' : 'Connect the two Pages.'}</h1>${Object.entries(NAMES).map(([k, n]) => `<div><span>${n}</span>${on[k] ? '<b>Connected</b>' : `<a href="?key=${encodeURIComponent(key)}&app=${k}">Connect</a>`}</div>`).join('')}<p>Sign in with the account that runs the Tapdrop Pages, and allow Page access when asked.</p>`));
+    const fb = on.facebook ? await pageId(s).then((id) => `Facebook Page found: ${id}`, (e) => e.message) : '';
+    res.send(page(`<h1>${on.linkedin && on.facebook ? 'Both are connected.' : 'Connect the two Pages.'}</h1>${Object.entries(NAMES).map(([k, n]) => `<div><span>${n}</span>${on[k] ? '<b>Connected</b>' : `<a href="?key=${encodeURIComponent(key)}&app=${k}">Connect</a>`}</div>`).join('')}<p>Sign in with the account that runs the Tapdrop Pages, and allow Page access when asked.</p><p>${fb.replace(/[&<>]/g, '')}</p>`));
   } catch (e) { console.error(e); res.status(500).send(page('<h1>Composio did not answer.</h1><p>Check that the key is right, then reload.</p>' + `<p>${String(e.message).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])}</p>`)); }
 }

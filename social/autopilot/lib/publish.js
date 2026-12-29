@@ -41,17 +41,27 @@ async function upload(buf, name, mimetype, toolkit_slug, tool_slug) {
   return { name, mimetype, s3key: f.key };
 }
 
+// The number in a new Page's address is not always the id the API wants, so ask which Pages this sign-in manages.
+export async function pageId(s) {
+  const d = await s.tool('FACEBOOK_LIST_MANAGED_PAGES', { fields: 'id,name,tasks' });
+  const list = [d?.data, d?.pages, d?.response_data?.data, d].find(Array.isArray) || [];
+  const page = list.find((p) => String(p.id) === FACEBOOK_PAGE) || list.find((p) => /tap ?drop/i.test(p.name || ''));
+  if (!page) throw new Error(`the Facebook sign-in does not manage a Tapdrop Page (it has: ${list.map((p) => p.name).join(', ') || 'none'})`);
+  return String(page.id);
+}
+
 // What is already on the Page, newest first. This is also our memory: nothing else is stored.
 export async function recent(s) {
-  const d = await s.tool('FACEBOOK_GET_PAGE_POSTS', { page_id: FACEBOOK_PAGE, limit: 50, fields: 'id,message,created_time' });
+  const d = await s.tool('FACEBOOK_GET_PAGE_POSTS', { page_id: await pageId(s), limit: 50, fields: 'id,message,created_time' });
   const list = [d?.data, d?.posts, d?.response_data?.data, d].find(Array.isArray);
   if (!list) throw new Error('could not read the Page posts');
   return list.map((p) => ({ text: p.message || '', at: Date.parse(p.created_time) || 0 }));
 }
 
 export async function facebook(s, text, media) {
-  if (media.mp4) return s.tool('FACEBOOK_CREATE_VIDEO_POST', { page_id: FACEBOOK_PAGE, description: text, video: await upload(media.mp4, 'tapdrop.mp4', 'video/mp4', 'facebook', 'FACEBOOK_CREATE_VIDEO_POST') });
-  return s.tool('FACEBOOK_CREATE_PHOTO_POST', { page_id: FACEBOOK_PAGE, message: text, photo: await upload(media.facebook[0], 'tapdrop.png', 'image/png', 'facebook', 'FACEBOOK_CREATE_PHOTO_POST') });
+  const page_id = await pageId(s);
+  if (media.mp4) return s.tool('FACEBOOK_CREATE_VIDEO_POST', { page_id, description: text, video: await upload(media.mp4, 'tapdrop.mp4', 'video/mp4', 'facebook', 'FACEBOOK_CREATE_VIDEO_POST') });
+  return s.tool('FACEBOOK_CREATE_PHOTO_POST', { page_id, message: text, photo: await upload(media.facebook[0], 'tapdrop.png', 'image/png', 'facebook', 'FACEBOOK_CREATE_PHOTO_POST') });
 }
 
 export async function linkedin(s, text, media, title) {
