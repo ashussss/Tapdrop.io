@@ -29,10 +29,10 @@ const cs = (t) => t.bg === LIME ? [INK, LIME] : t.bg === INK ? [LIME, INK] : [IN
 
 // Each scene drawing: t is seconds into the scene, d its length, s its data, prev the file shown before it.
 const SHOW = {
-  doc(c, t, d, s) { const a = spring(t - 0.05); at(c, CX, CY + (1 - a) * 900, { r: -3 }, () => doc(c, s.name, s.text)); },
+  doc(c, t, d, s) { const a = spring(t - 0.05); at(c, CX, CY + (1 - a) * 1300, { r: -3 }, () => doc(c, s.name, s.text)); },
   wrong(c, t, d, s, th, prev) {
     const f = prev || { name: 'quote.pdf', text: '$1,200' }, x = t < 0.5 ? Math.sin(t * 50) * 14 * (1 - t / 0.5) : 0, a = prev ? 1 : spring(t);
-    at(c, CX + x, CY + (1 - a) * 900, { r: -3 }, () => {
+    at(c, CX + x, CY + (1 - a) * 1300, { r: -3 }, () => {
       doc(c, f.name, f.text); const k = out(P(t, 0.25, 0.95)); if (!k) return;
       c.strokeStyle = RED; c.lineWidth = 14; c.lineCap = 'round'; c.beginPath();
       for (let i = 0; i <= 60 * k; i++) { const q = i / 60 * 6.9 - 2.6, r = 1 + 0.05 * i / 60; const px = -30 + 245 * r * Math.cos(q), py = -105 + 105 * r * Math.sin(q); i ? c.lineTo(px, py) : c.moveTo(px, py); } c.stroke();
@@ -40,7 +40,7 @@ const SHOW = {
   },
   swap(c, t, d, s, th, prev) {
     const a = prev ? 1 : spring(t), k = io(P(t, prev ? 0.15 : 0.6, prev ? 0.8 : 1.25));
-    at(c, CX - 1000 * k, CY + (1 - a) * 900, { r: -3 - 14 * k }, () => doc(c, s.name, s.old)); if (k > 0) at(c, CX + 1000 * (1 - k), CY, { r: 14 * (1 - k) + 2 }, () => doc(c, s.name, s.new));
+    at(c, CX - 1000 * k, CY + (1 - a) * 1300, { r: -3 - 14 * k }, () => doc(c, s.name, s.old)); if (k > 0) at(c, CX + 1000 * (1 - k), CY, { r: 14 * (1 - k) + 2 }, () => doc(c, s.name, s.new));
     const b = spring(t - 1.1); at(c, CX + 230, CY - 290, { s: b, r: 5 }, () => pill(c, 'Latest version', 340, 88, ...cs(th), 36));
   },
   link(c, t, d, s, th) {
@@ -48,7 +48,7 @@ const SHOW = {
     for (let i = 0; i < 3; i++) { const b = spring(t - 0.45 - i * 0.14), x = CX + (i - 1) * 270; at(c, x, CY + 190, { s: b }, () => { c.fillStyle = th.fg; c.globalAlpha *= 0.16; c.beginPath(); c.arc(0, 0, 84, 0, 7); c.fill(); c.globalAlpha /= 0.16; c.beginPath(); c.arc(0, -22, 26, 0, 7); c.fill(); c.beginPath(); c.arc(0, 54, 48, Math.PI, 0); c.fill(); }); }
   },
   qr(c, t, d, s, th) {
-    const a = spring(t - 0.05), lime = th.bg === LIME; at(c, CX, CY + 20 + (1 - a) * 900, { r: -2 }, () => { box(c, -260, -310, 520, 620, 48, lime ? INK : LIME); box(c, -200, -250, 400, 400, 26, WHITE); qr(c, -170, -220, 340); put(c, ['Scan me'], 0, 190, 58, { color: lime ? LIME : INK, align: 'center' }); });
+    const a = spring(t - 0.05), lime = th.bg === LIME; at(c, CX, CY + 20 + (1 - a) * 1300, { r: -2 }, () => { box(c, -260, -310, 520, 620, 48, lime ? INK : LIME); box(c, -200, -250, 400, 400, 26, WHITE); qr(c, -170, -220, 340); put(c, ['Scan me'], 0, 190, 58, { color: lime ? LIME : INK, align: 'center' }); });
     const q = P(t, 0.8, 1.7); if (q > 0 && q < 1) { c.fillStyle = RED; c.globalAlpha = Math.sin(q * Math.PI); c.fillRect(CX - 230, CY - 230 + 400 * io(q), 460, 10); c.globalAlpha = 1; }
   },
   stack(c, t, d, s, th) {
@@ -57,13 +57,32 @@ const SHOW = {
   },
   count(c, t, d, s, th) {
     const dark = th.bg === INK, a = out(P(t, 0, 0.6)), N = [0.55, 1.0, 1.35, 1.65], k = N.filter((x) => t > x).length, last = k ? t - N[k - 1] : 9;
-    at(c, CX, CY + 900 * (1 - a), {}, () => { box(c, -456, -300, 912, 600, 48, dark ? '#1D1D22' : INK); put(c, [`tapdrop.me/d/${s.slug || 'proposal'}`], -396, -240, 38, { face: 'Manro700', color: LIME });
-      at(c, -230, 0, { s: 1 + 0.16 * Math.exp(-last * 9) }, () => put(c, [String(k)], 0, -140, 330, { color: WHITE, align: 'center' })); put(c, ['opens'], -20, 60, 72, { face: 'Manro700', color: WHITE });
-      put(c, [k ? 'Last opened just now' : 'Not opened yet'], -396, 200, 42, { face: 'Manro600', color: '#CFCFD6' }); });
+    at(c, CX, CY + 1300 * (1 - a), {}, () => { box(c, -456, -300, 912, 600, 48, dark ? '#1D1D22' : INK); put(c, [s.label ? 'Inbox' : `tapdrop.me/d/${s.slug || 'proposal'}`], -396, -240, 38, { face: 'Manro700', color: LIME });
+      at(c, -230, 0, { s: 1 + 0.16 * Math.exp(-last * 9) }, () => put(c, [String(k)], 0, -140, 330, { color: WHITE, align: 'center' })); put(c, [s.label || 'opens'], -20, 60, 72, { face: 'Manro700', color: WHITE });
+      put(c, [s.note || (k ? 'Last opened just now' : 'Not opened yet')], -396, 200, 42, { face: 'Manro600', color: '#CFCFD6' }); });
   },
   lock(c, t, d, s, th) {
     const a = spring(t - 0.05), o = s.stay ? 0 : io(P(t, d * 0.55, d * 0.55 + 0.4)), [bg, fg] = cs(th);
     at(c, CX, CY + 60, { s: a, r: 4 * Math.sin(t * 9) * (1 - o) * P(t, 0.5, 0.7) }, () => { c.save(); c.translate(0, -70 * o); c.strokeStyle = th.fg; c.lineWidth = 56; c.lineCap = 'butt'; c.beginPath(); c.moveTo(-130, -60); c.lineTo(-130, -190); c.arc(0, -190, 130, Math.PI, 0); c.lineTo(130, -60 - 90 * o); c.stroke(); c.restore(); box(c, -240, -110, 480, 390, 64, bg); c.fillStyle = fg; c.beginPath(); c.arc(0, 50, 46, 0, 7); c.fill(); box(c, -18, 60, 36, 120, 18, fg); });
+  },
+  chat(c, t, d, s, th) { // speech bubbles, left then right
+    const n = s.items.length, h = 150, gap = 44, top = CY - (n * h + (n - 1) * gap) / 2, step = Math.min(0.8, Math.max(0.35, (d - 0.6) / n));
+    s.items.forEach((x, i) => {
+      const u = t - 0.05 - i * step, a = spring(u), mine = i % 2; if (u <= 0) return;
+      const f = fit(c, x, 'Manro700', { max: 56, w: 700, lines: 1 }), w = c.measureText(f.lines[0]).width + 100, [bg, fg] = mine ? cs(th) : [th.bg === INK ? '#24242B' : WHITE, th.bg === INK ? WHITE : INK];
+      at(c, mine ? W - 84 : 84, top + i * (h + gap) + h, { s: a }, () => { box(c, mine ? -w : 0, -h, w, h, 52, bg); box(c, mine ? -52 : 0, -52, 52, 52, 10, bg); put(c, f.lines, mine ? -w + 50 : 50, -h / 2 - f.size * 0.46, f.size, { face: 'Manro700', color: fg }); });
+    });
+  },
+  quiz(c, t, d, s, th) { // three options; with an answer, the right one lights up and the others fade
+    const h = 176, gap = 28, top = CY - (3 * h + 2 * gap) / 2, k = s.answer ? io(P(t, 0.25, 0.65)) : 0, [bg, fg] = cs(th);
+    s.items.forEach((x, i) => {
+      const a = s.answer ? 1 : spring(t - 0.05 - i * 0.22), on = s.answer === i + 1; if (a <= 0) return;
+      at(c, CX, top + i * (h + gap) + h / 2, { s: a * (1 + (on ? 0.06 : -0.03) * k), o: on ? 1 : 1 - 0.65 * k }, () => {
+        const hot = on && k > 0.5; box(c, -456, -h / 2, 912, h, 44, hot ? bg : th.bg === INK ? '#24242B' : WHITE);
+        const col = hot ? fg : th.bg === INK ? WHITE : INK; put(c, ['ABC'[i]], -370, -46, 104, { color: col, align: 'center' });
+        const f = fit(c, x, 'Manro700', { max: 62, w: 660, lines: 1 }); put(c, f.lines, -280, -f.size * 0.44, f.size, { face: 'Manro700', color: col });
+      });
+    });
   },
   big(c, t, d, s, th) { const f = fit(c, s.text, 'Brico800', { max: 520, w: 912, lines: 2, h: 640 }), a = spring(t - 0.05); at(c, CX, CY, { s: a }, () => put(c, f.lines, 0, -f.lines.length * f.size * 0.49, f.size, { color: th.mark, align: 'center' })); }
 };
@@ -77,7 +96,7 @@ function headline(c, text, t, d, th) {
 
 function endCard(c, t, th, tag) {
   const [A, B] = th.bg === INK ? [LIME, INK] : [INK, LIME], f = io(P(t, 0, 0.5)); if (t <= 0) return;
-  c.fillStyle = A; c.beginPath(); c.arc(CX, 675, 1000 * f, 0, 7); c.fill();
+  c.fillStyle = A; c.beginPath(); c.arc(CX, 675, 1300 * f, 0, 7); c.fill();
   at(c, CX, 480, { s: spring(t - 0.3) }, () => mark(c, -95, -128, 256, B, A));
   at(c, CX, 60 * (1 - out(P(t, 0.45, 0.95))), { o: P(t, 0.45, 0.7) }, () => put(c, ['tapdrop'], 0, 620, 190, { color: B, align: 'center' }));
   at(c, CX, 40 * (1 - out(P(t, 0.75, 1.25))), { o: P(t, 0.75, 1) }, () => { const g = fit(c, tag, 'Manro700', { max: 58, w: 912, lines: 1 }); put(c, g.lines, 0, 850, g.size, { face: 'Manro700', color: B, align: 'center' }); });
@@ -93,7 +112,7 @@ export function painter(p, { L, D }, theme) {
   });
   scenes.forEach((x, i) => { x.holds = !!scenes[i + 1]?.prev; });
   return (c, t) => {
-    c.globalAlpha = 1; c.fillStyle = th.bg; c.fillRect(0, 0, W, H); const end = S[4] - 0.3;
+    c.globalAlpha = 1; c.fillStyle = th.bg; c.fillRect(0, -H, W, 3 * H); const end = S[4] - 0.3;
     if (t < end + 0.5) for (const x of scenes) {
       const last = x === scenes[3], stop = last ? end + 0.6 : x.b; if (t < x.a || t >= stop) continue;
       const u = t - x.a, d = x.b - x.a, q = x.holds || last ? 0 : inn(P(t, x.b - 0.25, x.b));
@@ -103,16 +122,18 @@ export function painter(p, { L, D }, theme) {
   };
 }
 
-export async function film(p, seed = 0, log = () => {}) {
-  const theme = ['ink', 'paper', 'lime'][seed % 3], lines = [...p.scenes.map((s) => s.say), `Tapdrop. ${p.tag}`]; let voices = lines.map(() => null);
+// tall: 1080x1920 for Shorts, Reels and TikTok, with the same picture kept clear of the buttons and caption.
+export async function film(p, seed = 0, log = () => {}, { tall = false } = {}) {
+  const HH = tall ? 1920 : H, play = !!p.kind && p.kind !== 'product';
+  const theme = ['ink', 'paper', 'lime'][seed % 3], lines = [...p.scenes.map((s) => s.say), play ? p.tag : `Tapdrop. ${p.tag}`]; let voices = lines.map(() => null);
   try { voices = []; for (const l of lines) voices.push(await speak(l)); } catch (e) { log(`no voice: ${e.message}`); voices = lines.map(() => null); }
   const time = timeline(lines, voices), pcm = await mix(time, voices), dir = await mkdtemp(join(tmpdir(), 'film-')), wav = join(dir, 'a.pcm'), mp4 = join(dir, 'v.mp4');
   try {
     await writeFile(wav, pcm);
-    const ff = spawn(ffmpeg, ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${H}`, '-r', String(FPS), '-i', '-', '-f', 's16le', '-ar', String(SR), '-ac', '2', '-i', wav,
+    const ff = spawn(ffmpeg, ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${HH}`, '-r', String(FPS), '-i', '-', '-f', 's16le', '-ar', String(SR), '-ac', '2', '-i', wav,
       '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-shortest', mp4]);
     let err = ''; ff.stderr.on('data', (d) => { err += d; }); ff.stdin.on('error', () => {}); const closed = once(ff, 'close');
-    const cv = createCanvas(W, H), c = cv.getContext('2d'), paint = painter(p, time, theme);
+    const cv = createCanvas(W, HH), c = cv.getContext('2d'), paint = painter(p, time, theme); if (tall) c.translate(0, 225);
     for (let i = 0, n = Math.floor(time.D * FPS); i < n; i++) { paint(c, i / FPS); if (!ff.stdin.write(Buffer.from(cv.data()))) await Promise.race([once(ff.stdin, 'drain'), closed]); }
     ff.stdin.end(); const [code] = await closed; if (code) throw new Error(`ffmpeg: ${err.slice(-500)}`);
     return { mp4: await readFile(mp4), time, voiced: !!voices[0] };

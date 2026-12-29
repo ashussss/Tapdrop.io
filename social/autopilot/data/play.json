@@ -1,0 +1,835 @@
+[
+ {
+  "id": "fun-names-video",
+  "kind": "fun",
+  "format": "video",
+  "topic": "file-sharing",
+  "name": "We rated your file names",
+  "tag": "Yours is worse, right?",
+  "scenes": [
+   {
+    "say": "Final. Cute. You really believed it.",
+    "title": "final.pdf",
+    "show": "doc",
+    "name": "final.pdf",
+    "text": "8/10"
+   },
+   {
+    "say": "Final two. Somebody has trust issues.",
+    "title": "final2.pdf",
+    "show": "doc",
+    "name": "final2.pdf",
+    "text": "5/10"
+   },
+   {
+    "say": "Use this one. This is a cry for help.",
+    "title": "USE_THIS_ONE.pdf",
+    "show": "doc",
+    "name": "USE_THIS_ONE.pdf",
+    "text": "2/10"
+   },
+   {
+    "say": "A file with no name at all. Respect.",
+    "title": "asdf.pdf",
+    "show": "doc",
+    "name": "asdf.pdf",
+    "text": "10/10"
+   }
+  ],
+  "linkedin": "We rated your file names. Be brave.\n\nfinal.pdf gets eight out of ten, for hope. final2.pdf gets five, for trust issues. The one that begs you to use it gets two. asdf.pdf gets full marks, because at least it is honest.\n\nWhat is the worst file name on your computer right now?",
+  "facebook": "We rated your file names. asdf.pdf won.\n\nWhat is the worst one on your computer?"
+ },
+ {
+  "id": "fun-chat-video",
+  "kind": "fun",
+  "format": "video",
+  "topic": "chat",
+  "name": "Can you send the file?",
+  "tag": "Tag that person.",
+  "scenes": [
+   {
+    "say": "Can you send me the file?",
+    "title": "Every. Single. Time.",
+    "show": "chat",
+    "items": [
+     "Can you send the file?",
+     "Sent!"
+    ]
+   },
+   {
+    "say": "Sent! Sent where?",
+    "title": "Sent where?",
+    "show": "chat",
+    "items": [
+     "Where?",
+     "In the email"
+    ]
+   },
+   {
+    "say": "Which email? The other one.",
+    "title": "Which email?",
+    "show": "chat",
+    "items": [
+     "Which email?",
+     "The other one"
+    ]
+   },
+   {
+    "say": "Found it. It is last year's.",
+    "title": "Found it.",
+    "show": "chat",
+    "items": [
+     "Found it. It's last year's",
+     "..."
+    ]
+   }
+  ],
+  "linkedin": "Every office has this chat at least once a week.\n\nCan you send the file? Sent. Where? In the email. Which email? The other one.\n\nWho in your team does this? You do not have to say it is you.",
+  "facebook": "Can you send the file? Sent. Where?\n\nTag the person who does this."
+ },
+ {
+  "id": "fun-attach-video",
+  "kind": "fun",
+  "format": "video",
+  "topic": "jobs",
+  "name": "The perfect email",
+  "tag": "We've all been there.",
+  "scenes": [
+   {
+    "say": "You wrote the perfect email.",
+    "title": "The perfect email.",
+    "show": "doc",
+    "name": "Subject: Application",
+    "text": "Perfect"
+   },
+   {
+    "say": "You checked the spelling. Twice.",
+    "title": "Checked. Twice.",
+    "show": "big",
+    "text": "x2"
+   },
+   {
+    "say": "You hit send.",
+    "title": "Send.",
+    "show": "big",
+    "text": "Sent!"
+   },
+   {
+    "say": "You forgot the attachment.",
+    "title": "The attachment.",
+    "show": "big",
+    "text": "Oh no"
+   }
+  ],
+  "linkedin": "The four stages of sending an important email.\n\nYou write it beautifully. You check the spelling twice. You hit send. And then your stomach drops, because the attachment is still sitting on your desktop.\n\nHow long does it take you to notice? Seconds, or the next morning?",
+  "facebook": "You wrote the perfect email. You checked it twice. You forgot the attachment.\n\nHow long until you notice?"
+ },
+ {
+  "id": "fun-translate",
+  "kind": "fun",
+  "format": "list",
+  "topic": "freelance",
+  "title": "Office email, translated",
+  "sub": null,
+  "rows": [
+   {
+    "left": "Per my last email",
+    "right": "Read it."
+   },
+   {
+    "left": "Just circling back",
+    "right": "Hello???"
+   },
+   {
+    "left": "As discussed",
+    "right": "I warned you."
+   },
+   {
+    "left": "Please find attached",
+    "right": "I forgot it."
+   },
+   {
+    "left": "No rush at all",
+    "right": "Today."
+   }
+  ],
+  "linkedin": "A short guide to what office emails really mean.\n\nPer my last email means read it. Just circling back means hello, is anyone there. Please find attached means there is a good chance it is not attached.\n\nWhich line do you use when you are being polite on the outside?",
+  "facebook": "Office emails, finally translated.\n\nWhich one did you send this week?"
+ },
+ {
+  "id": "fun-filenames",
+  "kind": "fun",
+  "format": "list",
+  "topic": "file-sharing",
+  "title": "What your file name says",
+  "sub": null,
+  "rows": [
+   {
+    "left": "final.pdf",
+    "right": "Optimist"
+   },
+   {
+    "left": "final2.pdf",
+    "right": "Hurt before"
+   },
+   {
+    "left": "final_final.pdf",
+    "right": "Needs a nap"
+   },
+   {
+    "left": "asdf.pdf",
+    "right": "In a hurry"
+   },
+   {
+    "left": "scan0001.pdf",
+    "right": "Fears nothing"
+   }
+  ],
+  "linkedin": "Your file names say more about you than your star sign.\n\nfinal.pdf is an optimist. final2.pdf has been hurt before. scan0001.pdf fears nothing and has never once renamed a file.\n\nWhich one are you? Be honest, we can all see your desktop when you share your screen.",
+  "facebook": "Your file names say more about you than your star sign.\n\nWhich one are you?"
+ },
+ {
+  "id": "fun-loading",
+  "kind": "fun",
+  "format": "list",
+  "topic": "file-sharing",
+  "title": "Loading bars, honestly",
+  "sub": "A field guide.",
+  "rows": [
+   {
+    "left": "0 to 98%",
+    "right": "4 seconds"
+   },
+   {
+    "left": "99%",
+    "right": "A lunch break"
+   },
+   {
+    "left": "1 minute left",
+    "right": "A lie"
+   },
+   {
+    "left": "Almost done",
+    "right": "Also a lie"
+   }
+  ],
+  "linkedin": "Loading bars have never told the truth, and we keep believing them.\n\nThe first ninety eight percent takes a moment. The last bit takes a lunch break. One minute left is not a time, it is a mood.\n\nWhat is the longest you have watched a loading bar without blinking?",
+  "facebook": "Loading bars have never told the truth.\n\nWhat is the longest you have stared at one?"
+ },
+ {
+  "id": "fun-newfolder",
+  "kind": "fun",
+  "format": "card",
+  "topic": "file-sharing",
+  "title": "New Folder.\nNew Folder 2.\nNew Folder 7.",
+  "sub": "What happened to 3, 4, 5 and 6? We do not talk about it.",
+  "sheet": null,
+  "linkedin": "Somewhere on your desktop there is a folder called New Folder. Next to it, New Folder 2.\n\nNobody knows what is in them. Nobody dares to delete them. They will move with you to your next computer.\n\nHow many do you have? Go and count, we will wait.",
+  "facebook": "Go and count your New Folders. We will wait.\n\nPut the number in the comments."
+ },
+ {
+  "id": "fun-readme",
+  "kind": "fun",
+  "format": "card",
+  "topic": "file-sharing",
+  "title": "READ ME FIRST is always opened last.",
+  "sub": "Usually about ten minutes after something breaks.",
+  "sheet": null,
+  "linkedin": "There is a file called READ ME FIRST in almost every download.\n\nIt was written with care by someone who knew exactly what we would get wrong. We open it last, when everything is already broken.\n\nHave you ever read one first? What was it like?",
+  "facebook": "The file is called READ ME FIRST. We open it last.\n\nHave you ever read one first?"
+ },
+ {
+  "id": "fun-final",
+  "kind": "fun",
+  "format": "card",
+  "topic": "freelance",
+  "title": "If it says final, there are three more.",
+  "sub": "This is science. Probably.",
+  "sheet": null,
+  "linkedin": "There is one rule about files that never fails.\n\nIf the name says final, it is not the final one. The real final one was sent in a chat, at night, with no name at all.\n\nWhat is the highest version number you have ever reached?",
+  "facebook": "If the name says final, it is not final.\n\nWhat is your highest version number so far?"
+ },
+ {
+  "id": "fun-printer",
+  "kind": "fun",
+  "format": "card",
+  "topic": "freelance",
+  "title": "The printer can smell fear.",
+  "sub": "Walk up slowly. Never let it know you are in a hurry.",
+  "sheet": null,
+  "linkedin": "Printers work perfectly for weeks. Then you have a meeting in five minutes.\n\nSuddenly it wants blue ink to print a black page. It has always known. It was waiting.\n\nWhat has your printer done to you?",
+  "facebook": "The printer worked fine all week. Then you had a meeting.\n\nWhat has yours done to you?"
+ },
+ {
+  "id": "learn-qr-video",
+  "kind": "learn",
+  "format": "video",
+  "topic": "qr",
+  "name": "QR codes were made for car parts",
+  "tag": "Now you know.",
+  "scenes": [
+   {
+    "say": "This was not made for menus.",
+    "title": "Not made for menus.",
+    "show": "qr"
+   },
+   {
+    "say": "It was made in Japan, to track car parts.",
+    "title": "Made for car parts.",
+    "show": "big",
+    "text": "1994"
+   },
+   {
+    "say": "A board game helped inspire it. Go.",
+    "title": "Inspired by a game.",
+    "show": "big",
+    "text": "Go"
+   },
+   {
+    "say": "Some still scan with thirty percent damaged.",
+    "title": "Hard to break.",
+    "show": "big",
+    "text": "30%"
+   }
+  ],
+  "linkedin": "The square on every cafe table was made for car parts.\n\nDenso, a car parts maker in Japan, introduced the QR code in 1994. The board game Go helped inspire how it copes with damage. Some codes can still be read with up to 30 percent of the code dirty or torn.\n\nSo that coffee stain is probably fine.",
+  "facebook": "The QR code was made for car parts, in 1994.\n\nDid you know? Share it with someone who scans everything."
+ },
+ {
+  "id": "learn-webcam-video",
+  "kind": "learn",
+  "format": "video",
+  "topic": "photos",
+  "name": "The first webcam watched coffee",
+  "tag": "Worth every penny.",
+  "scenes": [
+   {
+    "say": "The first webcam had one job.",
+    "title": "One job.",
+    "show": "big",
+    "text": "1"
+   },
+   {
+    "say": "Is there any coffee left?",
+    "title": "Watch the coffee.",
+    "show": "chat",
+    "items": [
+     "Is there coffee?",
+     "Check the camera"
+    ]
+   },
+   {
+    "say": "Cambridge University. Nineteen ninety one.",
+    "title": "Cambridge University.",
+    "show": "big",
+    "text": "1991"
+   },
+   {
+    "say": "That machine sold for over three thousand pounds.",
+    "title": "The machine sold for",
+    "show": "big",
+    "text": "£3,350"
+   }
+  ],
+  "linkedin": "The first webcam was not built for meetings. It was built for coffee.\n\nIn 1991, people at Cambridge University were tired of walking to an empty pot. So they pointed a camera at it. The last machine it showed was later sold for 3,350 pounds.\n\nWhat small annoyance at your work deserves its own camera?",
+  "facebook": "The first webcam had one job: watching a coffee pot.\n\nWhat at your work deserves its own camera?"
+ },
+ {
+  "id": "learn-trap-video",
+  "kind": "learn",
+  "format": "video",
+  "topic": "privacy",
+  "name": "Spot the trap",
+  "tag": "Send it to your parents.",
+  "scenes": [
+   {
+    "say": "One of these files is a trap.",
+    "title": "Spot the trap.",
+    "show": "quiz",
+    "items": [
+     "invoice.pdf",
+     "beach.jpg",
+     "cv.pdf.exe"
+    ]
+   },
+   {
+    "say": "Three. Two. One.",
+    "title": "Which one?",
+    "show": "big",
+    "text": "3 2 1"
+   },
+   {
+    "say": "The last one. It is a program.",
+    "title": "It is a program.",
+    "show": "quiz",
+    "items": [
+     "invoice.pdf",
+     "beach.jpg",
+     "cv.pdf.exe"
+    ],
+    "answer": 3
+   },
+   {
+    "say": "Windows can hide that ending. Look twice.",
+    "title": "Windows hides .exe",
+    "show": "doc",
+    "name": "What you see",
+    "text": "cv.pdf"
+   }
+  ],
+  "linkedin": "One of these three files is a trap: invoice.pdf, beach.jpg, cv.pdf.exe.\n\nIt is the last one. Only the final ending counts, and exe means it is a program. Windows hides known endings by default, so it can show up as plain cv.pdf.\n\nYou can switch on file name extensions in the View menu of File Explorer. And if you did not expect a file, ask before you open it.",
+  "facebook": "One of these three files is a trap. Can you spot it?\n\nThe last ending is the real one. Send this to someone who opens everything."
+ },
+ {
+  "id": "learn-whatsapp-video",
+  "kind": "learn",
+  "format": "video",
+  "topic": "photos",
+  "name": "Sharp photos on WhatsApp",
+  "tag": "Save this one.",
+  "scenes": [
+   {
+    "say": "WhatsApp makes your photos smaller.",
+    "title": "Why so blurry?",
+    "show": "doc",
+    "name": "beach.jpg",
+    "text": "Blurry"
+   },
+   {
+    "say": "So do not tap Photos.",
+    "title": "Not Photos.",
+    "show": "big",
+    "text": "Nope"
+   },
+   {
+    "say": "Tap Document, then pick the photo.",
+    "title": "Tap Document.",
+    "show": "quiz",
+    "items": [
+     "Photos",
+     "Document",
+     "Contact"
+    ],
+    "answer": 2
+   },
+   {
+    "say": "It arrives in full quality.",
+    "title": "Full quality.",
+    "show": "doc",
+    "name": "beach.jpg",
+    "text": "Sharp"
+   }
+  ],
+  "linkedin": "Your photo looks great on your phone and soft on theirs. That is WhatsApp making it smaller.\n\nThere is a way around it. In the chat, tap the plus or the paper clip, choose Document, then pick the photo. It arrives in full quality.\n\nSave this for the next holiday.",
+  "facebook": "Photos look soft on WhatsApp? Send them as a document instead.\n\nSave this for later."
+ },
+ {
+  "id": "learn-storage",
+  "kind": "learn",
+  "format": "list",
+  "topic": "file-sharing",
+  "title": "A ton of metal, one photo",
+  "sub": "What storage used to hold.",
+  "rows": [
+   {
+    "left": "First hard drive, 1956",
+    "right": "3.75 MB"
+   },
+   {
+    "left": "Floppy disk",
+    "right": "1.44 MB"
+   },
+   {
+    "left": "One phone photo",
+    "right": "A few MB"
+   }
+  ],
+  "linkedin": "The first hard disk drive weighed about a ton. It could hold roughly one phone photo.\n\nIBM built it in 1956, with 50 spinning platters inside. It held 3.75 MB. The floppy disk came later and held 1.44 MB. Now one careless holiday fills more than both, many thousands of times over.\n\nWhat was the first storage you ever owned?",
+  "facebook": "The first hard drive weighed about a ton and held 3.75 MB.\n\nWhat was the first storage you owned?"
+ },
+ {
+  "id": "learn-gmail",
+  "kind": "learn",
+  "format": "steps",
+  "topic": "chat",
+  "title": "Gmail full? Do this",
+  "sub": null,
+  "steps": [
+   {
+    "title": "Search",
+    "text": "Type has:attachment larger:10M in the Gmail search bar."
+   },
+   {
+    "title": "Bin",
+    "text": "Tick the ones you do not need and delete them."
+   },
+   {
+    "title": "Empty",
+    "text": "Empty the bin too. Emails in there still take up space."
+   }
+  ],
+  "linkedin": "Gmail nearly full? A few big emails are usually to blame, and you can find them in seconds.\n\nType has:attachment larger:10M in the search bar. Every big one shows up. Bin what you do not need, then empty the bin, because it counts until you do.\n\nTry it now and tell us how many you had.",
+  "facebook": "Gmail nearly full? One search finds the big emails.\n\nTry it and tell us how many you had."
+ },
+ {
+  "id": "learn-docs",
+  "kind": "learn",
+  "format": "steps",
+  "topic": "file-sharing",
+  "title": "3 tricks for Google Docs links",
+  "sub": "Swap /edit, and all after it, for:",
+  "steps": [
+   {
+    "title": "/copy",
+    "text": "People are asked to make their own copy. Yours stays clean."
+   },
+   {
+    "title": "/preview",
+    "text": "Shows the document with no menus or buttons."
+   },
+   {
+    "title": "/export?format=pdf",
+    "text": "The link downloads a PDF straight away."
+   }
+  ],
+  "linkedin": "Your Google Docs link has three hidden tricks.\n\nFind the word edit near the end of the link. Swap it, and everything after it, for one of these. The word copy gives people their own copy. The word preview hides the menus. The export ending in the picture downloads a PDF.\n\nSave this. You will need it on a Monday.",
+  "facebook": "Your Google Docs link has three hidden tricks.\n\nSave this one for Monday."
+ },
+ {
+  "id": "learn-firsts",
+  "kind": "learn",
+  "format": "carousel",
+  "topic": "chat",
+  "title": "Famous firsts, tiny moments",
+  "end": "Which one surprised you?",
+  "slides": [
+   {
+    "title": "First barcode: gum",
+    "text": "A 10 pack of chewing gum for 67 cents, in Ohio, on 26 June 1974."
+   },
+   {
+    "title": "First text: Merry Christmas",
+    "text": "Sent on 3 December 1992. The phone it went to could not reply."
+   },
+   {
+    "title": "First webcam: coffee",
+    "text": "Set up at Cambridge University in 1991, to see if the pot was empty."
+   },
+   {
+    "title": "First email: forgotten",
+    "text": "Sent in 1971. The man who sent it said it was entirely forgettable."
+   }
+  ],
+  "linkedin": "Big inventions often start with very small moments.\n\nThe first barcode sold chewing gum. The first text wished someone a merry Christmas. The first webcam watched a coffee pot.\n\nWhich one surprised you most?",
+  "facebook": "The first barcode sold chewing gum. The rest are even better.\n\nWhich one surprised you?"
+ },
+ {
+  "id": "learn-floppy",
+  "kind": "learn",
+  "format": "card",
+  "topic": "file-sharing",
+  "title": "The save icon is too small for your photo.",
+  "sub": "A real floppy disk held 1.44 MB. Many phone photos are bigger.",
+  "sheet": null,
+  "linkedin": "You click a picture of a floppy disk to save your work. A real one could not hold most phone photos.\n\nIt held 1.44 MB. It also made a noise you can still hear in your head if you are old enough.\n\nDid you ever use one? Or did you think it was just a save button?",
+  "facebook": "The save icon is a real thing. It held 1.44 MB.\n\nDid you ever use one?"
+ },
+ {
+  "id": "learn-sms",
+  "kind": "learn",
+  "format": "card",
+  "topic": "chat",
+  "title": "The first text ever sent got no reply.",
+  "sub": "It said Merry Christmas, on 3 December 1992. Phones could not text back yet.",
+  "sheet": null,
+  "linkedin": "The first text message ever sent was two words long.\n\nMerry Christmas. It went out on 3 December 1992, from a computer to a phone. The phone could not answer, because phones could not send texts yet.\n\nSo the first text was also the first one left on read. Who is still waiting for your reply?",
+  "facebook": "The first text ever got no reply. The phone could not send one.\n\nWho is waiting for yours?"
+ },
+ {
+  "id": "learn-clipboard",
+  "kind": "learn",
+  "format": "card",
+  "topic": "file-sharing",
+  "title": "Windows can remember 25 things you copied.",
+  "sub": "Press Windows + V and choose Turn on. Next time, press it to pick.",
+  "sheet": null,
+  "linkedin": "You copied something, then copied something else, and the first one was gone. On Windows it does not have to be.\n\nPress the Windows key and V. The first time, choose Turn on. From then on it keeps up to 25 things you copied.\n\nWhat would you have saved with this?",
+  "facebook": "Copied over something important? Windows can keep the last 25.\n\nSend this to someone who needs it."
+ },
+ {
+  "id": "learn-zipbomb",
+  "kind": "learn",
+  "format": "card",
+  "topic": "privacy",
+  "title": "42 KB zipped. 4.5 petabytes unzipped.",
+  "sub": "It is called a zip bomb. Do not open zips from strangers.",
+  "sheet": null,
+  "linkedin": "There is a file smaller than a photo that could fill every computer in your office.\n\nIt is called a zip bomb. The famous one is 42 KB and unpacks to about 4.5 petabytes. It is an old prank, and most antivirus tools spot it now.\n\nStill, it is a good reason not to open a zip file from a stranger.",
+  "facebook": "This file is 42 KB. Unpacked, it is about 4.5 petabytes.\n\nDid you know this was a thing?"
+ },
+ {
+  "id": "learn-email",
+  "kind": "learn",
+  "format": "card",
+  "topic": "chat",
+  "title": "Nobody knows what the first email said.",
+  "sub": "It was sent in 1971. He called it entirely forgettable, and forgot it.",
+  "sheet": null,
+  "linkedin": "Nobody knows what the first email said. Not even the man who sent it.\n\nRay Tomlinson sent it in 1971, between two computers standing side by side. He also picked the at sign we all still use. Asked about the message, he said it was entirely forgettable, so he had forgotten it.\n\nWhat is the last email you sent that deserves the same?",
+  "facebook": "The man who sent the first email forgot what it said.\n\nWhich of your emails deserves the same?"
+ },
+ {
+  "id": "talk-gif-video",
+  "kind": "talk",
+  "format": "video",
+  "topic": "photos",
+  "name": "How do you say GIF?",
+  "tag": "Fight nicely.",
+  "scenes": [
+   {
+    "say": "How do you say this word?",
+    "title": "Say it out loud.",
+    "show": "big",
+    "text": "GIF"
+   },
+   {
+    "say": "It was invented in nineteen eighty seven.",
+    "title": "Invented in",
+    "show": "big",
+    "text": "1987"
+   },
+   {
+    "say": "The inventor said jif. Soft G.",
+    "title": "He said:",
+    "show": "big",
+    "text": "JIF"
+   },
+   {
+    "say": "So, are you going to listen to him?",
+    "title": "Will you listen?",
+    "show": "chat",
+    "items": [
+     "Yes, he made it",
+     "Absolutely not"
+    ]
+   }
+  ],
+  "linkedin": "It is time to settle this. Hard G or soft G?\n\nSteve Wilhite invented the GIF in 1987, and he said it is a soft G, like the peanut butter. Half the internet heard him and carried on as before.\n\nWhat do you say? Fight nicely.",
+  "facebook": "How do you say GIF? The man who made it said jif.\n\nTell us below. Fight nicely."
+ },
+ {
+  "id": "talk-attach-video",
+  "kind": "talk",
+  "format": "video",
+  "topic": "file-sharing",
+  "name": "The first email attachment",
+  "tag": "Did you guess it?",
+  "scenes": [
+   {
+    "say": "What was the first email attachment?",
+    "title": "Take a guess.",
+    "show": "quiz",
+    "items": [
+     "A contract",
+     "A cat",
+     "A singing group"
+    ]
+   },
+   {
+    "say": "Three. Two. One.",
+    "title": "Locked in?",
+    "show": "big",
+    "text": "3 2 1"
+   },
+   {
+    "say": "A singing group. Really.",
+    "title": "Really.",
+    "show": "quiz",
+    "items": [
+     "A contract",
+     "A cat",
+     "A singing group"
+    ],
+    "answer": 3
+   },
+   {
+    "say": "A photo and a song, in nineteen ninety two.",
+    "title": "A photo and a song.",
+    "show": "big",
+    "text": "1992"
+   }
+  ],
+  "linkedin": "What was in the first email attachment? A contract, a cat, or a singing group?\n\nIt was a singing group. On 11 March 1992, Nathaniel Borenstein sent a photo and a recording of the barbershop quartet he sang in. That email used MIME, the standard attachments still run on.\n\nDid you guess it?",
+  "facebook": "The first email attachment: a contract, a cat, or a singing group?\n\nNo looking it up. What did you guess?"
+ },
+ {
+  "id": "talk-unread-video",
+  "kind": "talk",
+  "format": "video",
+  "topic": "chat",
+  "name": "How many unread emails?",
+  "tag": "No judging.",
+  "scenes": [
+   {
+    "say": "How many unread emails do you have?",
+    "title": "Be honest.",
+    "show": "count",
+    "slug": "inbox",
+    "label": "unread",
+    "note": "And rising"
+   },
+   {
+    "say": "Zero? We do not believe you.",
+    "title": "Zero? Sure.",
+    "show": "big",
+    "text": "0"
+   },
+   {
+    "say": "Ten thousand? You have found peace.",
+    "title": "Total peace.",
+    "show": "big",
+    "text": "10,000"
+   },
+   {
+    "say": "Put your number in the comments.",
+    "title": "Your number?",
+    "show": "big",
+    "text": "?"
+   }
+  ],
+  "linkedin": "Look at your inbox. What is the number next to it?\n\nZero is suspicious. A hundred is normal. Ten thousand means you have found peace, and we would like to know how.\n\nNo judging. Put your number in the comments.",
+  "facebook": "How many unread emails do you have? Be honest.\n\nNumbers in the comments. No judging."
+ },
+ {
+  "id": "talk-thisthat",
+  "kind": "talk",
+  "format": "list",
+  "topic": "chat",
+  "title": "Left or right?",
+  "sub": "One from every row. No maybe.",
+  "rows": [
+   {
+    "left": "Dark mode",
+    "right": "Light mode"
+   },
+   {
+    "left": "Typing",
+    "right": "Voice notes"
+   },
+   {
+    "left": "3 tabs open",
+    "right": "97 tabs open"
+   },
+   {
+    "left": "Inbox at zero",
+    "right": "Inbox on fire"
+   }
+  ],
+  "linkedin": "Pick one from every row. No sitting on the fence.\n\nDark mode or light mode. Voice notes or typing. Three tabs or ninety seven.\n\nWrite your answers as four letters, L for left and R for right. We will judge quietly.",
+  "facebook": "Left or right? Pick one from every row.\n\nAnswer with four letters, like LRRL."
+ },
+ {
+  "id": "talk-age",
+  "kind": "talk",
+  "format": "list",
+  "topic": "file-sharing",
+  "title": "How old is your internet?",
+  "sub": "Add up every one you have done.",
+  "rows": [
+   {
+    "left": "Heard dial-up",
+    "right": "3 points"
+   },
+   {
+    "left": "Used a floppy disk",
+    "right": "3 points"
+   },
+   {
+    "left": "Burned a CD",
+    "right": "2 points"
+   },
+   {
+    "left": "Renamed an MP3",
+    "right": "2 points"
+   },
+   {
+    "left": "Asked what a CD is",
+    "right": "0 points"
+   }
+  ],
+  "linkedin": "How old is your internet? Add up your points.\n\nGive yourself three for the sound of dial-up, three for saving to a floppy disk, and two for burning a CD for someone you liked.\n\nTen is the top score. It also means your back hurts. What did you get?",
+  "facebook": "How old is your internet? Add up your points.\n\nTen means your back hurts. What did you get?"
+ },
+ {
+  "id": "talk-quiz",
+  "kind": "talk",
+  "format": "carousel",
+  "topic": "qr",
+  "title": "Two questions. No searching.",
+  "end": "What did you score?",
+  "slides": [
+   {
+    "title": "What was the QR code made for?",
+    "text": "Menus, tickets, or car parts? Make up your mind before you move on."
+   },
+   {
+    "title": "Car parts.",
+    "text": "Denso, a car parts maker in Japan, introduced it in 1994."
+   },
+   {
+    "title": "What was first sold with a barcode?",
+    "text": "Milk, chewing gum, or a newspaper? Lock it in."
+   },
+   {
+    "title": "Chewing gum.",
+    "text": "A 10 pack for 67 cents, in Ohio, on 26 June 1974."
+   }
+  ],
+  "linkedin": "Two quick questions. No searching.\n\nWhat was the QR code first made for? And what was the first thing sold with a barcode scan? The answers are in the slides.\n\nTell us your score out of two. We only believe screenshots of honest faces.",
+  "facebook": "Two quick questions, answers included.\n\nHow many did you know?"
+ },
+ {
+  "id": "talk-oldest",
+  "kind": "talk",
+  "format": "card",
+  "topic": "file-sharing",
+  "title": "What is the oldest file on your computer?",
+  "sub": "Name and year. You do not have to open it.",
+  "sheet": null,
+  "linkedin": "Sort your files by date and scroll all the way down. What is there?\n\nA school essay? A photo with a very brave haircut? A song you wrote and told nobody about?\n\nTell us the name and the year. You do not have to open it.",
+  "facebook": "Sort your files by date. Scroll to the bottom.\n\nWhat is the oldest one? Name and year."
+ },
+ {
+  "id": "talk-tabs",
+  "kind": "talk",
+  "format": "card",
+  "topic": "chat",
+  "title": "How many tabs do you have open right now?",
+  "sub": "The one playing music counts too. Good luck finding it.",
+  "sheet": null,
+  "linkedin": "Stop what you are doing and count your open tabs.\n\nUnder five, you are a robot. Around twenty, you are a normal person. If the tabs are so thin that you cannot see the icons, we understand, and we are here for you.\n\nWhat is your number?",
+  "facebook": "Count your open tabs right now.\n\nUnder five, are you a robot? What is your number?"
+ },
+ {
+  "id": "talk-filetype",
+  "kind": "talk",
+  "format": "card",
+  "topic": "file-sharing",
+  "title": "Which file type ruins your day?",
+  "sub": "PDF you cannot edit? A scan of a printout of a screenshot?",
+  "sheet": null,
+  "linkedin": "Everybody has one file type that ruins their day.\n\nMaybe it is the photo that opens on no computer you own. Maybe it is the PDF that will not let you copy one line. Maybe it is a scan of a printout of a screenshot.\n\nWhich one is yours, and what did it do?",
+  "facebook": "Everybody has one file type that ruins their day.\n\nWhich one is yours, and what did it do?"
+ },
+ {
+  "id": "talk-desktop",
+  "kind": "talk",
+  "format": "card",
+  "topic": "freelance",
+  "title": "Clean desktop, or two hundred icons?",
+  "sub": "And do you still remember what your wallpaper is?",
+  "sheet": null,
+  "linkedin": "There are two kinds of people. One has an empty desktop with a nice photo of a mountain.\n\nThe other has not seen the photo in years, because it is under two hundred icons. Both get their work done. Both think the other one is strange.\n\nWhich one are you, and which one did you marry?",
+  "facebook": "There are two kinds of desktops: empty, and yours.\n\nWhich kind are you?"
+ }
+]

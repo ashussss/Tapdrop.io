@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rank, topicOf, parseFeed } from '../lib/trends.js';
 import { check } from '../lib/check.js';
-import { BANK, write, prompt } from '../lib/write.js';
+import { BANK, PLAY, KINDS, write, prompt } from '../lib/write.js';
 import { timeline } from '../lib/audio.js';
 import { run } from '../lib/run.js';
 import { compose } from '../lib/buffer.js';
@@ -73,4 +73,19 @@ test('buffer: each network gets its own caption and fields', async () => {
   assert.equal((await compose({ service: 'instagram' }, post, { mp4: 1 })).metadata.instagram.type, 'reel');
   assert.ok((await compose({ service: 'twitter' }, post, pics)).text.length <= 280);
   assert.equal(await compose({ service: 'youtube' }, post, pics), null);
+});
+
+test('play posts: pass the checks, never sell, open differently, and every slot has some of each kind', () => {
+  for (const p of PLAY) assert.deepEqual(check(p, { fixed: true }), [], p.id);
+  assert.equal(new Set(PLAY.map((p) => p.facebook.split('\n')[0].slice(0, 60))).size, PLAY.length);
+  for (const k of ['fun', 'learn', 'talk']) for (const f of [['video'], ['card'], ['list', 'steps', 'carousel']]) assert.ok(PLAY.filter((p) => p.kind === k && f.includes(p.format)).length >= 3, `${k} ${f}`);
+  assert.match(check({ ...PLAY[0], facebook: 'Try Tapdrop today, it is a nice little tool.' }, { fixed: true }).join(), /must not mention/);
+});
+test('play posts: one post in four sells, a day never has the same kind twice, unused ones go first, the writer is held to its fact', async () => {
+  const kinds = [...Array(8)].map((_, d) => [1, 2, 3].map((s) => KINDS[(d + s) % 4])); assert.equal(kinds.flat().filter((k) => k === 'product').length, 6);
+  for (const d of kinds) assert.equal(new Set(d).size, 3);
+  const none = async () => { throw new Error('should not be asked'); }, seen = [];
+  for (let d = 0; d < 3; d++) { const { post, by } = await write({ kind: 'talk', formats: ['video'], items: [], recent: seen, seed: d * 4, ask: none }); assert.equal(by, 'bank'); assert.ok(!seen.includes(post.facebook)); seen.push(post.facebook); }
+  const all = PLAY.map((p) => p.facebook), asked = []; const r = await write({ kind: 'learn', formats: ['card'], items: [], recent: all, seed: 0, ask: async (t) => { asked.push(t); return { format: 'card', topic: 'qr', title: 'Old and square', sub: asked.length === 1 ? 'Used 900 times.' : 'From 1994.', sheet: null, linkedin: 'The square on the cafe table was made to track car parts in a factory. Did you know that?', facebook: 'That square on the table? It was made for car parts.' }; } });
+  assert.equal(r.by, 'writer'); assert.equal(asked.length, 2); assert.match(asked[1], /900/); assert.equal(r.post.kind, 'learn');
 });

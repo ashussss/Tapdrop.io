@@ -41,7 +41,7 @@ export async function boardOf(c) {
 
 // What one network gets: its caption, its pictures or video, and the extra fields it asks for.
 export async function compose(c, post, media, board = boardOf) {
-  const title = String(post.tag || post.title).slice(0, 100), link = linkIn(post.facebook);
+  const title = String(post.name || post.tag || post.title).slice(0, 100), link = linkIn(post.facebook);
   const short = ['twitter', 'bluesky'].includes(c.service) ? `${title.slice(0, 200)}\n\n${link}` : null;
   const text = c.service === 'linkedin' ? post.linkedin : short || post.facebook.slice(0, 500);
   const most = { linkedin: 20, instagram: 10, twitter: 4, bluesky: 4, mastodon: 4, threads: 10 }[c.service] || 1;

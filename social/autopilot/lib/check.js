@@ -6,12 +6,12 @@ const RESERVED = /[()[\]{}@_*~|<>#\\]/; // LinkedIn's post format treats these a
 const nums = (s) => (s.replace(/https?:\/\/\S+/g, '').match(/\d[\d,.]*\d|\d/g) || []).map((n) => n.replace(/,/g, '').replace(/\.0+$/, ''));
 
 export const SLOTS = { card: 1, list: 1, steps: 1, carousel: 1, video: 1 };
-const VISUALS = ['doc', 'wrong', 'swap', 'link', 'qr', 'stack', 'count', 'lock', 'big'];
+const VISUALS = ['doc', 'wrong', 'swap', 'link', 'qr', 'stack', 'count', 'lock', 'big', 'chat', 'quiz'];
 
 export function texts(p) {
   const out = [];
   const walk = (v, k) => {
-    if (typeof v === 'string') { if (!['format', 'topic', 'show', 'source_url', 'linkedin', 'facebook', 'id'].includes(k)) out.push(v); }
+    if (typeof v === 'string') { if (!['format', 'kind', 'topic', 'show', 'source_url', 'linkedin', 'facebook', 'id'].includes(k)) out.push(v); }
     else if (v && typeof v === 'object') Object.entries(v).forEach(([key, x]) => walk(x, Array.isArray(v) ? k : key));
   };
   walk(p);
@@ -19,7 +19,7 @@ export function texts(p) {
 }
 
 export function check(p, { source = null, fixed = false } = {}) {
-  const bad = [];
+  const bad = [], play = !!p.kind && p.kind !== 'product'; // play: fun, learn and talk posts, which never sell
   const len = (v, max, name, min = 1) => { if (typeof v !== 'string' || v.trim().length < min) bad.push(`${name} is missing`); else if (v.length > max) bad.push(`${name} is over ${max} characters`); };
   const arr = (v, min, max, name) => { if (!Array.isArray(v) || v.length < min || v.length > max) { bad.push(`${name} needs ${min} to ${max} items`); return []; } return v; };
   if (!SLOTS[p.format]) return [`unknown format ${p.format}`];
@@ -31,6 +31,8 @@ export function check(p, { source = null, fixed = false } = {}) {
       if (s.show === 'swap') { len(s.old, 12, `scene ${i + 1} old`); len(s.new, 12, `scene ${i + 1} new`); }
       if (s.show === 'doc') { len(s.name, 24, `scene ${i + 1} name`); len(s.text, 12, `scene ${i + 1} text`); }
       if (s.show === 'stack') arr(s.items, 2, 4, `scene ${i + 1} items`).forEach((x) => len(x, 26, 'stack item'));
+      if (s.show === 'chat') arr(s.items, 1, 3, `scene ${i + 1} items`).forEach((x) => len(x, 28, 'chat line'));
+      if (s.show === 'quiz') { arr(s.items, 3, 3, `scene ${i + 1} items`).forEach((x) => len(x, 22, 'quiz option')); if (s.answer != null && ![1, 2, 3].includes(s.answer)) bad.push('answer must be 1, 2 or 3'); }
       if (s.show === 'link') len(s.slug, 22, `scene ${i + 1} slug`);
       if (s.show === 'big') len(s.text, 12, `scene ${i + 1} text`);
     });
@@ -50,10 +52,11 @@ export function check(p, { source = null, fixed = false } = {}) {
   if (/[—–]/.test(all)) bad.push('no long dashes');
   const allowed = new Set([...Object.values(PAGES), source?.url].filter(Boolean));
   for (const u of caps.join(' ').match(/https?:\/\/[^\s]+/g) || []) if (!allowed.has(u.replace(/[.,!?]+$/, ''))) bad.push(`link not allowed: ${u}`);
-  for (const c of caps) if (!/https:\/\/tapdrop\.me/.test(c)) bad.push('both captions need a tapdrop.me link');
-  if (source && !caps[0].includes(source.url)) bad.push('linkedin must include the source link');
+  if (play) { if (/tap ?drop|https?:/i.test(all)) bad.push('a fun, learn or talk post must not mention Tapdrop or carry a link'); }
+  else for (const c of caps) if (!/https:\/\/tapdrop\.me/.test(c)) bad.push('both captions need a tapdrop.me link');
+  if (source?.url && !caps[0].includes(source.url)) bad.push('linkedin must include the source link');
   if (!fixed) { // written on the spot: every number has to come from the facts or the headline
-    const ok = new Set([...FACTS.flatMap(nums), ...nums(source?.title || ''), '1', '2', '3', '4', '5']);
+    const ok = new Set([...(play ? [] : FACTS.flatMap(nums)), ...nums(source?.title || ''), '1', '2', '3', '4', '5']);
     const extra = nums([...texts({ ...p, scenes: undefined, sheet: undefined }), ...(p.scenes || []).flatMap((s) => [s.say || '', s.title || '']), ...caps].join('\n')).filter((n) => !ok.has(n));
     if (extra.length) bad.push(`numbers not backed by the facts or the headline: ${[...new Set(extra)].join(', ')}`);
   }
