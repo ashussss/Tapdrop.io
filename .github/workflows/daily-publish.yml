@@ -56,8 +56,8 @@ jobs:
           PROJECT=$(api "/v9/projects/$VERCEL_PROJECT_ID?teamId=$VERCEL_ORG_ID")
           if [ "$PROJECT" != "200" ]; then
             USER=$(api /v2/user); TEAM=$(api "/v2/teams/$VERCEL_ORG_ID")
-            LIST=$(api "/v9/projects?teamId=$VERCEL_ORG_ID&limit=100"); SEEN=$(jq '.projects | length' /tmp/r.json || echo '?')
-            echo "::error::VERCEL_TOKEN can't open project tapdrop (project $PROJECT, account $USER, team $TEAM, list $LIST with $SEEN projects). Create it again with scope: team TapDrop, all projects."
+            LIST=$(api "/v9/projects?teamId=$VERCEL_ORG_ID&limit=100"); SEEN=$(jq -r '[.projects[].name] | join(", ")' /tmp/r.json || echo '?')
+            echo "::error::VERCEL_TOKEN can't open project tapdrop (project $PROJECT, account $USER, team $TEAM, list $LIST : $SEEN). Create it again with scope: team TapDrop, all projects."
             exit 1
           fi
           npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
