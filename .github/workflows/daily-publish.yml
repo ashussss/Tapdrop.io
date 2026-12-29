@@ -47,7 +47,11 @@ jobs:
         if: steps.check.outputs.go == '1'
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          # Naming the project here skips `vercel link`, which needs wider rights.
+          VERCEL_ORG_ID: team_zs5Vi8nCcazQpFezmVJL4vgI
+          VERCEL_PROJECT_ID: prj_opHZMQMZBY7wePi8z4b9XVlJVpKY
         run: |
           if [ -z "$VERCEL_TOKEN" ]; then echo "::error::Add the VERCEL_TOKEN repository secret first."; exit 1; fi
-          npx --yes vercel@latest link --yes --project tapdrop --scope tap-drop1 --token "$VERCEL_TOKEN"
-          npx --yes vercel@latest deploy --prod --yes --scope tap-drop1 --token "$VERCEL_TOKEN"
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v9/projects/$VERCEL_PROJECT_ID?teamId=$VERCEL_ORG_ID")
+          if [ "$CODE" != "200" ]; then echo "::error::Vercel answered $CODE: VERCEL_TOKEN is wrong, expired, or not scoped to the TapDrop team."; exit 1; fi
+          npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
