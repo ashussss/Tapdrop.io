@@ -171,3 +171,36 @@ test('pinterest: targeted pins fit their pictures, one per board first, then two
 test('pinterest: every targeted pin goes through the real composer to its own board', async () => {
   for (const p of PINS) { const o = await compose({ service: 'pinterest' }, p, { linkedin: [1] }, async (c, want) => want); assert.equal(o.text, pin(p).text, p.id); assert.deepEqual(o.metadata.pinterest, { boardServiceId: lane(p).board, title: p.pinTitle, url: p.link }, p.id); }
 });
+
+test('tiktok: next unused video, once a day, only on our channel, short links, never the one posted by hand', async () => {
+  const { daily, caption } = await import('../lib/tiktok.js');
+  const io = (past = [], name = 'tapdropme') => { const out = []; return { out, channels: async (keep) => [{ id: '1', service: 'tiktok', name }, { id: '2', service: 'instagram', name: 'x' }].filter(keep), history: async () => past, send: async (c, post, media) => { out.push([c.service, post.facebook, media.mp4.length]); return { id: 'p' }; } }; };
+  const old = (q) => ({ text: caption(q.description), at: now - 2 * 864e5 });
+  let x = io([old(QUEUE[0]), old(QUEUE[1])]); const r = await daily({ live: true, now, io: x, log });
+  assert.equal(r.file, 'v2-menu-qr.mp4'); assert.equal(x.out[0][0], 'tiktok'); assert.ok(x.out[0][2] > 1e5);
+  for (const q of QUEUE) assert.doesNotMatch(caption(q.description), /https?:|#Shorts/i);
+  x = io([{ text: 'a', at: now - 36e5 }]); assert.ok((await daily({ live: true, now, io: x, log })).skipped); assert.equal(x.out.length, 0);
+  x = io(); assert.ok((await daily({ now, io: x, log })).dry); assert.equal(x.out.length, 0);
+  await assert.rejects(daily({ live: true, now, io: io([], 'someone'), log }), /not tapdropme/);
+  await assert.rejects(daily({ live: true, now, io: { ...io(), channels: async () => [] }, log }), /not connected/);
+  const after = await daily({ live: true, now, io: io(QUEUE.map(old)), read: async () => ({ items: [], failed: [] }), film: async () => ({ mp4: Buffer.from('x') }), log });
+  assert.ok(after.skipped || !after.file);
+});
+test('instagram: direct once connected, never twice, JPEG pages in order, only our account', async () => {
+  const { instagram } = await import('../lib/publish.js'), { createCanvas } = await import('@napi-rs/canvas');
+  const png = await createCanvas(40, 50).encode('png'), calls = [], files = []; let n = 0;
+  const s = (username) => ({ tool: async (slug, a) => { calls.push([slug, a]); return slug === 'INSTAGRAM_GET_USER_INFO' ? { username, user_id: '7' } : { id: `c${++n}` }; } });
+  const put = async (buf, name, mimetype) => { files.push([buf[0], mimetype]); return { name, mimetype, s3key: name }; };
+  await instagram(s('tapdrop.me'), 'hi', { linkedin: [png, png, png] }, put);
+  assert.deepEqual(files, Array(3).fill([0xff, 'image/jpeg']));
+  assert.deepEqual(calls.at(-2)[1].children, ['c1', 'c2', 'c3']); assert.equal(calls.at(-1)[1].creation_id, 'c4');
+  await instagram(s('tapdrop.me'), 'hi', { mp4: Buffer.from('x') }, put); assert.equal(calls.at(-2)[1].media_type, 'REELS');
+  await assert.rejects(instagram(s('someone'), 'hi', { linkedin: [png] }, put), /not tapdrop\.me/);
+  process.env.BUFFER_API_KEY = 'x';
+  try {
+    for (const direct of [true, false]) {
+      const via = [], io = { open: async () => ({ connected: async () => ({ facebook: true, instagram: direct }) }), recent: async () => [], bufferChannels: async () => [{ service: 'instagram' }], bufferSend: async () => via.push('buffer'), instagram: async () => via.push('direct'), facebook: async () => {} };
+      await run({ slot: 3, live: true, now, io, read: async () => ({ items: [], failed: [] }), log }); assert.deepEqual(via, [direct ? 'direct' : 'buffer']);
+    }
+  } finally { delete process.env.BUFFER_API_KEY; }
+});

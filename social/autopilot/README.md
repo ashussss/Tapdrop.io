@@ -50,3 +50,9 @@ Content mix: each day one post teaches, one is for fun and one is about Tapdrop;
 Connect YouTube once on `/api/connect` and pick the TapDrop channel; any other channel is refused (`YOUTUBE_HANDLE` changes which). `/api/shorts?key=SETUP_KEY` shows what is next, `&live=1` posts it now. If the result says `privacy: private`, YouTube has locked uploads from Composio's Google app: use your own Google Cloud OAuth app in Composio, or switch to another route.
 
 Pinterest is search, so it does not get the Facebook caption as is. `lib/pinterest.js` picks the board by topic (eight boards, fun posts go to the humor one), adds the search phrase to the title, a keyword line to the caption and three hashtags. A new or renamed board must first be fetched in Buffer (composer, Pinterest, Refresh boards); until then the pin goes to TapDrop. `data/pins.json` holds 16 pins written for Pinterest searches: `/api/pins` posts one per board on its first run, then two a day at 3:30 PM IST until they run out. `/api/pins?key=SETUP_KEY` shows what is next.
+
+## TikTok
+
+`/api/tiktok` puts one video a day on @tapdropme, at 9:30 to 10:30 PM IST (`lib/tiktok.js`), through Buffer. Composio's TikTok app is not audited by TikTok, so it can only post privately. Same videos as YouTube Shorts, ready ones first, then new ones. Buffer's sent posts are the memory. `/api/tiktok?key=SETUP_KEY` shows what is next, `&live=1` posts it.
+
+Buffer's free plan has 3 places, so Instagram is posted directly through Composio (`instagram` in `lib/publish.js`) to make room. Connect Instagram on `/api/connect`, test it with `/api/preview?key=SETUP_KEY&slot=2&only=instagram`, and only then swap Instagram for TikTok in Buffer. Until Instagram is connected there, it keeps going through Buffer.

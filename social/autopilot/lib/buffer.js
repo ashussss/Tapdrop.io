@@ -12,14 +12,14 @@ async function gql(query, variables) {
   return j.data;
 }
 
-// Facebook, YouTube and the LinkedIn profile are posted directly, so they are left out here. TikTok is banned in India.
+// Facebook, YouTube and the LinkedIn profile are posted directly, so they are left out here. TikTok has its own daily video (lib/tiktok.js).
 const wanted = (c) => !['facebook', 'youtube', 'tiktok', 'startPage'].includes(c.service) && (c.service !== 'linkedin' || c.id === process.env.BUFFER_CHANNEL_ID || /tap ?drop/i.test(`${c.name} ${c.displayName}`));
 
-export async function channels() {
+export async function channels(keep = wanted) {
   const all = [];
   for (const org of (await gql('query { account { organizations { id } } }')).account.organizations) {
     const d = await gql('query($input: ChannelsInput!) { channels(input: $input) { id name displayName service } }', { input: { organizationId: org.id } });
-    all.push(...d.channels.filter(wanted).map((c) => ({ id: c.id, service: c.service, name: c.displayName || c.name, organizationId: org.id })));
+    all.push(...d.channels.filter(keep).map((c) => ({ id: c.id, service: c.service, name: c.displayName || c.name, handle: c.name, organizationId: org.id })));
   }
   return all;
 }
@@ -51,6 +51,17 @@ export async function sent(c) {
   return d.posts.edges.map((e) => e.node.text || '');
 }
 
+// Every sent post with its time, all pages, for channels where a repeat must not happen.
+export async function history(c) {
+  const out = []; let after;
+  do {
+    const d = await gql('query($first: Int, $after: String, $input: PostsInput!) { posts(first: $first, after: $after, input: $input) { edges { node { text sentAt createdAt } } pageInfo { hasNextPage endCursor } } }', { first: 100, after, input: { organizationId: c.organizationId, filter: { status: ['sent'], channelIds: [c.id] } } });
+    out.push(...d.posts.edges.map(({ node: n }) => ({ text: n.text || '', at: Date.parse(n.sentAt || n.createdAt) || 0 })));
+    after = d.posts.pageInfo.hasNextPage ? d.posts.pageInfo.endCursor : null;
+  } while (after);
+  return out;
+}
+
 // What one network gets: its caption, its pictures or video, and the extra fields it asks for.
 export async function compose(c, post, media, board = boardOf) {
   const title = String(post.name || post.tag || post.title).slice(0, 100), link = post.link || linkIn(post.facebook);
@@ -63,6 +74,7 @@ export async function compose(c, post, media, board = boardOf) {
   const short = ['twitter', 'bluesky'].includes(c.service) ? `${title.slice(0, 200)}\n\n${link}` : null;
   const text = c.service === 'linkedin' ? post.linkedin : short || post.facebook.slice(0, 500);
   const most = { linkedin: 20, instagram: 10, twitter: 4, bluesky: 4, mastodon: 4, threads: 10 }[c.service] || 1;
+  if (c.service === 'tiktok') return media.mp4 ? { text: post.facebook, pictures: [] } : null;
   let metadata;
   if (c.service === 'instagram') metadata = { instagram: { type: media.mp4 ? 'reel' : 'post', shouldShareToFeed: true } };
   if (c.service === 'youtube') {

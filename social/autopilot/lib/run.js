@@ -29,9 +29,11 @@ export async function run({ slot, live = false, now = Date.now(), only = null, l
   const viaBuffer = !!process.env.BUFFER_API_KEY;
   const extra = viaBuffer ? await io.bufferChannels().catch((e) => { log(e.message); return []; }) : [];
   const jobs = [
-    ...extra.map((c) => [c.service, () => io.bufferSend(c, post, media)]),
+    // Once Instagram is connected directly it leaves Buffer, whose third free place goes to TikTok.
+    ...extra.filter((c) => !(c.service === 'instagram' && s.on.instagram)).map((c) => [c.service, () => io.bufferSend(c, post, media)]),
     !viaBuffer && s.on.linkedin && ['linkedin', () => io.linkedin(s, post.linkedin, media, title)],
     s.on.linkedin && personal && ['linkedin_personal', async () => io.linkedin(s, post.linkedin, media, title, (await io.person(s)).urn)],
+    s.on.instagram && ['instagram', () => io.instagram(s, post.facebook, media)],
     s.on.facebook && ['facebook', () => io.facebook(s, post.facebook, media)],
     s.on.pinterest && !extra.some((c) => c.service === 'pinterest') && ['pinterest', () => io.pinterest(s, post, media)]
   ].filter(Boolean).filter(([k]) => !only || only.includes(k));

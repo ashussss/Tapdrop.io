@@ -1,10 +1,11 @@
 // Posts to the two Tapdrop Pages through Composio, which holds the LinkedIn and Facebook sign-ins.
 import { createHash } from 'node:crypto';
+import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { pin as pinFor, pickBoard } from './pinterest.js';
 
 const API = 'https://backend.composio.dev/api/v3.1', USER = process.env.COMPOSIO_USER_ID || 'tapdrop-autopilot';
 export const LINKEDIN_ORG = `urn:li:organization:${process.env.LINKEDIN_ORG_ID || '145662840'}`, FACEBOOK_PAGE = process.env.FACEBOOK_PAGE_ID || '61598379471536';
-const APPS = ['linkedin', 'facebook', 'pinterest', 'youtube'];
+const APPS = ['linkedin', 'facebook', 'pinterest', 'youtube', 'instagram'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function api(path, body, method = body ? 'POST' : 'GET') {
@@ -95,6 +96,32 @@ export async function linkedin(s, text, media, title, author = LINKEDIN_ORG) {
     await wait(4000);
   }
   return (await s.linkedin('POST', 'posts', { author, commentary: text, visibility: 'PUBLIC', distribution: { feedDistribution: 'MAIN_FEED', targetEntities: [], thirdPartyDistributionChannels: [] }, content: { media: { title, id: value.video } }, lifecycleState: 'PUBLISHED', isReshareDisabledByAuthor: false })).headers;
+}
+
+// Instagram without Buffer. A sign-in can belong to someone else, so refuse any account but ours.
+const INSTAGRAM = (process.env.INSTAGRAM_HANDLE || 'tapdrop.me').toLowerCase();
+export async function instagramId(s) {
+  const d = await s.tool('INSTAGRAM_GET_USER_INFO', { ig_user_id: 'me' }), me = d?.username ? d : d?.data || d?.response_data || {};
+  if (String(me.username || '').toLowerCase() !== INSTAGRAM) throw new Error(`Instagram is signed in to ${me.username || 'no account'}, not ${INSTAGRAM}`);
+  return String(me.user_id || me.id);
+}
+
+// Instagram only takes JPEG.
+async function jpeg(buf) {
+  const img = await loadImage(buf), cv = createCanvas(img.width, img.height); cv.getContext('2d').drawImage(img, 0, 0);
+  return cv.encode('jpeg', 92);
+}
+
+export async function instagram(s, text, media, put = upload) {
+  const ig_user_id = await instagramId(s), caption = text.slice(0, 2200), MAKE = 'INSTAGRAM_POST_IG_USER_MEDIA';
+  const id = (d) => { const x = d?.id || d?.data?.id; if (!x) throw new Error('Instagram did not return an id'); return String(x); };
+  const publish = async (creation_id) => id(await s.tool('INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH', { ig_user_id, creation_id, max_wait_seconds: 80 }));
+  if (media.mp4) return publish(id(await s.tool(MAKE, { ig_user_id, caption, media_type: 'REELS', share_to_feed: true, video_file: await put(media.mp4, 'tapdrop.mp4', 'video/mp4', 'instagram', MAKE) })));
+  const files = await Promise.all(media.linkedin.slice(0, 10).map(async (b, i) => put(await jpeg(b), `tapdrop-${i + 1}.jpg`, 'image/jpeg', 'instagram', MAKE)));
+  if (files.length === 1) return publish(id(await s.tool(MAKE, { ig_user_id, caption, image_file: files[0] })));
+  const children = []; // one at a time, so the pages keep their order
+  for (const image_file of files) children.push(id(await s.tool(MAKE, { ig_user_id, image_file, is_carousel_item: true })));
+  return publish(id(await s.tool(MAKE, { ig_user_id, caption, media_type: 'CAROUSEL', children })));
 }
 
 export { channels as bufferChannels, send as bufferSend } from './buffer.js';

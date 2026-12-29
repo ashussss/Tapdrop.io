@@ -41,7 +41,7 @@ export function describe(post) {
   return { title: cut, description: `${post.facebook}\n\n#Shorts`, categoryId: CATEGORY[post.kind] || CATEGORY.promo, tags: [...new Set([post.topic.replace(/-/g, ' '), 'file sharing', 'tech tips', 'tapdrop'])] };
 }
 
-async function fresh(past, now, log, read, film) {
+export async function fresh(past, now, log, read, film) {
   const day = Math.floor((now + IST) / DAY), used = new Set(QUEUE.map((q) => q.post));
   // The ready videos tell the same stories as some hand-written posts, so those count as used.
   const recent = [...past.map((v) => v.text), ...BANK.filter((p) => used.has(p.id)).flatMap((p) => [p.facebook, p.linkedin])];
