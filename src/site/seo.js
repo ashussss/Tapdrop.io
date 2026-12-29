@@ -187,12 +187,12 @@ export function headFor(path) {
 }
 const CRUMB = {
   '/pricing': 'Pricing', '/faq': 'FAQ', '/about': 'About', '/contact': 'Contact', '/use-cases': 'Use cases', '/tools': 'Tools',
-  '/secret': 'Send a secret', '/compare': 'Compare', '/docs/developers': 'Developers', '/login': 'Log in', '/signup': 'Sign up'
+  '/secret': 'Send a secret', '/batch-qr': 'Batch QR generator', '/compare': 'Compare', '/docs/developers': 'Developers', '/login': 'Log in', '/signup': 'Sign up'
 };
 
 export function applyHead(path) {
   const h = headFor(path);
-  if (path.startsWith('/d/') || path.startsWith('/secret/')) return;
+  if (path.startsWith('/d/') || path.startsWith('/u/') || path.startsWith('/secret/')) return;
   document.title = h.title;
   const set = (sel, attr, val) => document.querySelector(sel)?.setAttribute(attr, val);
   set('meta[name=description]', 'content', h.desc);

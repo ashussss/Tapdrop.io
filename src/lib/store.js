@@ -182,7 +182,7 @@ export async function listMyDrops(user, onLocal) {
   );
   if (user) jobs.push(cloud.mine().then((list) => list.forEach((d) => mine.set(d.slug, d))).catch((e) => console.warn(e)));
   await Promise.all(jobs);
-  return sorted();
+  return sorted().filter((d) => !d.profile); // "My page" is not a file link
 }
 
 /** Bytes the signed-in user already stores across all their links. */

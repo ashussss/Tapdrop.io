@@ -301,6 +301,7 @@ export const STATIC_ROUTES = [
   { path: '/contact', title: 'Contact Tapdrop', desc: 'Contact Tapdrop for help with a link, billing, plans and refunds, or to report a link that breaks our rules.' },
   { path: '/use-cases', title: 'Files That Change After You Send Them: Tapdrop Uses', desc: 'Quotes, proofs, decks, CVs, menus, catalogues and galleries: files that get revised after they are shared.' },
   { path: '/tools', title: 'Free File to Link Tools: PDF, Image, Video, Audio, ZIP', desc: 'PDF, photos, video, audio, ZIP, Word, Excel and HTML as URLs you can update later, plus a free QR generator.' },
+  { path: '/batch-qr', title: 'Batch QR Code Generator: One QR per File, as a ZIP', desc: 'Drop up to 50 files, get a link and QR code for each, and download all the QR codes as one ZIP with a list of links. Free.' },
   { path: '/secret', title: SECRET.title, desc: SECRET.desc, image: SECRET.image },
   { path: '/compare', title: 'Tapdrop vs WeTransfer, Google Drive, Dropbox and DocSend', desc: 'Where Tapdrop differs from other ways to send a file: updatable links, no countdown, no access requests.' },
   { path: '/docs/developers', title: 'Tapdrop for Developers and AI Assistants', desc: 'Send files and HTML pages made by scripts or AI assistants as links you can update. API and MCP server in private beta.' },

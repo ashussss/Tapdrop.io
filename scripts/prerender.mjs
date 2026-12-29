@@ -92,6 +92,7 @@ const bots = ['Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User',
 const rules = `Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 Disallow: /d/
+Disallow: /u/
 Disallow: /request/
 Disallow: /secret/
 Disallow: /dashboard

@@ -5,7 +5,7 @@ const ID = 'G-V6S19GDQH8';
 const HOSTS = ['tapdrop.me', 'www.tapdrop.me'];
 
 // Pages whose address identifies a person's file, request or secret (the key sits in the #hash).
-const PRIVATE = /^\/(d|request|secret)\/|^\/(dashboard|studio)$/;
+const PRIVATE = /^\/(d|u|request|secret)\/|^\/(dashboard|studio)$/;
 const CAMPAIGN = /^(utm_\w+|gclid|gbraid|wbraid)$/;
 
 let loaded = false;

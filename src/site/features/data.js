@@ -362,6 +362,70 @@ export const FEATURES = [
     ]
   },
   {
+    slug: 'my-page',
+    q: 'How do I make a digital business card that shows my latest resume?',
+    status: 'new',
+    nav: 'My page and business card',
+    icon: 'Contact',
+    h1: 'Your page and living business card',
+    title: 'Link in Bio for Files and QR Business Card',
+    hero: 'One link with your name, your resume and your files. Print its QR on a card once.',
+    what: 'Make a free account, pick a page name and tick the files you want to show. You get one page with your contact buttons, your resume or portfolio on top, and a QR code. Replace a file later and the same printed QR shows the new one.',
+    audience: ['Job seekers', 'Freelancers', 'Photographers', 'Students', 'Sales people'],
+    useCases: [
+      { who: 'A job seeker', what: 'prints a QR on a card and swaps in a newer resume without printing again.' },
+      { who: 'A photographer', what: 'puts one link in their Instagram bio with a portfolio and a price list.' },
+      { who: 'A salesperson', what: 'taps an NFC tag at a stall and the visitor gets the latest catalogue.' }
+    ],
+    steps: [
+      { t: 'Upload your files', d: 'Sign in and add your resume, portfolio or catalogue.' },
+      { t: 'Create your page', d: 'Pick a page name and tick the files to show.' },
+      { t: 'Share the link or QR', d: 'Put it in your bio, on a printed card or on an NFC tag.' }
+    ],
+    why: [
+      ['Link-in-bio tools', 'Most list web links. This page holds the files themselves, so you replace a file without editing the page.'],
+      ['Paper cards', 'A printed resume or catalogue goes out of date. The file behind your QR does not have to.'],
+      ['Tapdrop', 'Only the files you tick are shown, and visitors need no account.']
+    ],
+    cta: { label: 'Create your page', to: '/dashboard#my-page' },
+    faq: [
+      ['Can I change the page address later?', 'No. It stays fixed so printed QR codes keep working. You can delete the page and make a new one.'],
+      ['How do I write an NFC tag?', 'Open your dashboard in Chrome on an Android phone and press Write NFC tag. On other devices, copy the link into any NFC writing app.']
+    ]
+  },
+  {
+    slug: 'batch-qr',
+    q: 'How do I make QR codes for many files at once?',
+    status: 'new',
+    nav: 'Batch QR generator',
+    icon: 'QrCode',
+    h1: 'Batch QR generator',
+    title: 'Batch QR Code Generator for Files',
+    hero: 'Drop a whole stack of files. Get one QR code for each, all in one ZIP.',
+    what: 'Pick up to 50 files on the batch page. Tapdrop gives every file its own link and QR code, then packs all the QR pictures into one ZIP with a links.csv list, ready to print.',
+    audience: ['Teachers', 'Restaurants', 'Event organisers', 'Shops', 'Property agents'],
+    useCases: [
+      { who: 'A teacher', what: 'makes a QR for each chapter PDF and sticks them in the classroom.' },
+      { who: 'A shop', what: 'prints a QR on every shelf that opens that product sheet.' },
+      { who: 'An organiser', what: 'turns 30 certificates into 30 codes in one go.' }
+    ],
+    steps: [
+      { t: 'Drop your files', d: 'Up to 50 at once, 100 MB each.' },
+      { t: 'Press Make QR codes', d: 'Each file is uploaded and gets its own link.' },
+      { t: 'Download the ZIP', d: 'QR pictures named after your files, plus links.csv.' }
+    ],
+    why: [
+      ['One-at-a-time QR sites', 'You paste links one by one and rename each download.'],
+      ['Google Drive', 'Drive does not hand you a set of QR codes for your files.'],
+      ['Tapdrop', 'Upload and QR in one step, and if you are signed in you can replace any file later.']
+    ],
+    cta: { label: 'Make QR codes', to: '/batch-qr' },
+    faq: [
+      ['Do I need an account?', 'Not for a small batch of up to 25 MB in total. Sign in for more, and to replace files later.'],
+      ['What is in the ZIP?', 'One PNG per file and links.csv with each file name and link.']
+    ]
+  },
+  {
     slug: 'send-a-secret',
     q: 'How do I send a password safely?',
     status: 'new',
