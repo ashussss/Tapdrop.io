@@ -1,5 +1,6 @@
 // Posts to the two Tapdrop Pages through Composio, which holds the LinkedIn and Facebook sign-ins.
 import { createHash } from 'node:crypto';
+import { pin as pinFor, pickBoard } from './pinterest.js';
 
 const API = 'https://backend.composio.dev/api/v3.1', USER = process.env.COMPOSIO_USER_ID || 'tapdrop-autopilot';
 export const LINKEDIN_ORG = `urn:li:organization:${process.env.LINKEDIN_ORG_ID || '145662840'}`, FACEBOOK_PAGE = process.env.FACEBOOK_PAGE_ID || '61598379471536';
@@ -99,17 +100,16 @@ export async function linkedin(s, text, media, title, author = LINKEDIN_ORG) {
 export { channels as bufferChannels, send as bufferSend } from './buffer.js';
 
 // The TapDrop board on whoever signed in to Pinterest.
-export async function boardId(s) {
+export async function boardId(s, wanted = 'TapDrop') {
   const d = await s.tool('PINTEREST_LIST_BOARDS', { page_size: 250 });
   const list = [d?.items, d?.data?.items, d?.response_data?.items].find(Array.isArray) || [];
-  const board = list.find((b) => String(b.id) === process.env.PINTEREST_BOARD_ID) || list.find((b) => /^tap ?drop$/i.test(b.name || ''));
+  const board = list.find((b) => String(b.id) === process.env.PINTEREST_BOARD_ID) || pickBoard(list, wanted);
   if (!board) throw new Error(`no TapDrop board on this Pinterest sign-in (it has: ${list.map((b) => b.name).join(', ') || 'none'})`);
   return String(board.id);
 }
 
-export async function pinterest(s, text, media, title) {
-  const link = text.match(/https:\/\/tapdrop\.me[^\s]*/)?.[0] || 'https://tapdrop.me';
-  const pin = { board_id: await boardId(s), title: String(title).slice(0, 100), description: text.slice(0, 800), link };
+export async function pinterest(s, post, media) {
+  const p = pinFor(post), pin = { board_id: await boardId(s, p.board), title: p.title, description: p.text, link: p.url };
   if (media.mp4) {
     const up = await s.tool('PINTEREST_REGISTER_MEDIA', {}), m = up?.media_id ? up : up.data;
     const form = new FormData();

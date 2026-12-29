@@ -1,6 +1,6 @@
 // Setup page: shows what is connected and makes a fresh sign-in link on every tap, so links never go stale.
 import { open, pageId, person, boardId } from '../lib/publish.js';
-import { channels, boardOf } from '../lib/buffer.js';
+import { channels, boardNames } from '../lib/buffer.js';
 import { channel } from '../lib/youtube.js';
 import { same } from '../lib/auth.js';
 
@@ -20,7 +20,7 @@ export default async function handler(req, res) {
     const me = on.linkedin ? await person(s).then((p) => `LinkedIn profile: ${p.name}`, (e) => e.message) : '';
     const pin = on.pinterest ? await boardId(s).then((id) => `Pinterest board found: ${id}`, (e) => e.message) : '';
     const yt = on.youtube ? await channel(s).then((h) => `YouTube channel found: ${h}`, (e) => e.message) : '';
-    const buf = process.env.BUFFER_API_KEY ? await channels().then(async (all) => `Buffer channels: ${(await Promise.all(all.map(async (c) => `${c.service} ${c.name}${c.service === 'pinterest' ? await boardOf(c).then(() => ' (TapDrop board found)', (e) => ` (${e.message})`) : ''}`))).join(', ') || 'none yet'}`, (e) => e.message) : '';
+    const buf = process.env.BUFFER_API_KEY ? await channels().then(async (all) => `Buffer channels: ${(await Promise.all(all.map(async (c) => `${c.service} ${c.name}${c.service === 'pinterest' ? await boardNames(c).then((n) => ` (boards: ${n.join(', ') || 'none'})`, (e) => ` (${e.message})`) : ''}`))).join(', ') || 'none yet'}`, (e) => e.message) : '';
     res.send(page(`<h1>${Object.keys(NAMES).every((k) => on[k]) ? 'All connected.' : 'Connect your accounts.'}</h1>${Object.entries(NAMES).map(([k, n]) => `<div><span>${n}</span>${on[k] ? '<b>Connected</b>' : `<a href="?key=${encodeURIComponent(key)}&app=${k}">Connect</a>`}</div>`).join('')}<p>Sign in with the account that runs the Tapdrop Pages, and allow Page access when asked.</p><p>${fb.replace(/[&<>]/g, '')}</p><p>${me.replace(/[&<>]/g, '')}</p><p>${pin.replace(/[&<>]/g, '')}</p><p>${yt.replace(/[&<>]/g, '')}</p><p>${buf.replace(/[&<>]/g, '')}</p>`));
   } catch (e) { console.error(e); res.status(500).send(page('<h1>Composio did not answer.</h1><p>Check that the key is right, then reload.</p>' + `<p>${String(e.message).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])}</p>`)); }
 }

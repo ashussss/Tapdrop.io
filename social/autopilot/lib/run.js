@@ -33,7 +33,7 @@ export async function run({ slot, live = false, now = Date.now(), only = null, l
     !viaBuffer && s.on.linkedin && ['linkedin', () => io.linkedin(s, post.linkedin, media, title)],
     s.on.linkedin && personal && ['linkedin_personal', async () => io.linkedin(s, post.linkedin, media, title, (await io.person(s)).urn)],
     s.on.facebook && ['facebook', () => io.facebook(s, post.facebook, media)],
-    s.on.pinterest && !extra.some((c) => c.service === 'pinterest') && ['pinterest', () => io.pinterest(s, post.facebook, media, title)]
+    s.on.pinterest && !extra.some((c) => c.service === 'pinterest') && ['pinterest', () => io.pinterest(s, post, media)]
   ].filter(Boolean).filter(([k]) => !only || only.includes(k));
   const done = await Promise.allSettled(jobs.map(([, f]) => f()));
   result.posted = Object.fromEntries(jobs.map(([k], i) => [k, done[i].status === 'fulfilled' ? 'ok' : `failed: ${done[i].reason.message}`]));

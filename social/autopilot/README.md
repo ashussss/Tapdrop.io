@@ -35,7 +35,7 @@ Facts or prices changed on the site? Change `lib/facts.js` and `data/bank.json` 
 
 Pinterest: connect it on /api/connect with the account that owns the TapDrop board. Pins go to the board named TapDrop (or PINTEREST_BOARD_ID).
 
-With BUFFER_API_KEY set, every channel connected in Buffer is posted to as well: the LinkedIn company Page, Pinterest (board named TapDrop), Instagram and so on. Facebook is skipped there because it is posted directly. The free plan allows 3 channels.
+With BUFFER_API_KEY set, every channel connected in Buffer is posted to as well: the LinkedIn company Page, Pinterest, Instagram and so on. Facebook is skipped there because it is posted directly. The free plan allows 3 channels.
 
 Content mix: each day one post teaches, one is for fun and one is about Tapdrop; the slot that gets each rotates daily.
 
@@ -48,3 +48,5 @@ Content mix: each day one post teaches, one is for fun and one is about Tapdrop;
 `/api/shorts` puts one Short a day on @tapdropme, at 5:30 to 6:30 PM IST (`lib/youtube.js`). It first uses the 17 ready videos in `shorts/`, in the order of `data/shorts.json`, which holds their titles, descriptions and tags. After that it writes and renders a new tall video each day, in the same know, fun, promo mix. The channel's own uploads are the memory, so don't rename a ready Short on YouTube or it will be posted again.
 
 Connect YouTube once on `/api/connect` and pick the TapDrop channel; any other channel is refused (`YOUTUBE_HANDLE` changes which). `/api/shorts?key=SETUP_KEY` shows what is next, `&live=1` posts it now. If the result says `privacy: private`, YouTube has locked uploads from Composio's Google app: use your own Google Cloud OAuth app in Composio, or switch to another route.
+
+Pinterest is search, so it does not get the Facebook caption as is. `lib/pinterest.js` picks the board by topic (eight boards, fun posts go to the humor one), adds the search phrase to the title, a keyword line to the caption and three hashtags. A new or renamed board must first be fetched in Buffer (composer, Pinterest, Refresh boards); until then the pin goes to TapDrop. `data/pins.json` holds 16 pins written for Pinterest searches: `/api/pins` posts one per board on its first run, then two a day at 3:30 PM IST until they run out. `/api/pins?key=SETUP_KEY` shows what is next.
