@@ -15,6 +15,10 @@
     {
       "path": "/api/post?slot=3",
       "schedule": "0 14 * * *"
+    },
+    {
+      "path": "/api/shorts",
+      "schedule": "0 12 * * *"
     }
   ],
   "functions": {
@@ -25,6 +29,10 @@
     "api/preview.js": {
       "maxDuration": 300,
       "includeFiles": "{assets/**,data/**,node_modules/ffmpeg-static/ffmpeg,node_modules/onnxruntime-node/bin/**,node_modules/@napi-rs/**}"
+    },
+    "api/shorts.js": {
+      "maxDuration": 300,
+      "includeFiles": "{assets/**,data/**,shorts/**,node_modules/ffmpeg-static/ffmpeg,node_modules/onnxruntime-node/bin/**,node_modules/@napi-rs/**}"
     }
   }
 }

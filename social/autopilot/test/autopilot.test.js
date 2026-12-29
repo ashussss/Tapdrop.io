@@ -6,6 +6,9 @@ import { BANK, PLAY, write, prompt } from '../lib/write.js';
 import { timeline } from '../lib/audio.js';
 import { run } from '../lib/run.js';
 import { compose } from '../lib/buffer.js';
+import { existsSync } from 'node:fs';
+import { short, QUEUE } from '../lib/youtube.js';
+import { PAGES } from '../lib/facts.js';
 
 const now = Date.parse('2026-12-29T04:10:00Z');
 const item = (title, o = {}) => ({ title, url: `https://example.com/${title.length}`, source: 'Hacker News', at: now - 864e5, votes: 10, ...o });
@@ -87,4 +90,41 @@ test('hand-written know and fun posts: never sell, cover every slot, and take tu
   let asked = 0; const ask = async () => { asked++; throw new Error('no'); }, seen = [];
   for (const seed of [0, 2, 4, 6]) { const { post } = await write({ kind: 'fun', formats: ['video'], items: [], recent: seen, seed, ask }); assert.equal(post.kind, 'fun'); assert.ok(!seen.includes(post.facebook)); seen.push(post.facebook); }
   assert.equal(asked, 0); await write({ kind: 'fun', formats: ['video'], items: [], recent: [], seed: 1, ask }); assert.ok(asked > 0);
+});
+
+const yt = (videos, handle = '@tapdropme') => {
+  const calls = [];
+  const tool = async (slug, args) => {
+    calls.push([slug, args]);
+    if (slug === 'YOUTUBE_LIST_CHANNELS') return { items: [{ snippet: { customUrl: handle } }] };
+    if (slug === 'YOUTUBE_LIST_CHANNEL_VIDEOS') { const i = Number(args.pageToken || 0); return { items: videos.slice(i, i + 50).map((v) => ({ snippet: v })), ...(videos.length > i + 50 && { nextPageToken: String(i + 50) }) }; }
+    return { video: { id: 'abc', status: { privacyStatus: 'public', uploadStatus: 'uploaded' } } };
+  };
+  return { calls, open: async () => ({ connected: async () => ({ youtube: true }), tool }), upload: async (buf, name, mimetype) => ({ name, mimetype, s3key: `k${buf.length}` }) };
+};
+const up = (q, at = now - 2 * 864e5) => ({ title: q.title, description: q.description, publishedAt: new Date(at).toISOString() });
+test('shorts: every ready video is there, with text YouTube accepts and no invented links', () => {
+  assert.equal(new Set(QUEUE.map((q) => q.title)).size, 17);
+  for (const q of QUEUE) {
+    assert.ok(existsSync(new URL(`../shorts/${q.file}`, import.meta.url)), q.file); assert.ok(BANK.some((p) => p.id === q.post), q.post);
+    assert.ok(q.title.length <= 100 && !/[<>]/.test(q.title + q.description) && q.tags.join(',').length < 450, q.file); assert.ok(!/[\u2013\u2014]/.test(q.title + q.description));
+    for (const u of q.description.match(/https?:\S+/g) || []) assert.ok([...Object.values(PAGES), 'https://tapdrop.me/features/time-lock'].includes(u), u);
+  }
+});
+test('shorts: posts the next unused one, once a day, only to our channel', async () => {
+  let x = yt([up(QUEUE[0]), up(QUEUE[1])]); const r = await short({ live: true, now, io: x, log });
+  assert.equal(r.title, QUEUE[2].title); assert.equal(r.url, 'https://www.youtube.com/shorts/abc'); assert.equal(r.readyLeft, 14);
+  assert.equal(x.calls.at(-1)[1].privacyStatus, 'public');
+  x = yt([up(QUEUE[0], now - 36e5)]); assert.ok((await short({ live: true, now, io: x, log })).skipped); assert.ok(!x.calls.some(([k]) => /UPLOAD/.test(k)));
+  x = yt([]); assert.ok((await short({ now, io: x, log })).dry); assert.ok(!x.calls.some(([k]) => /UPLOAD/.test(k)));
+  await assert.rejects(short({ live: true, now, io: yt([], '@someone'), log }), /not @tapdropme/);
+});
+test('shorts: reads past the first page, then makes new videos and never repeats a story', async () => {
+  const old = [...Array(60)].map((_, i) => ({ title: `Old ${i}`, description: `Old ${i}`, publishedAt: '2026-11-01T00:00:00Z' })), film = async (p, s, l, o) => { assert.ok(o.tall); return { mp4: Buffer.from('x') }; };
+  const videos = [...old, ...QUEUE.map((q) => up(q))], used = new Set(QUEUE.map((q) => BANK.find((p) => p.id === q.post).facebook));
+  for (let d = 0; d < 6; d++) {
+    const r = await short({ live: true, now: now + d * 864e5, io: yt(videos), read: async () => ({ items: [], failed: [] }), film, log });
+    if (r.skipped) { assert.match(r.skipped, /nothing new/); continue; }
+    assert.ok(![...used].some((t) => r.description.startsWith(t)), r.title); used.add(r.description); videos.unshift({ title: r.title, description: r.description, publishedAt: '2026-12-01T00:00:00Z' });
+  }
 });

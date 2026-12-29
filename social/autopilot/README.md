@@ -42,3 +42,9 @@ Content mix: each day one post teaches, one is for fun and one is about Tapdrop;
 `data/play.json` holds 33 hand-written know and fun posts. They are used every other day while unused ones remain; on the other days the writer makes a new one from `KNOWLEDGE` in `lib/facts.js` and the sourced facts in `lib/know.js`. They never mention Tapdrop in the caption.
 
 `film(post, seed, log, { tall: true })` makes a 1080x1920 video for Shorts, Reels and TikTok. `PLAY=1 TALL=1 node test/out.mjs film` renders them.
+
+## YouTube Shorts
+
+`/api/shorts` puts one Short a day on @tapdropme, at 5:30 to 6:30 PM IST (`lib/youtube.js`). It first uses the 17 ready videos in `shorts/`, in the order of `data/shorts.json`, which holds their titles, descriptions and tags. After that it writes and renders a new tall video each day, in the same know, fun, promo mix. The channel's own uploads are the memory, so don't rename a ready Short on YouTube or it will be posted again.
+
+Connect YouTube once on `/api/connect` and pick the TapDrop channel; any other channel is refused (`YOUTUBE_HANDLE` changes which). `/api/shorts?key=SETUP_KEY` shows what is next, `&live=1` posts it now. If the result says `privacy: private`, YouTube has locked uploads from Composio's Google app: use your own Google Cloud OAuth app in Composio, or switch to another route.

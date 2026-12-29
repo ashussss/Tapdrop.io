@@ -10,8 +10,8 @@ async function gql(query, variables) {
   return j.data;
 }
 
-// Facebook and the LinkedIn profile are posted directly, so they are left out here. TikTok is banned in India.
-const wanted = (c) => !['facebook', 'tiktok', 'startPage'].includes(c.service) && (c.service !== 'linkedin' || c.id === process.env.BUFFER_CHANNEL_ID || /tap ?drop/i.test(`${c.name} ${c.displayName}`));
+// Facebook, YouTube and the LinkedIn profile are posted directly, so they are left out here. TikTok is banned in India.
+const wanted = (c) => !['facebook', 'youtube', 'tiktok', 'startPage'].includes(c.service) && (c.service !== 'linkedin' || c.id === process.env.BUFFER_CHANNEL_ID || /tap ?drop/i.test(`${c.name} ${c.displayName}`));
 
 export async function channels() {
   const all = [];

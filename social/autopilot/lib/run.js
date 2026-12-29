@@ -12,7 +12,7 @@ export async function run({ slot, live = false, now = Date.now(), only = null, l
   const formats = SLOTS[slot]; if (!formats) throw new Error('slot must be 1, 2 or 3');
   const day = Math.floor((now + IST) / DAY), seed = day; let s = null, past = [];
   if (live) {
-    s = await io.open(); const on = await s.connected(), off = Object.keys(on).filter((k) => !on[k]);
+    s = await io.open(); const { youtube, ...on } = await s.connected(), off = Object.keys(on).filter((k) => !on[k]);
     if (off.length === Object.keys(on).length) throw new Error('no account is connected');
     if (off.length) log(`not connected: ${off.join(', ')}`);
     if (on.facebook) past = await io.recent(s).catch((e) => { log(e.message); return []; });

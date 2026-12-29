@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 
 const API = 'https://backend.composio.dev/api/v3.1', USER = process.env.COMPOSIO_USER_ID || 'tapdrop-autopilot';
 export const LINKEDIN_ORG = `urn:li:organization:${process.env.LINKEDIN_ORG_ID || '145662840'}`, FACEBOOK_PAGE = process.env.FACEBOOK_PAGE_ID || '61598379471536';
+const APPS = ['linkedin', 'facebook', 'pinterest', 'youtube'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function api(path, body, method = body ? 'POST' : 'GET') {
@@ -15,10 +16,10 @@ async function api(path, body, method = body ? 'POST' : 'GET') {
 
 export async function open() {
   // instant:false keeps every call on our own sign-ins, never on Composio's paid shared accounts
-  const { session_id: id } = await api('/tool_router/session', { user_id: USER, toolkits: { enable: ['linkedin', 'facebook', 'pinterest'] }, instant: false });
+  const { session_id: id } = await api('/tool_router/session', { user_id: USER, toolkits: { enable: APPS }, instant: false });
   const base = `/tool_router/session/${id}`;
   return {
-    async connected() { const { items } = await api(`${base}/toolkits`); return Object.fromEntries(['linkedin', 'facebook', 'pinterest'].map((s) => [s, items.find((i) => i.slug === s)?.connected_account?.status === 'ACTIVE'])); },
+    async connected() { const { items } = await api(`${base}/toolkits`); return Object.fromEntries(APPS.map((s) => [s, items.find((i) => i.slug === s)?.connected_account?.status === 'ACTIVE'])); },
     async connect(toolkit, callback_url) { return (await api(`${base}/link`, { toolkit, callback_url })).redirect_url; },
     async tool(tool_slug, args) {
       const r = await api(`${base}/execute`, { tool_slug, arguments: args });
@@ -34,7 +35,7 @@ export async function open() {
   };
 }
 
-async function upload(buf, name, mimetype, toolkit_slug, tool_slug) {
+export async function upload(buf, name, mimetype, toolkit_slug, tool_slug) {
   const f = await api('/files/upload/request', { toolkit_slug, tool_slug, filename: name, mimetype, md5: createHash('md5').update(buf).digest('hex') });
   const r = await fetch(f.new_presigned_url, { method: 'PUT', body: buf, signal: AbortSignal.timeout(90000), headers: { 'content-type': mimetype, ...(f.metadata?.storage_backend === 'azure_blob_storage' ? { 'x-ms-blob-type': 'BlockBlob' } : {}) } });
   if (!r.ok) throw new Error(`file upload: HTTP ${r.status}`);
