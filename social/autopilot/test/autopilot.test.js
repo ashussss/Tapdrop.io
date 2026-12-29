@@ -58,3 +58,8 @@ test('writer: calls Groq with the key and moves to the next model when one fails
   try { const r = await write({ formats: ['card'], items: [TREND], recent: [], seed: 0 }); assert.equal(r.by, 'writer'); } finally { globalThis.fetch = real; delete process.env.GROQ_API_KEY; }
   assert.deepEqual(seen.map((x) => x[2]), ['openai/gpt-oss-120b', 'openai/gpt-oss-20b']); assert.equal(seen[0][0], 'https://api.groq.com/openai/v1/chat/completions'); assert.equal(seen[0][1], 'Bearer test');
 });
+test('trends: other people\'s launches are not trends', () => {
+  for (const t of ['Show HN: Temp Transfer file sharing', 'Fsend \u2013 Computer-to-computer file transfer']) assert.equal(rank([item(t)], now).length, 0, t);
+  assert.equal(rank([item('A file transfer tool', { url: 'https://github.com/a/b' })], now).length, 0);
+  assert.equal(rank([item('Gmail: attachments get bigger', { source: 'The Verge' })], now).length, 1);
+});

@@ -13,6 +13,9 @@ const NICHE = {
 const AVOID = /\b(dead|death|dies|died|killed?|murder|suicide|abuse|rape|war|missiles?|shooting|attack on|terror\w*|bomb\w*|crash|earthquake|flood|election|president|minister|trump|modi|gaza|israel\w*|ukrain\w*|russia\w*|lawsuit|sues|sued|arrest\w*|porn|sex\w*|drugs?|cancer|layoffs?|hacked by|stocks?|shares? (?:rise|fall|jump)|crypto|bitcoin)\b/i;
 const QUERIES = ['"file sharing"', '"QR code"', 'WeTransfer', 'Dropbox', '"Google Drive"', 'freelancers', 'resume'];
 
+// Someone else's product launch is an advert for them, not a trend.
+const PITCH = (x) => /^(show|launch|ask) hn\b/i.test(x.title) || /^https:\/\/(www\.)?(github|gitlab)\.com\//i.test(x.url) || (x.source === 'Hacker News' && /^[\w.+-]{2,30}( [\w.+-]+)? ?(\u2013|\u2014|:| - ) /.test(x.title));
+
 const has = (title, term) => new RegExp(`(^|[^a-z0-9])${term.replace(/ /g, '\\s+')}($|[^a-z0-9])`, 'i').test(title);
 
 export function topicOf(title) {
@@ -69,7 +72,7 @@ export async function trends(now = Date.now(), days = 7) {
 export function rank(all, now, days = 7) {
   const seen = new Set();
   const items = all
-    .filter((x) => x.title && /^https:\/\//.test(x.url) && x.at > now - days * 864e5 && x.at <= now + 36e5 && !AVOID.test(x.title))
+    .filter((x) => x.title && /^https:\/\//.test(x.url) && x.at > now - days * 864e5 && x.at <= now + 36e5 && !AVOID.test(x.title) && !PITCH(x))
     .map((x) => ({ ...x, ...topicOf(x.title) }))
     .filter((x) => x.topic)
     .map((x) => ({ ...x, rank: x.score * 3 + Math.log2(1 + x.votes) + (x.source === 'Hacker News' ? 0 : 2) - (now - x.at) / 864e5 }))
