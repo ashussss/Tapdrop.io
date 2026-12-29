@@ -11,9 +11,9 @@ export default async function handler(req, res) {
   if (!same(key, process.env.SETUP_KEY)) return res.status(401).send(page('<h1>This link is not valid.</h1>'));
   if (!process.env.COMPOSIO_API_KEY) return res.status(200).send(page('<h1>One key is missing.</h1><p>Add COMPOSIO_API_KEY in this project\'s Vercel settings and redeploy, then open this page again.</p>'));
   try {
-    const s = await open();
-    if (NAMES[req.query.app]) { res.setHeader('location', await s.connect(req.query.app)); return res.status(302).end(); }
+    const s = await open(), here = `https://${req.headers.host}/api/connect?key=${encodeURIComponent(key)}`;
+    if (NAMES[req.query.app]) { res.setHeader('location', await s.connect(req.query.app, here)); return res.status(302).end(); }
     const on = await s.connected();
-    res.send(page(`<h1>${on.linkedin && on.facebook ? 'Both are connected.' : 'Connect the two Pages.'}</h1>${Object.entries(NAMES).map(([k, n]) => `<div><span>${n}</span>${on[k] ? '<b>Connected</b>' : `<a href="?key=${encodeURIComponent(key)}&app=${k}">Connect</a>`}</div>`).join('')}<p>Sign in with the account that runs the Tapdrop Pages, and allow Page access when asked. Then come back and reload this page.</p>`));
+    res.send(page(`<h1>${on.linkedin && on.facebook ? 'Both are connected.' : 'Connect the two Pages.'}</h1>${Object.entries(NAMES).map(([k, n]) => `<div><span>${n}</span>${on[k] ? '<b>Connected</b>' : `<a href="?key=${encodeURIComponent(key)}&app=${k}">Connect</a>`}</div>`).join('')}<p>Sign in with the account that runs the Tapdrop Pages, and allow Page access when asked.</p>`));
   } catch (e) { console.error(e); res.status(500).send(page('<h1>Composio did not answer.</h1><p>Check that the key is right, then reload.</p>' + `<p>${String(e.message).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])}</p>`)); }
 }
