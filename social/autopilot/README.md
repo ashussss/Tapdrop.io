@@ -3,7 +3,7 @@
 Posts to the Tapdrop LinkedIn and Facebook Pages three times a day, on Vercel's free plan. Nobody has to be awake.
 
 1. Reads this week's headlines about file sharing, QR codes, privacy, freelancing, CVs, photos and chat apps (`lib/trends.js`).
-2. Writes a post with Gemini's free tier, from `lib/facts.js` only (`lib/write.js`). No key, no quota, or nothing that passes the checks: it uses one of the ready posts in `data/bank.json`, picked by which topic is busiest.
+2. Writes a post with Groq's free tier, from `lib/facts.js` only (`lib/write.js`). No key, no quota, or nothing that passes the checks: it uses one of the ready posts in `data/bank.json`, picked by which topic is busiest.
 3. Checks it (`lib/check.js`): lengths, invented numbers, hype words, links, characters LinkedIn treats as markup.
 4. Draws a card, list, steps or carousel (`lib/draw.js`), or makes a 12 to 15 second video with voice and music (`lib/video.js`, `lib/voice.js`, `lib/audio.js`).
 5. Posts through Composio (`lib/publish.js`). The Facebook Page is the memory: recent posts are read back so nothing repeats.
@@ -21,7 +21,7 @@ Vercel's free plan starts a cron at any minute inside the hour.
 | Name | What |
 |---|---|
 | `COMPOSIO_API_KEY` | Project API key from dashboard.composio.dev. Needed to post. |
-| `GEMINI_API_KEY` | From aistudio.google.com, free tier. Without it only the ready posts are used. |
+| `GROQ_API_KEY` | From console.groq.com/keys, free tier. Without it only the ready posts are used. |
 | `LIVE` | `1` turns posting on. Anything else is a dry run. |
 | `CRON_SECRET`, `SETUP_KEY` | Random. The first is sent by Vercel's crons, the second opens the two pages below. |
 | `LINKEDIN_VERSION` | LinkedIn API month, `202611`. LinkedIn retires versions after about a year, so raise it in autumn 2027. |

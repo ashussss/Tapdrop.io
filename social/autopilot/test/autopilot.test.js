@@ -52,3 +52,9 @@ test('run: dry by default, posts to both when live, one failure does not stop th
   x = io(both, [{ text: '', at: now - 6e4 }]); assert.ok((await run({ ...base, io: x, live: true })).skipped); assert.equal(x.sent.length, 0);
   await assert.rejects(run({ ...base, io: io({ linkedin: false, facebook: false }, []), live: true }), /not connected/);
 });
+test('writer: calls Groq with the key and moves to the next model when one fails', async () => {
+  const seen = [], real = globalThis.fetch; process.env.GROQ_API_KEY = 'test';
+  globalThis.fetch = async (url, o) => { const b = JSON.parse(o.body); seen.push([url, o.headers.authorization, b.model]); return seen.length === 1 ? { ok: false, status: 429 } : { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(good) } }] }) }; };
+  try { const r = await write({ formats: ['card'], items: [TREND], recent: [], seed: 0 }); assert.equal(r.by, 'writer'); } finally { globalThis.fetch = real; delete process.env.GROQ_API_KEY; }
+  assert.deepEqual(seen.map((x) => x[2]), ['openai/gpt-oss-120b', 'openai/gpt-oss-20b']); assert.equal(seen[0][0], 'https://api.groq.com/openai/v1/chat/completions'); assert.equal(seen[0][1], 'Bearer test');
+});

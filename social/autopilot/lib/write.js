@@ -1,11 +1,11 @@
-// Turns a trend into a post with Gemini's free tier. Without a key, or when nothing passes the checks, a ready post from data/bank.json is used.
+// Turns a trend into a post with Groq's free tier. Without a key, or when nothing passes the checks, a ready post from data/bank.json is used.
 import { readFileSync } from 'node:fs';
 import { FACTS, PAGES } from './facts.js';
 import { check } from './check.js';
 import { heat } from './trends.js';
 
 export const BANK = JSON.parse(readFileSync(new URL('../data/bank.json', import.meta.url)));
-const MODELS = (process.env.GEMINI_MODELS || 'gemini-3.8-flash,gemini-3.5-flash-lite,gemini-2.5-flash').split(',');
+const MODELS = (process.env.GROQ_MODELS || 'openai/gpt-oss-120b,openai/gpt-oss-20b,qwen/qwen3.8-27b').split(',');
 
 const SHAPES = {
   card: '{"format":"card","topic":"","title":"max 60 chars, the whole idea","sub":"one sentence, max 130","sheet":{"name":"file name","old":"old value","new":"new value"} or null,"linkedin":"","facebook":""}',
@@ -41,16 +41,16 @@ ${recent.length ? `- Do not repeat these recent posts: ${JSON.stringify(recent.s
 }
 
 async function ask(text) {
-  const key = process.env.GEMINI_API_KEY; let last;
-  for (const model of MODELS) {
+  const key = process.env.GROQ_API_KEY; let last;
+  for (const model of MODELS.map((m) => m.trim())) {
     try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model.trim()}:generateContent`, {
-        method: 'POST', signal: AbortSignal.timeout(45000), headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.9 } })
+      const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST', signal: AbortSignal.timeout(45000), headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
+        body: JSON.stringify({ model, messages: [{ role: 'user', content: text }], response_format: { type: 'json_object' }, temperature: 0.8, max_completion_tokens: 3000, ...(model.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {}) })
       });
       if (!r.ok) throw new Error(`${model}: HTTP ${r.status}`);
-      const out = (await r.json()).candidates?.[0]?.content?.parts?.filter((p) => !p.thought).map((p) => p.text || '').join('') || '';
-      return JSON.parse(out.replace(/^```(?:json)?|```$/gm, '').trim());
+      const out = (await r.json()).choices?.[0]?.message?.content || '';
+      return JSON.parse(out.replace(/<think>[\s\S]*?<\/think>/g, '').replace(/^```(?:json)?|```$/gm, '').trim());
     } catch (e) { last = e; }
   }
   throw last;
@@ -69,7 +69,7 @@ export function fromBank(formats, items, recent, seed) {
 
 export async function write({ formats, items, recent, seed, ask: call = ask, log = () => {} }) {
   const format = formats[seed % formats.length];
-  if (process.env.GEMINI_API_KEY || call !== ask) {
+  if (process.env.GROQ_API_KEY || call !== ask) {
     const fresh = items.filter((x) => !recent.some((r) => r.includes(x.url)));
     for (const source of [...fresh.slice(0, 3), null]) {
       let text = prompt(format, source, Object.keys(heat(items)).concat('product'), recent);
