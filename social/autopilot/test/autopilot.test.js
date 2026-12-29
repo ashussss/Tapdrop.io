@@ -51,6 +51,7 @@ test('run: dry by default, posts to both when live, one failure does not stop th
   assert.deepEqual((await run({ ...base, io: x, live: true })).posted, { linkedin: 'ok', linkedin_personal: 'ok', facebook: 'ok' }); assert.equal(x.sent.length, 3);
   x = io(both, [], true); assert.deepEqual((await run({ ...base, io: x, live: true })).posted, { linkedin: 'failed: nope', linkedin_personal: 'ok', facebook: 'ok' });
   x = io(both, [{ text: '', at: now - 6e4 }]); assert.ok((await run({ ...base, io: x, live: true })).skipped); assert.equal(x.sent.length, 0);
+  assert.deepEqual((await run({ ...base, io: io(both, [{ text: '', at: now - 6e4 }]), live: true, only: ['facebook'] })).posted, { facebook: 'ok' });
   await assert.rejects(run({ ...base, io: io({ linkedin: false, facebook: false }, []), live: true }), /no account is connected/);
   assert.equal((await run({ ...base, io: io({ ...both, pinterest: true }, []), live: true })).posted.pinterest, 'ok');
 });

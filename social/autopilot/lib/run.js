@@ -8,7 +8,7 @@ import * as pages from './publish.js';
 export const SLOTS = { 1: ['list', 'carousel', 'steps'], 2: ['video'], 3: ['card'] };
 const DAY = 864e5, IST = 5.5 * 36e5;
 
-export async function run({ slot, live = false, now = Date.now(), log = console.log, io = pages, read = trends, film }) {
+export async function run({ slot, live = false, now = Date.now(), only = null, log = console.log, io = pages, read = trends, film }) {
   const formats = SLOTS[slot]; if (!formats) throw new Error('slot must be 1, 2 or 3');
   const day = Math.floor((now + IST) / DAY), seed = day; let s = null, past = [];
   if (live) {
@@ -16,7 +16,7 @@ export async function run({ slot, live = false, now = Date.now(), log = console.
     if (off.length === Object.keys(on).length) throw new Error('no account is connected');
     if (off.length) log(`not connected: ${off.join(', ')}`);
     if (on.facebook) past = await io.recent(s).catch((e) => { log(e.message); return []; });
-    if (past.some((p) => p.at > now - 36e5)) return { skipped: 'something was posted in the last hour' }; // Vercel can fire a cron twice
+    if (!only && past.some((p) => p.at > now - 36e5)) return { skipped: 'something was posted in the last hour' }; // Vercel can fire a cron twice
     s.on = on;
   }
   const { items, failed } = await read(now); if (failed.length) log(`no answer from: ${failed.join(', ')}`);
@@ -34,7 +34,7 @@ export async function run({ slot, live = false, now = Date.now(), log = console.
     s.on.linkedin && personal && ['linkedin_personal', async () => io.linkedin(s, post.linkedin, media, title, (await io.person(s)).urn)],
     s.on.facebook && ['facebook', () => io.facebook(s, post.facebook, media)],
     s.on.pinterest && !extra.some((c) => c.service === 'pinterest') && ['pinterest', () => io.pinterest(s, post.facebook, media, title)]
-  ].filter(Boolean);
+  ].filter(Boolean).filter(([k]) => !only || only.includes(k));
   const done = await Promise.allSettled(jobs.map(([, f]) => f()));
   result.posted = Object.fromEntries(jobs.map(([k], i) => [k, done[i].status === 'fulfilled' ? 'ok' : `failed: ${done[i].reason.message}`]));
   return result;
