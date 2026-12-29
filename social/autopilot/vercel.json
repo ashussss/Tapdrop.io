@@ -22,6 +22,10 @@
     }
   ],
   "functions": {
+    "api/launch.js": {
+      "maxDuration": 300,
+      "includeFiles": "{assets/launch.png,data/launch.json}"
+    },
     "api/post.js": {
       "maxDuration": 300,
       "includeFiles": "{assets/**,data/**,node_modules/ffmpeg-static/ffmpeg,node_modules/onnxruntime-node/bin/**,node_modules/@napi-rs/**}"

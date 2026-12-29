@@ -128,3 +128,21 @@ test('shorts: reads past the first page, then makes new videos and never repeats
     assert.ok(![...used].some((t) => r.description.startsWith(t)), r.title); used.add(r.description); videos.unshift({ title: r.title, description: r.description, publishedAt: '2026-12-01T00:00:00Z' });
   }
 });
+
+test('the launch announcement reaches every channel once, with its own caption', async () => {
+  const { launch } = await import('../api/launch.js');
+  const sent = {}, past = [], s = { connected: async () => ({ linkedin: true, facebook: true }) };
+  const io = { open: async () => s, recent: async () => past, person: async () => ({ urn: 'urn:li:person:x' }),
+    bufferChannels: async () => ['linkedin', 'pinterest', 'instagram'].map((service) => ({ service })),
+    bufferSend: async (c, post, media) => { sent[c.service] = await compose(c, post, media, async () => '1'); },
+    linkedin: async (_, text) => { sent.linkedin_personal = { text }; }, facebook: async (_, text) => { sent.facebook = { text }; } };
+  const out = await launch({ live: true, io }), { post } = await launch({});
+  assert.deepEqual(Object.keys(out.posted).sort(), ['facebook', 'instagram', 'linkedin', 'linkedin_personal', 'pinterest']);
+  for (const k of ['facebook', 'instagram', 'linkedin', 'pinterest']) assert.equal(sent[k].text, post[k]); // nothing cut off
+  assert.equal(sent.pinterest.metadata.pinterest.url, post.store);
+  assert.ok(post.title.length <= 100);
+  assert.ok(!/[()[\]{}@_*~|<>\\]/.test(post.linkedin.replace(/https?:\/\/\S+/g, '')));
+  past.push({ text: post.facebook });
+  assert.ok((await launch({ live: true, io })).skipped);
+  assert.deepEqual(Object.keys((await launch({ live: true, only: ['pinterest'], io })).posted), ['pinterest']);
+});
