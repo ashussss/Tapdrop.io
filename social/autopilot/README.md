@@ -1,6 +1,6 @@
 # Tapdrop autopilot
 
-Posts to the Tapdrop LinkedIn and Facebook Pages three times a day, on Vercel's free plan. Nobody has to be awake.
+Posts to the Tapdrop LinkedIn and Facebook Pages, and to the signed-in person's LinkedIn profile (LINKEDIN_PERSONAL=0 turns that off), three times a day, on Vercel's free plan. Nobody has to be awake.
 
 1. Reads this week's headlines about file sharing, QR codes, privacy, freelancing, CVs, photos and chat apps (`lib/trends.js`).
 2. Writes a post with Groq's free tier, from `lib/facts.js` only (`lib/write.js`). No key, no quota, or nothing that passes the checks: it uses one of the ready posts in `data/bank.json`, picked by which topic is busiest.

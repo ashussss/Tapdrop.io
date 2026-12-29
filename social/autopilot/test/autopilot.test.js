@@ -42,13 +42,13 @@ test('bank: recent posts are not repeated while others remain', async () => {
 });
 test('timeline works without a voice', () => { const { L, D } = timeline(['a', 'bb', 'ccc', 'dddd', 'end'], Array(5).fill(null)); assert.equal(L.length, 5); assert.ok(D > L[4][0]); });
 
-const io = (on, past, fail) => { const sent = []; return { sent, open: async () => ({ connected: async () => on }), recent: async () => past, linkedin: async (s, t, m) => { if (fail) throw new Error('nope'); sent.push(['linkedin', m.linkedin.length]); }, facebook: async (s, t, m) => { sent.push(['facebook', m.facebook.length]); } }; };
+const io = (on, past, fail) => { const sent = []; return { sent, open: async () => ({ connected: async () => on }), recent: async () => past, person: async () => ({ urn: 'urn:li:person:x' }), linkedin: async (s, t, m, title, author) => { if (fail && !author) throw new Error('nope'); sent.push([author || 'linkedin', m.linkedin.length]); }, facebook: async (s, t, m) => { sent.push(['facebook', m.facebook.length]); } }; };
 const read = async () => ({ items: [TREND], failed: [] }), log = () => {};
 test('run: dry by default, posts to both when live, one failure does not stop the other, no double post', async () => {
   const both = { linkedin: true, facebook: true }, base = { slot: 3, now, read, log };
   let x = io(both, []); const dry = await run({ ...base, io: x }); assert.ok(dry.dry && !x.sent.length);
-  assert.deepEqual((await run({ ...base, io: x, live: true })).posted, { linkedin: 'ok', facebook: 'ok' }); assert.equal(x.sent.length, 2);
-  x = io(both, [], true); assert.deepEqual((await run({ ...base, io: x, live: true })).posted, { linkedin: 'failed: nope', facebook: 'ok' });
+  assert.deepEqual((await run({ ...base, io: x, live: true })).posted, { linkedin: 'ok', linkedin_personal: 'ok', facebook: 'ok' }); assert.equal(x.sent.length, 3);
+  x = io(both, [], true); assert.deepEqual((await run({ ...base, io: x, live: true })).posted, { linkedin: 'failed: nope', linkedin_personal: 'ok', facebook: 'ok' });
   x = io(both, [{ text: '', at: now - 6e4 }]); assert.ok((await run({ ...base, io: x, live: true })).skipped); assert.equal(x.sent.length, 0);
   await assert.rejects(run({ ...base, io: io({ linkedin: false, facebook: false }, []), live: true }), /not connected/);
 });

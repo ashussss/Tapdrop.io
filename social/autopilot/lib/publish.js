@@ -50,6 +50,15 @@ export async function pageId(s) {
   return String(page.id);
 }
 
+// The profile of whoever signed in to LinkedIn.
+export async function person(s) {
+  const d = await s.tool('LINKEDIN_GET_MY_INFO', {});
+  const me = d?.response_data || d?.data || d || {};
+  const id = String(me.author_id || me.sub || me.id || '').replace(/^urn:li:person:/, '');
+  if (!id) throw new Error('could not read the LinkedIn profile');
+  return { urn: `urn:li:person:${id}`, name: me.name || [me.localizedFirstName, me.localizedLastName].filter(Boolean).join(' ') || 'your profile' };
+}
+
 // What is already on the Page, newest first. This is also our memory: nothing else is stored.
 export async function recent(s) {
   const d = await s.tool('FACEBOOK_GET_PAGE_POSTS', { page_id: await pageId(s), limit: 50, fields: 'id,message,created_time' });
@@ -64,12 +73,12 @@ export async function facebook(s, text, media) {
   return s.tool('FACEBOOK_CREATE_PHOTO_POST', { page_id, message: text, photo: await upload(media.facebook[0], 'tapdrop.png', 'image/png', 'facebook', 'FACEBOOK_CREATE_PHOTO_POST') });
 }
 
-export async function linkedin(s, text, media, title) {
+export async function linkedin(s, text, media, title, author = LINKEDIN_ORG) {
   if (!media.mp4) {
     const images = await Promise.all(media.linkedin.map((b, i) => upload(b, `tapdrop-${i + 1}.png`, 'image/png', 'linkedin', 'LINKEDIN_CREATE_LINKED_IN_POST')));
-    return s.tool('LINKEDIN_CREATE_LINKED_IN_POST', { author: LINKEDIN_ORG, commentary: text, visibility: 'PUBLIC', images });
+    return s.tool('LINKEDIN_CREATE_LINKED_IN_POST', { author, commentary: text, visibility: 'PUBLIC', images });
   }
-  const { value } = (await s.linkedin('POST', 'videos?action=initializeUpload', { initializeUploadRequest: { owner: LINKEDIN_ORG, fileSizeBytes: media.mp4.length, uploadCaptions: false, uploadThumbnail: false } })).data;
+  const { value } = (await s.linkedin('POST', 'videos?action=initializeUpload', { initializeUploadRequest: { owner: author, fileSizeBytes: media.mp4.length, uploadCaptions: false, uploadThumbnail: false } })).data;
   const uploadedPartIds = [];
   for (const p of value.uploadInstructions) {
     const r = await fetch(p.uploadUrl, { method: 'PUT', body: media.mp4.subarray(p.firstByte, p.lastByte + 1), headers: { 'content-type': 'application/octet-stream' }, signal: AbortSignal.timeout(90000) });
@@ -83,5 +92,5 @@ export async function linkedin(s, text, media, title) {
     if (status === 'PROCESSING_FAILED' || i === 14) throw new Error(`LinkedIn video status: ${status}`);
     await wait(4000);
   }
-  return (await s.linkedin('POST', 'posts', { author: LINKEDIN_ORG, commentary: text, visibility: 'PUBLIC', distribution: { feedDistribution: 'MAIN_FEED', targetEntities: [], thirdPartyDistributionChannels: [] }, content: { media: { title, id: value.video } }, lifecycleState: 'PUBLISHED', isReshareDisabledByAuthor: false })).headers;
+  return (await s.linkedin('POST', 'posts', { author, commentary: text, visibility: 'PUBLIC', distribution: { feedDistribution: 'MAIN_FEED', targetEntities: [], thirdPartyDistributionChannels: [] }, content: { media: { title, id: value.video } }, lifecycleState: 'PUBLISHED', isReshareDisabledByAuthor: false })).headers;
 }

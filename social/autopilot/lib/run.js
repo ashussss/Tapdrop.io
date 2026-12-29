@@ -25,7 +25,12 @@ export async function run({ slot, live = false, now = Date.now(), log = console.
   const media = post.format === 'video' ? await (film || (await import('./video.js')).film)(post, day + slot, log) : await draw(post, day + slot);
   const result = { slot: +slot, format: post.format, by, trend: source && { title: source.title, url: source.url }, top: items.slice(0, 5).map((x) => `${x.topic}: ${x.title}`), post };
   if (!live) return { ...result, dry: true, media };
-  const jobs = [['linkedin', () => io.linkedin(s, post.linkedin, media, post.tag || post.title)], ['facebook', () => io.facebook(s, post.facebook, media)]].filter(([k]) => s.on[k]);
+  const title = post.tag || post.title, personal = process.env.LINKEDIN_PERSONAL !== '0';
+  const jobs = [
+    s.on.linkedin && ['linkedin', () => io.linkedin(s, post.linkedin, media, title)],
+    s.on.linkedin && personal && ['linkedin_personal', async () => io.linkedin(s, post.linkedin, media, title, (await io.person(s)).urn)],
+    s.on.facebook && ['facebook', () => io.facebook(s, post.facebook, media)]
+  ].filter(Boolean);
   const done = await Promise.allSettled(jobs.map(([, f]) => f()));
   result.posted = Object.fromEntries(jobs.map(([k], i) => [k, done[i].status === 'fulfilled' ? 'ok' : `failed: ${done[i].reason.message}`]));
   return result;
