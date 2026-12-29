@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Sparkles, ShieldCheck, Check, Lock, Presentation, Briefcase, GraduationCap, Globe, Images, Link2, Quote, FileStack, RefreshCw, Infinity as InfinityIcon, Volume2 } from 'lucide-react';
+import { ArrowRight, Sparkles, ShieldCheck, Check, Lock, Presentation, Briefcase, GraduationCap, Globe, Images, Link2, Quote, FileStack, RefreshCw, Infinity as InfinityIcon, Volume2, Chrome } from 'lucide-react';
 import UploadWidget from './UploadWidget.jsx';
 import { Section, Faq, PricingCards, FinalCta, Qr } from './ui.jsx';
 import { Link } from '../lib/router.jsx';
-import { SITE_URL, CONTROLS, JOBS, STEPS, HOME_FAQ, PAINS, DEFINITION, PAGES } from './content.js';
+import { track } from '../lib/analytics.js';
+import { SITE_URL, CHROME_STORE_URL, CONTROLS, JOBS, STEPS, HOME_FAQ, PAINS, DEFINITION, PAGES } from './content.js';
 
 const FORMATS = ['PDF', 'JPG', 'PNG', 'HEIC', 'MP4', 'MOV', 'MP3', 'WAV', 'DOCX', 'PPTX', 'XLSX', 'CSV', 'JSON', 'HTML', 'ZIP', 'TXT', 'MD', 'WEBP', 'GIF', 'M4A', 'JS', 'PY', 'SVG', 'WEBM'];
 
@@ -44,8 +45,13 @@ function Hero() {
             <li className="flex items-center gap-2"><InfinityIcon size={16} className="text-lime" />No countdown on links</li>
             <li className="flex items-center gap-2"><ShieldCheck size={16} className="text-lime" />Your email stays hidden</li>
           </ul>
+          <ChromeStoreButton className="mt-8 hidden lg:inline-flex" />
         </div>
-        <UploadWidget />
+        <div className="min-w-0">
+          <UploadWidget />
+          {/* Phones can't install it, so on small screens it sits under the uploader instead of pushing it down. */}
+          <ChromeStoreButton className="mt-6 inline-flex lg:hidden" />
+        </div>
       </div>
       <div className="relative mx-auto max-w-6xl px-4 pb-16">
         <figure className="rounded-[28px] border border-line bg-surface p-2 shadow-[0_40px_120px_-40px_rgba(198,255,0,.35)]">
@@ -53,6 +59,24 @@ function Hero() {
         </figure>
       </div>
     </section>
+  );
+}
+
+function ChromeStoreButton({ className = '' }) {
+  return (
+    <a
+      href={CHROME_STORE_URL}
+      target="_blank"
+      rel="noopener"
+      onClick={() => track('chrome_store_click')}
+      className={`${className} items-center gap-3 rounded-2xl border border-line bg-surface py-2.5 pl-4 pr-5 text-white transition hover:border-lime`}
+    >
+      <Chrome size={28} className="shrink-0 text-lime" aria-hidden="true" />
+      <span className="text-left leading-tight">
+        <span className="block text-xs text-zinc-400">Available in the</span>{' '}
+        <span className="block font-semibold">Chrome Web Store</span>
+      </span>
+    </a>
   );
 }
 
