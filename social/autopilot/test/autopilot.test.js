@@ -81,6 +81,15 @@ test('buffer: each network gets its own caption and fields', async () => {
   assert.ok((await compose({ service: 'twitter' }, post, pics)).text.length <= 280);
   assert.equal(await compose({ service: 'youtube' }, post, pics), null);
 });
+test('x: the Facebook caption when it fits, the title when it does not, and a link only if the post has one', async () => {
+  const x = async (post) => (await compose({ service: 'twitter' }, { title: 'T', ...post }, { linkedin: [1, 2, 3, 4, 5] }));
+  const link = `https://tapdrop.me/${'a'.repeat(60)}`, fits = `${'b'.repeat(250)}\n\n${link}`;
+  assert.equal((await x({ facebook: fits })).text, fits); // 275 on X, which counts a link as 23
+  assert.equal((await x({ facebook: `${'b'.repeat(270)}\n\n${link}` })).text, `T\n\n${link}`);
+  assert.equal((await x({ facebook: 'Just for fun?' })).text, 'Just for fun?');
+  assert.equal((await x({ facebook: 'New.', link })).text, `New.\n\n${link}`);
+  assert.equal((await x({ facebook: 'a' })).pictures.length, 4);
+});
 test('know and fun posts need no link and say so to the writer', async () => {
   const p = { ...good, kind: 'fun', linkedin: 'Every computer has that one folder full of finals.\n\nWhat is your record?', facebook: 'How many finals is your record? Be honest.' };
   assert.deepEqual(check(p), []);

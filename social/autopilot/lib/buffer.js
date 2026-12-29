@@ -67,6 +67,14 @@ export async function history(c) {
   return out;
 }
 
+// X and Bluesky allow about 280 characters: the Facebook caption when it fits, else the title. X counts any link as 23.
+// A link is added only if the post has one, so know and fun posts stay link-free there too.
+export function brief(service, caption, title, own) {
+  const url = own || caption.match(/https?:\/\/\S+/)?.[0], size = (t) => (service === 'twitter' ? t.replace(/https?:\/\/\S+/g, 'x'.repeat(23)) : t).length;
+  const full = own && !caption.includes(own) ? `${caption}\n\n${own}` : caption;
+  return size(full) <= 280 ? full : [title.slice(0, 200), url].filter(Boolean).join('\n\n');
+}
+
 // What one network gets: its caption, its pictures or video, and the extra fields it asks for.
 export async function compose(c, post, media, board = boardOf) {
   const title = String(post.name || post.tag || post.title).slice(0, 100), link = post.link || linkIn(post.facebook);
@@ -76,7 +84,7 @@ export async function compose(c, post, media, board = boardOf) {
     const p = post.link && !post.pinTitle ? { text: post.facebook.slice(0, 500), title, url: link, board: undefined } : pin(post);
     return { text: p.text, metadata: { pinterest: { boardServiceId: await board(c, p.board), title: p.title, url: p.url } }, pictures };
   }
-  const short = ['twitter', 'bluesky'].includes(c.service) ? `${title.slice(0, 200)}\n\n${link}` : null;
+  const short = ['twitter', 'bluesky'].includes(c.service) ? brief(c.service, post.facebook, title, post.link) : null;
   const text = c.service === 'linkedin' ? post.linkedin : short || post.facebook.slice(0, 500);
   const most = { linkedin: 20, instagram: 10, twitter: 4, bluesky: 4, mastodon: 4, threads: 10 }[c.service] || 1;
   if (c.service === 'tiktok') return media.mp4 ? { text: post.facebook, pictures: [] } : null;
