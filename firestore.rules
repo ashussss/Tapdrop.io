@@ -51,6 +51,12 @@ service cloud.firestore {
         || (d.currency == 'USD' && d.price <= 500);
     }
 
+    // Paid plans. Written by the Dodo Payments webhook (server), or by hand in the console; never from the site.
+    match /plans/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
     match /drops/{slug} {
       // Anyone can open a live link; the owner can always see their own.
       allow get: if resource == null

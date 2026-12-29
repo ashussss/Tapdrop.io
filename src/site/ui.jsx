@@ -4,6 +4,7 @@ import { ChevronDown, Menu, X, Download, Check } from 'lucide-react';
 import { Link } from '../lib/router.jsx';
 import FooterTools from './FooterTools.jsx';
 import { useAuth } from '../lib/auth.jsx';
+import { startCheckout, CARD_CHECKOUT } from '../lib/pay.js';
 import { FOOTER, PLANS, BRAND, SUPPORT_EMAIL, TOOL_PAGES, USE_CASE_PAGES, SITE_URL } from './content.js';
 
 // ---------- Logo: a drop whose centre is a fingertip tap with a ripple ----------
@@ -116,6 +117,10 @@ export function Footer() {
           </div>
         ))}
       </div>
+      <div className="mx-auto max-w-6xl px-4 pb-10 flex flex-wrap items-center gap-4">
+        <a href="https://fazier.com/launches/tapdrop.me" target="_blank" rel="noopener"><img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=light" width="120" alt="Fazier badge" /></a>
+        <a href="https://fazier.com/launches/tapdrop.me" target="_blank" rel="noopener"><img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=featured&theme=light" width="250" alt="Fazier badge" /></a>
+      </div>
       <div className="border-t border-line">
         <div className="mx-auto max-w-6xl px-4 py-5 flex flex-wrap gap-4 justify-between text-xs text-zinc-500">
           <span>© {new Date().getFullYear()} {BRAND}. Send once. Fix forever.</span>
@@ -141,7 +146,7 @@ export function CookieBanner() {
     return () => window.removeEventListener('td-cookie-settings', on);
   }, []);
   if (!show) return null;
-  const set = (v) => { localStorage.setItem('td_cookies', v); setShow(false); };
+  const set = (v) => { localStorage.setItem('td_cookies', v); setShow(false); window.dispatchEvent(new Event('td-cookies-changed')); };
   return (
     <div className="fixed bottom-4 inset-x-4 md:left-auto md:right-6 md:w-[380px] z-50 rounded-2xl border border-line bg-surface p-5 shadow-2xl">
       <p className="text-sm text-zinc-300">We use essential storage to keep you signed in. Optional analytics only run if you allow them. <Link to="/cookies" className="text-lime underline">Cookie policy</Link></p>
@@ -190,6 +195,9 @@ export function Faq({ items, title = 'Questions people ask' }) {
   );
 }
 
+// The next n items after index i, wrapping round, so "related" blocks link to every page equally.
+export const nextAfter = (list, i, n) => Array.from({ length: Math.min(n, list.length - 1) }, (_, k) => list[(i + 1 + k) % list.length]);
+
 export function Qr({ value, size = 180, download }) {
   const [src, setSrc] = useState('');
   useEffect(() => {
@@ -205,6 +213,26 @@ export function Qr({ value, size = 180, download }) {
         <a href={src} download={`${download}-qr.png`} className="text-xs text-zinc-400 hover:text-lime inline-flex items-center gap-1"><Download size={12} />Download QR</a>
       )}
     </div>
+  );
+}
+
+// Signed in with checkout on: straight to Dodo. Otherwise sign up first, or see the plan on the dashboard.
+function BuyButton({ plan, className, children }) {
+  const { user, plan: current } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const canBuy = current === 'free' || (plan === 'lifetime' && current !== 'lifetime');
+  if (!CARD_CHECKOUT || !user || !canBuy) {
+    return <Link to={user ? `/dashboard?plan=${plan}` : `/signup?plan=${plan}`} className={className}>{children}</Link>;
+  }
+  return (
+    <>
+      <button disabled={busy} className={className} onClick={async () => {
+        setBusy(true); setErr('');
+        try { await startCheckout(plan); } catch (e) { setErr(e.message); setBusy(false); }
+      }}>{busy ? 'Opening checkout…' : children}</button>
+      {err && <p className="mt-2 text-xs text-red-400">{err}</p>}
+    </>
   );
 }
 
@@ -239,7 +267,7 @@ export function PricingCards({ compact = false }) {
           <ul className="mt-6 space-y-2.5 text-sm text-zinc-300 flex-1">
             {['10 GB of space', 'As many links as fit', 'Files up to 100 MB', 'HTML pages', 'All of Free'].map(tick)}
           </ul>
-          <Link to={`/signup?plan=${yearly ? 'yearly' : 'monthly'}`} className="btn-lime mt-8 w-full">Get Pro</Link>
+          <BuyButton plan={yearly ? 'yearly' : 'monthly'} className="btn-lime mt-8 w-full">Get Pro</BuyButton>
         </div>
         <div className="rounded-3xl border border-line bg-surface p-7 flex flex-col">
           <h3 className="font-display text-xl font-bold text-white">Lifetime</h3>
@@ -249,7 +277,7 @@ export function PricingCards({ compact = false }) {
           <ul className="mt-6 space-y-2.5 text-sm text-zinc-300 flex-1">
             {['All of Pro', 'Never renews', 'New features first'].map(tick)}
           </ul>
-          <Link to="/signup?plan=lifetime" className="btn-ghost mt-8 w-full">Get Lifetime</Link>
+          <BuyButton plan="lifetime" className="btn-ghost mt-8 w-full">Get Lifetime</BuyButton>
         </div>
       </div>
       {!compact && <p className="text-center text-xs text-zinc-500 mt-6">Prices in USD. 14-day refund on your first payment.</p>}

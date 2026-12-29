@@ -70,6 +70,15 @@ function toHtml(body, live, known, file) {
   return { html, toc };
 }
 
+// Every post ends with "## Quick answers": **Question?** then the answer. Read them
+// as plain text so the FAQ schema says exactly what the page shows.
+const plain = (s) => new Marked({ gfm: true }).parseInline(s).replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+function quickAnswers(body) {
+  const part = body.split(/^## Quick answers\s*$/m)[1]?.split(/^#{1,2} /m)[0];
+  if (!part) return [];
+  return [...part.matchAll(/^\*\*(.+?\?)\*\*[ \t]*\n+([\s\S]*?)(?=\n\s*\n|$(?![\s\S]))/gm)].map(([, q, a]) => ({ q: plain(q), a: plain(a) }));
+}
+
 export function loadPosts({ all = false, asOf = process.env.PUBLISH_DATE || today() } = {}) {
   if (!existsSync(DIR)) return [];
   const showAll = all || process.env.BLOG_DRAFTS === '1';
@@ -103,6 +112,7 @@ export function loadPosts({ all = false, asOf = process.env.PUBLISH_DATE || toda
         minutes: Math.max(2, Math.round(words / 230)),
         words,
         toc,
+        faq: quickAnswers(body),
         html
       };
     })

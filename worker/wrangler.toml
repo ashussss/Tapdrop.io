@@ -15,4 +15,4 @@ B2_BUCKET = "tapdrop-files-ashu"
 B2_REGION = "us-east-005"
 FIREBASE_PROJECT = "tapdropio"
 # Sites allowed to call the worker from a browser (comma separated).
-ALLOWED_ORIGINS = "https://tapdrop-dusky.vercel.app,https://tapdrop.in,https://www.tapdrop.in,http://localhost:5173,http://localhost:4173"
+ALLOWED_ORIGINS = "https://tapdrop-dusky.vercel.app,https://tapdrop.me,https://www.tapdrop.me,http://localhost:5173,http://localhost:4173"

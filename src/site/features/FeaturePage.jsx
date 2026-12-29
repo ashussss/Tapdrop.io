@@ -2,7 +2,8 @@ import React from 'react';
 import {
   ArrowRight, Check, X, Link2, Flame, Users, Hourglass, Inbox, Lock, CalendarClock, FileArchive, IndianRupee, RefreshCw, QrCode, KeyRound
 } from 'lucide-react';
-import { Section, Faq, FinalCta } from '../ui.jsx';
+import { Section, Faq, FinalCta, nextAfter } from '../ui.jsx';
+import RelatedLinks from '../RelatedLinks.jsx';
 import { Link } from '../../lib/router.jsx';
 import { FEATURES, featurePath, STATUS_LABEL } from './data.js';
 
@@ -26,7 +27,7 @@ function CtaButton({ cta, className = '' }) {
 // ---------- One feature explainer: /features/:slug ----------
 export function FeaturePage({ feature: f }) {
   const Icon = ICONS[f.icon] || Link2;
-  const others = FEATURES.filter((x) => x.slug !== f.slug);
+  const others = nextAfter(FEATURES, FEATURES.indexOf(f), 6);
   return (
     <>
       <section className="relative overflow-hidden">
@@ -50,7 +51,8 @@ export function FeaturePage({ feature: f }) {
 
       <Section className="!py-8 !max-w-4xl">
         <div className="rounded-3xl border border-line bg-surface p-7 md:p-9">
-          <p className="text-xs uppercase tracking-[0.2em] text-lime">What is it?</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-lime">Short answer</p>
+          <h2 className="mt-3 font-display text-2xl font-bold text-white">{f.q}</h2>
           <p className="mt-3 text-lg text-zinc-200 leading-relaxed">{f.what}</p>
         </div>
       </Section>
@@ -108,8 +110,9 @@ export function FeaturePage({ feature: f }) {
 
       <Faq items={f.faq.map(([q, a]) => ({ q, a }))} title={`${f.nav}: quick questions`} />
 
+      <RelatedLinks path={featurePath(f)} />
       <Section eyebrow="More features" title="What else Tapdrop can do">
-        <FeatureGrid list={others.slice(0, 6)} />
+        <FeatureGrid list={others} />
         <Link to="/features" className="mt-6 inline-flex items-center gap-1 text-sm text-lime hover:underline">All {FEATURES.length} features<ArrowRight size={14} /></Link>
       </Section>
       <FinalCta />

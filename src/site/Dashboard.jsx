@@ -1,13 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Copy, Check, Trash2, Eye, Lock, Clock, ExternalLink, RefreshCw, Plus, QrCode, LogOut, Crown, Flame, Download, IndianRupee, ChevronDown } from 'lucide-react';
+import { Copy, Check, Trash2, Eye, Lock, Clock, ExternalLink, RefreshCw, Plus, QrCode, LogOut, Flame, Download, IndianRupee, ChevronDown } from 'lucide-react';
 import { useAuth } from '../lib/auth.jsx';
 import { listMyDrops, deleteDrop, replaceFiles, linkFor, updateDrop, dropPayments, setDropPrice } from '../lib/store.js';
 import { fmtInr, fmtPrice, cleanPrice, validUpi, split, orderCode, savedSeller, saveSeller, FEE_PCT, MAX_PRICE_INR } from '../lib/paid.js';
 import { Link, navigate } from '../lib/router.jsx';
 import UploadWidget from './UploadWidget.jsx';
 import ReceivedFiles from './ReceivedFiles.jsx';
+import Upgrade, { PaymentReturn, BillingButton } from './Upgrade.jsx';
+import { CARD_CHECKOUT, PAID_PLANS } from '../lib/pay.js';
 import { Qr, fmtBytes } from './ui.jsx';
-import { SUPPORT_EMAIL } from './content.js';
 
 const ago = (t) => {
   if (!t) return 'never';
@@ -23,6 +24,7 @@ export default function Dashboard({ query }) {
   const [drops, setDrops] = useState(null);
   const [showNew, setShowNew] = useState(false);
   const wanted = query.get('plan');
+  const paid = query.get('paid'); // back from checkout
   const load = () => listMyDrops(user, setDrops).then(setDrops);
   useEffect(() => { if (ready) load(); }, [ready, user]);
 
@@ -37,17 +39,14 @@ export default function Dashboard({ query }) {
           <p className="text-zinc-400 text-sm mt-1">{user ? `Signed in as ${user.email}` : 'Links made in this browser. Sign in to see them on any device.'}</p>
         </div>
         <div className="flex gap-2">
+          {CARD_CHECKOUT && user && plan !== 'free' && <BillingButton />}
           <button onClick={() => setShowNew(!showNew)} className="btn-lime"><Plus size={16} />New link</button>
           {user ? <button onClick={() => logout().then(() => navigate('/'))} className="btn-ghost"><LogOut size={16} />Log out</button> : <Link to="/login" className="btn-ghost">Log in</Link>}
         </div>
       </div>
 
-      {wanted && (
-        <div className="mt-6 rounded-3xl border border-lime/40 bg-lime/5 p-6">
-          <p className="font-display text-xl font-bold text-white flex items-center gap-2"><Crown size={18} className="text-lime" />You picked {wanted === 'lifetime' ? 'Lifetime' : `Pro (${wanted})`}</p>
-          <p className="mt-2 text-zinc-300 text-sm">Online checkout is being switched on. Write to <a className="text-lime underline" href={`mailto:${SUPPORT_EMAIL}?subject=Upgrade%20to%20${wanted}`}>{SUPPORT_EMAIL}</a> and we will upgrade your account by hand today.</p>
-        </div>
-      )}
+      {ready && wanted && (plan === 'free' || (wanted === 'lifetime' && plan !== 'lifetime')) && <Upgrade wanted={wanted} user={user} />}
+      {ready && user && PAID_PLANS.includes(paid) && <PaymentReturn paid={paid} status={query.get('status')} />}
 
       <div className="mt-6 grid gap-3 sm:grid-cols-4">
         {[['Links', drops?.length ?? '–'], ['Total opens', totalViews], ['Storage used', fmtBytes(used)], ['Plan', plan === 'free' ? 'Free · 1 GB' : 'Pro · 10 GB']].map(([l, v]) => (
