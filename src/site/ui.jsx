@@ -3,6 +3,7 @@ import QRCode from 'qrcode';
 import { ChevronDown, Menu, X, Download, Check } from 'lucide-react';
 import { Link } from '../lib/router.jsx';
 import FooterTools from './FooterTools.jsx';
+import Newsletter from './Newsletter.jsx';
 import { useAuth } from '../lib/auth.jsx';
 import { startCheckout, CARD_CHECKOUT } from '../lib/pay.js';
 import { FOOTER, PLANS, BRAND, SUPPORT_EMAIL, TOOL_PAGES, USE_CASE_PAGES, SITE_URL } from './content.js';
@@ -99,6 +100,7 @@ export function Footer() {
   return (
     <footer className="border-t border-line bg-[#070708] mt-24">
       <div className="mx-auto max-w-6xl px-4 pt-14">
+        <Newsletter />
         <FooterTools />
         <div className="mt-10 pb-8 border-b border-line"><AskAi /></div>
       </div>

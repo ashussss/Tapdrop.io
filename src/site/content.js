@@ -202,6 +202,7 @@ export const LEGAL = {
     ['What we collect', 'Your email address when you sign up, the files you upload, link settings, and basic open counts (number and time of opens). We do not sell personal data.'],
     ['Payments', 'Card and other payment details are entered on the Dodo Payments checkout and are not seen or stored by Tapdrop. We pass Dodo your email address and keep its customer and subscription reference with your account.'],
     ['How we use it', 'To store and deliver your files, to show you analytics for your own links, to keep the service secure and to contact you about your account.'],
+    ['Newsletter', 'If you ask for updates by email, we keep your address with Brevo, the service that sends our emails, and use it only for that. Every newsletter has an unsubscribe link.'],
     ['Website analytics', 'If you allow it in the cookie banner, Google Analytics tells us which public pages are visited, roughly where visitors are and what device they use. It does not see your files or the addresses of your links.'],
     ['Chrome extension', 'The TapDrop extension uploads only the files, pictures or screenshots you add to it, and only when you press Make my link, along with the link settings you choose. It takes a screenshot only when you ask for one. It does not collect your browsing history. The list of your recent links is kept in your own browser and you can clear it.'],
     ['Viewers', 'People opening a link are counted as an open. We do not ask viewers for accounts or personal details.'],
