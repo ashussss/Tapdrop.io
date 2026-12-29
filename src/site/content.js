@@ -26,7 +26,7 @@ export const FACTS = [
   'Someone opening a Tapdrop link never sees the sender\'s name or email address, and is never asked to request access or sign in.',
   'Accepted: PDF, images, video, audio, Office files, CSV, JSON, code, HTML and ZIP. Most of them display straight in the browser.',
   'The Free plan is $0 with no card: 1 GB of space and files up to 100 MB each.',
-  'Pro is $4 a month or $29 a year; Lifetime is $49 paid once. Paid plans hold 10 GB.',
+  'Pro is $4 a month or $29 a year; Lifetime is $49 paid once. Paid plans hold 10 GB and remove the small "Powered by TapDrop" line from shared links.',
   'Passwords, end dates, open caps, QR codes, open counts and custom link names are on every plan, Free included.',
   'Photos and videos are stored and served as the original file, never recompressed.',
   'Several photos can live behind a single gallery URL, and a voice note can be recorded in the browser and sent as a link.',
@@ -184,6 +184,7 @@ export const howFor = (p) => (p.kind === 'compare' ? null : p.how || defaultHow(
 
 export const PRICING_FAQ = HOME_FAQ.filter((f) => /cost|die|private|free/i.test(f.q)).concat([
   { q: 'If I stop paying, do my links break?', a: 'No. Links you already sent keep working. New uploads just have to fit inside the Free 1 GB.' },
+  { q: 'Can I remove "Powered by TapDrop" from my links?', a: 'Yes, on any paid plan. It goes away on links you already sent too, usually within a few minutes. If the plan ends, it comes back.' },
   { q: 'How do I stop Pro?', a: 'Turn it off from your account. Pro stays on until the end of the period you paid for.' },
   { q: 'What if Pro is not for me?', a: 'Write to us within 14 days of your first payment and we refund all of it.' }
 ]);

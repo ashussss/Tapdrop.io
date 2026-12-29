@@ -267,7 +267,7 @@ export function PricingCards({ compact = false }) {
           <p className="mt-6 font-display text-5xl font-extrabold text-white">${yearly ? pro.perMonth : pro.price}<span className="text-lg text-zinc-400 font-medium">/mo</span></p>
           <p className="text-xs text-zinc-500 mt-1">{yearly ? `$${PLANS.yearly.price.toLocaleString('en-US')} billed yearly` : 'Billed monthly, cancel anytime'}</p>
           <ul className="mt-6 space-y-2.5 text-sm text-zinc-300 flex-1">
-            {['10 GB of space', 'As many links as fit', 'Files up to 100 MB', 'HTML pages', 'All of Free'].map(tick)}
+            {['10 GB of space', 'No "Powered by TapDrop" on your links', 'As many links as fit', 'Files up to 100 MB', 'HTML pages', 'All of Free'].map(tick)}
           </ul>
           <BuyButton plan={yearly ? 'yearly' : 'monthly'} className="btn-lime mt-8 w-full">Get Pro</BuyButton>
         </div>

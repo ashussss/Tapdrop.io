@@ -191,7 +191,7 @@ export function Pricing() {
     <>
       <Section className="text-center">
         <h1 className="font-display text-5xl md:text-6xl font-extrabold text-white tracking-tight">Every control is free. You pay for space.</h1>
-        <p className="mt-4 text-lg text-zinc-400">Replace, password, end date, QR and open count are on Free. Pro is for when you need 10 GB.</p>
+        <p className="mt-4 text-lg text-zinc-400">Replace, password, end date, QR and open count are on Free. Pro gives you 10 GB and takes our name off your links.</p>
         <div className="mt-12 text-left"><PricingCards /></div>
       </Section>
       <Section title="Free vs Pro, line by line">
@@ -199,7 +199,7 @@ export function Pricing() {
           <table className="w-full text-sm">
             <thead className="bg-surface"><tr><th className="p-4 text-left text-zinc-300">Feature</th><th className="p-4 text-zinc-300">Free</th><th className="p-4 text-lime">Pro</th></tr></thead>
             <tbody>
-              {[['Price', '$0', `$${PLANS.monthly.price}/mo or $${PLANS.yearly.price}/yr`], ['Storage', '1 GB', '10 GB'], ['Max file size', '100 MB', '100 MB'], ['Links', 'Unlimited within 1 GB', 'Unlimited within 10 GB'], ['Replace file, keep URL', '✓', '✓'], ['Password, end date, open cap', '✓', '✓'], ['Readable link names', '✓', '✓'], ['QR codes', '✓', '✓'], ['Open count', '✓', '✓'], ['Photo galleries', '✓', '✓'], ['HTML page hosting', '—', '✓']].map(([a, b, c]) => (
+              {[['Price', '$0', `$${PLANS.monthly.price}/mo or $${PLANS.yearly.price}/yr`], ['Storage', '1 GB', '10 GB'], ['Max file size', '100 MB', '100 MB'], ['Links', 'Unlimited within 1 GB', 'Unlimited within 10 GB'], ['Replace file, keep URL', '✓', '✓'], ['Password, end date, open cap', '✓', '✓'], ['Readable link names', '✓', '✓'], ['QR codes', '✓', '✓'], ['Open count', '✓', '✓'], ['Photo galleries', '✓', '✓'], ['HTML page hosting', '—', '✓'], ['"Powered by TapDrop" on your links', 'Shown', 'Removed']].map(([a, b, c]) => (
                 <tr key={a} className="border-t border-line"><td className="p-4 text-zinc-200">{a}</td><td className="p-4 text-center text-zinc-400">{b}</td><td className="p-4 text-center text-white">{c}</td></tr>
               ))}
             </tbody>

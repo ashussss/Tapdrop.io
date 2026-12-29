@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ShoppingBag, Smartphone, FileIcon, Loader2, ShieldCheck, Copy, Check, Download, ArrowLeft } from 'lucide-react';
 import { payForDrop, newOrderId } from '../lib/store.js';
 import { upiLink, isMobile, fmtInr, savePayment, orderId, orderCode, contactLink } from '../lib/paid.js';
-import { Qr, LogoMark, fmtBytes } from './ui.jsx';
+import { Qr, fmtBytes } from './ui.jsx';
 
 // Product page for a paid link: file info and price, then a UPI QR / deep link, then
 // "I've paid" unlocks the file. TRUST-BASED for now: the tap is recorded, not checked
@@ -94,7 +94,6 @@ export default function Paywall({ slug, drop, onUnlocked }) {
         )}
         <Dispute drop={drop} className="mt-4 border-t border-line pt-4" />
       </div>
-      <p className="mt-8 text-center text-sm text-zinc-500 inline-flex w-full justify-center items-center gap-2"><LogoMark size={16} />Sell your own files on UPI with Tapdrop</p>
     </div>
   );
 }

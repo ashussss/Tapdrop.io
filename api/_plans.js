@@ -33,15 +33,16 @@ async function call(path, init = {}) {
   return fetch(`${base}/v1/${path}`, { ...init, headers: { Authorization: `Bearer ${await accessToken()}`, 'Content-Type': 'application/json' } });
 }
 
-/** { data, version }. data is null when the account has no plan document. */
-export async function readPlan(uid) {
-  const r = await call(`${docs()}/plans/${encodeURIComponent(uid)}`);
+/** { data, version } of one document, text and number fields only. data is null when it does not exist. */
+export async function readDoc(path) {
+  const r = await call(`${docs()}/${path.split('/').map(encodeURIComponent).join('/')}`);
   if (r.status === 404) return { data: null, version: null };
-  if (!r.ok) throw new Error(`Could not read the plan (${r.status})`);
+  if (!r.ok) throw new Error(`Could not read ${path.split('/')[0]} (${r.status})`);
   const d = await r.json();
   const data = Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, 'integerValue' in v ? Number(v.integerValue) : v.stringValue ?? v.doubleValue ?? null]));
   return { data, version: d.updateTime };
 }
+export const readPlan = (uid) => readDoc(`plans/${uid}`);
 
 /** Replaces the document. Fails if someone else changed it since `version` was read. */
 export async function writePlan(uid, data, version) {
