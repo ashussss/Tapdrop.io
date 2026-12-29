@@ -6,7 +6,7 @@ import { trends } from './trends.js';
 import * as buffer from './buffer.js';
 
 const HANDLE = (process.env.TIKTOK_HANDLE || 'tapdropme').toLowerCase();
-const BY_HAND = ['v1-wrong-price.mp4']; // Ashu posted this one from the TikTok inbox, so Buffer does not know about it
+const FIRST = 'v1-wrong-price.mp4', ORDER = [...QUEUE.filter((q) => q.file === FIRST), ...QUEUE.filter((q) => q.file !== FIRST)]; // Ashu wants the intro video first
 const LAST = Date.parse('2027-01-25T00:00:00Z'); // Buffer may shorten its list of sent posts, so the ready videos stop for good after this
 const key = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), hook = (s) => key(String(s).split('\n')[0]);
 
@@ -22,7 +22,7 @@ export async function daily({ live = false, force = false, now = Date.now(), log
   if (!c) { if (live) throw new Error('TikTok is not connected in Buffer yet'); log('TikTok is not connected in Buffer yet'); }
   const past = c ? await io.history(c) : [];
   if (live && !force && past.some((p) => p.at > now - 12 * 36e5)) return { skipped: 'a video went up in the last 12 hours' }; // Vercel can fire a cron twice
-  const seen = new Set(past.map((p) => hook(p.text))), left = now > LAST ? [] : QUEUE.filter((q) => !BY_HAND.includes(q.file) && !seen.has(hook(q.description)));
+  const seen = new Set(past.map((p) => hook(p.text))), left = now > LAST ? [] : ORDER.filter((q) => !seen.has(hook(q.description)));
   const item = left[0]
     ? { ...left[0], by: 'ready', mp4: () => readFile(new URL(`../shorts/${left[0].file}`, import.meta.url)) }
     : await fresh(past.map((p) => ({ text: p.text, title: p.text.split('\n')[0] })), now, log, read, film);

@@ -172,11 +172,12 @@ test('pinterest: every targeted pin goes through the real composer to its own bo
   for (const p of PINS) { const o = await compose({ service: 'pinterest' }, p, { linkedin: [1] }, async (c, want) => want); assert.equal(o.text, pin(p).text, p.id); assert.deepEqual(o.metadata.pinterest, { boardServiceId: lane(p).board, title: p.pinTitle, url: p.link }, p.id); }
 });
 
-test('tiktok: next unused video, once a day, only on our channel, short links, never the one posted by hand', async () => {
+test('tiktok: next unused video, once a day, only on our channel, short links, the intro first', async () => {
   const { daily, caption } = await import('../lib/tiktok.js');
   const io = (past = [], name = 'tapdropme') => { const out = []; return { out, channels: async (keep) => [{ id: '1', service: 'tiktok', name }, { id: '2', service: 'instagram', name: 'x' }].filter(keep), history: async () => past, send: async (c, post, media) => { out.push([c.service, post.facebook, media.mp4.length]); return { id: 'p' }; } }; };
   const old = (q) => ({ text: caption(q.description), at: now - 2 * 864e5 });
-  let x = io([old(QUEUE[0]), old(QUEUE[1])]); const r = await daily({ live: true, now, io: x, log });
+  assert.equal((await daily({ now, io: io(), log })).file, 'v1-wrong-price.mp4');
+  let x = io(QUEUE.slice(0, 3).map(old)); const r = await daily({ live: true, now, io: x, log });
   assert.equal(r.file, 'v2-menu-qr.mp4'); assert.equal(x.out[0][0], 'tiktok'); assert.ok(x.out[0][2] > 1e5);
   for (const q of QUEUE) assert.doesNotMatch(caption(q.description), /https?:|#Shorts/i);
   x = io([{ text: 'a', at: now - 36e5 }]); assert.ok((await daily({ live: true, now, io: x, log })).skipped); assert.equal(x.out.length, 0);
@@ -203,4 +204,20 @@ test('instagram: direct once connected, never twice, JPEG pages in order, only o
       await run({ slot: 3, live: true, now, io, read: async () => ({ items: [], failed: [] }), log }); assert.deepEqual(via, [direct ? 'direct' : 'buffer']);
     }
   } finally { delete process.env.BUFFER_API_KEY; }
+});
+test('buffer: two accounts, each channel keeps to its own key, and one broken key does not stop the other', async () => {
+  const { channels, history, send } = await import('../lib/buffer.js'), real = globalThis.fetch, seen = []; let broken = false;
+  process.env.BUFFER_API_KEY = 'one'; process.env.BUFFER_API_KEY_2 = 'two';
+  globalThis.fetch = async (url, o) => {
+    const who = o.headers.authorization.slice(7), body = /uploads/.test(url) ? { id: 'u' } : JSON.parse(o.body), q = body.query || '';
+    seen.push(who); if (broken && who === 'two') return { ok: false, status: 401, json: async () => ({}) };
+    const data = /account/.test(q) ? { account: { organizations: [{ id: `org-${who}` }] } } : /channels\(/.test(q) ? { channels: [who === 'one' ? { id: '1', name: 'pratapansh', service: 'pinterest' } : { id: '2', name: 'tapdropme', service: 'tiktok' }] } : /posts\(/.test(q) ? { posts: { edges: [], pageInfo: { hasNextPage: false } } } : { createPost: { post: { id: 'p' } } };
+    return { ok: true, json: async () => (/uploads/.test(url) ? { id: 'u' } : { data }) };
+  };
+  try {
+    assert.deepEqual((await channels()).map((c) => c.service), ['pinterest']);
+    const [t] = await channels((c) => c.service === 'tiktok'); assert.equal(t.organizationId, 'org-two');
+    seen.length = 0; await history(t); assert.equal((await send(t, { title: 'T', facebook: 'x' }, { mp4: Buffer.from('v') })).id, 'p'); assert.ok(seen.length === 3 && seen.every((k) => k === 'two'));
+    broken = true; assert.equal((await channels()).length, 1);
+  } finally { globalThis.fetch = real; delete process.env.BUFFER_API_KEY; delete process.env.BUFFER_API_KEY_2; }
 });

@@ -3,10 +3,12 @@ import { pin, pickBoard } from './pinterest.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const b64 = (s) => Buffer.from(s).toString('base64');
-const auth = () => ({ authorization: `Bearer ${process.env.BUFFER_API_KEY}` });
+// The Pages are in one Buffer account and TikTok is in a second one. A channel carries the name of its account's key, never the key.
+const KEYS = ['BUFFER_API_KEY', 'BUFFER_API_KEY_2'];
+const auth = (key = KEYS[0]) => ({ authorization: `Bearer ${process.env[key]}` });
 
-async function gql(query, variables) {
-  const r = await fetch('https://api.buffer.com', { method: 'POST', headers: { ...auth(), 'content-type': 'application/json' }, body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(60000) });
+async function gql(query, variables, key) {
+  const r = await fetch('https://api.buffer.com', { method: 'POST', headers: { ...auth(key), 'content-type': 'application/json' }, body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(60000) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || j.errors) throw new Error(`Buffer: HTTP ${r.status} ${JSON.stringify(j.errors || j).slice(0, 300)}`);
   return j.data;
@@ -16,16 +18,19 @@ async function gql(query, variables) {
 const wanted = (c) => !['facebook', 'youtube', 'tiktok', 'startPage'].includes(c.service) && (c.service !== 'linkedin' || c.id === process.env.BUFFER_CHANNEL_ID || /tap ?drop/i.test(`${c.name} ${c.displayName}`));
 
 export async function channels(keep = wanted) {
-  const all = [];
-  for (const org of (await gql('query { account { organizations { id } } }')).account.organizations) {
-    const d = await gql('query($input: ChannelsInput!) { channels(input: $input) { id name displayName service } }', { input: { organizationId: org.id } });
-    all.push(...d.channels.filter(keep).map((c) => ({ id: c.id, service: c.service, name: c.displayName || c.name, handle: c.name, organizationId: org.id })));
-  }
+  const all = [], keys = KEYS.filter((k) => process.env[k]), errors = [];
+  for (const key of keys) try {
+    for (const org of (await gql('query { account { organizations { id } } }', undefined, key)).account.organizations) {
+      const d = await gql('query($input: ChannelsInput!) { channels(input: $input) { id name displayName service } }', { input: { organizationId: org.id } }, key);
+      all.push(...d.channels.filter(keep).map((c) => ({ id: c.id, service: c.service, name: c.displayName || c.name, handle: c.name, organizationId: org.id, key })));
+    }
+  } catch (e) { errors.push(e); console.error(`${key}: ${e.message}`); }
+  if (keys.length && errors.length === keys.length) throw errors[0]; // one account failing must not stop the other
   return all;
 }
 
-async function upload(buf, filename, organizationId) {
-  const r = await fetch('https://uploads.buffer.com/uploads', { method: 'POST', body: buf, signal: AbortSignal.timeout(120000), headers: { ...auth(), 'tus-resumable': '1.0.0', 'content-type': 'application/offset+octet-stream', 'upload-length': String(buf.length), 'upload-metadata': `filename ${b64(filename)},organizationId ${b64(organizationId)}` } });
+async function upload(buf, filename, { organizationId, key }) {
+  const r = await fetch('https://uploads.buffer.com/uploads', { method: 'POST', body: buf, signal: AbortSignal.timeout(120000), headers: { ...auth(key), 'tus-resumable': '1.0.0', 'content-type': 'application/offset+octet-stream', 'upload-length': String(buf.length), 'upload-metadata': `filename ${b64(filename)},organizationId ${b64(organizationId)}` } });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.id) throw new Error(`Buffer upload: HTTP ${r.status} ${JSON.stringify(j).slice(0, 200)}`);
   return j.id;
@@ -34,20 +39,20 @@ async function upload(buf, filename, organizationId) {
 const linkIn = (text) => text.match(/https:\/\/tapdrop\.me[^\s]*/)?.[0] || 'https://tapdrop.me';
 
 export async function boardOf(c, wanted = 'TapDrop') {
-  const d = await gql('query($input: ChannelInput!) { channel(input: $input) { metadata { ... on PinterestMetadata { boards { name serviceId } } } } }', { input: { id: c.id } });
+  const d = await gql('query($input: ChannelInput!) { channel(input: $input) { metadata { ... on PinterestMetadata { boards { name serviceId } } } } }', { input: { id: c.id } }, c.key);
   const boards = d.channel.metadata?.boards || [], board = pickBoard(boards, wanted);
   if (!board) throw new Error(`no TapDrop board on this Pinterest channel (it has: ${boards.map((b) => b.name).join(', ') || 'none'})`);
   return board.serviceId;
 }
 
 export async function boardNames(c) {
-  const d = await gql('query($input: ChannelInput!) { channel(input: $input) { metadata { ... on PinterestMetadata { boards { name } } } } }', { input: { id: c.id } });
+  const d = await gql('query($input: ChannelInput!) { channel(input: $input) { metadata { ... on PinterestMetadata { boards { name } } } } }', { input: { id: c.id } }, c.key);
   return (d.channel.metadata?.boards || []).map((b) => b.name);
 }
 
 // The text of what a channel has already posted, newest first.
 export async function sent(c) {
-  const d = await gql('query($first: Int, $input: PostsInput!) { posts(first: $first, input: $input) { edges { node { text } } } }', { first: 100, input: { organizationId: c.organizationId, filter: { status: ['sent'], channelIds: [c.id] } } });
+  const d = await gql('query($first: Int, $input: PostsInput!) { posts(first: $first, input: $input) { edges { node { text } } } }', { first: 100, input: { organizationId: c.organizationId, filter: { status: ['sent'], channelIds: [c.id] } } }, c.key);
   return d.posts.edges.map((e) => e.node.text || '');
 }
 
@@ -55,7 +60,7 @@ export async function sent(c) {
 export async function history(c) {
   const out = []; let after;
   do {
-    const d = await gql('query($first: Int, $after: String, $input: PostsInput!) { posts(first: $first, after: $after, input: $input) { edges { node { text sentAt createdAt } } pageInfo { hasNextPage endCursor } } }', { first: 100, after, input: { organizationId: c.organizationId, filter: { status: ['sent'], channelIds: [c.id] } } });
+    const d = await gql('query($first: Int, $after: String, $input: PostsInput!) { posts(first: $first, after: $after, input: $input) { edges { node { text sentAt createdAt } } pageInfo { hasNextPage endCursor } } }', { first: 100, after, input: { organizationId: c.organizationId, filter: { status: ['sent'], channelIds: [c.id] } } }, c.key);
     out.push(...d.posts.edges.map(({ node: n }) => ({ text: n.text || '', at: Date.parse(n.sentAt || n.createdAt) || 0 })));
     after = d.posts.pageInfo.hasNextPage ? d.posts.pageInfo.endCursor : null;
   } while (after);
@@ -88,11 +93,11 @@ export async function send(c, post, media) {
   const out = await compose(c, post, media);
   if (!out) return;
   const assets = media.mp4
-    ? [{ video: { id: await upload(media.mp4, 'tapdrop.mp4', c.organizationId) } }]
-    : await Promise.all(out.pictures.map(async (b, i) => ({ image: { id: await upload(b, `tapdrop-${i + 1}.png`, c.organizationId) } })));
+    ? [{ video: { id: await upload(media.mp4, 'tapdrop.mp4', c) } }]
+    : await Promise.all(out.pictures.map(async (b, i) => ({ image: { id: await upload(b, `tapdrop-${i + 1}.png`, c) } })));
   const input = { channelId: c.id, text: out.text, schedulingType: 'automatic', mode: 'shareNow', assets, ...(out.metadata && { metadata: out.metadata }) };
   for (let i = 0; ; i++) {
-    const { createPost: r } = await gql('mutation($input: CreatePostInput!) { createPost(input: $input) { __typename ... on PostActionSuccess { post { id } } ... on MutationError { message } } }', { input });
+    const { createPost: r } = await gql('mutation($input: CreatePostInput!) { createPost(input: $input) { __typename ... on PostActionSuccess { post { id } } ... on MutationError { message } } }', { input }, c.key);
     if (r.post) return r.post;
     // A video can still be processing for a moment after the upload.
     if (!media.mp4 || i === 5 || !/process|ready/i.test(r.message || '')) throw new Error(`Buffer post: ${r.message || r.__typename}`);
