@@ -223,7 +223,7 @@ function BuyButton({ plan, className, children }) {
   const { user, plan: current } = useAuth();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const canBuy = current === 'free' || (plan === 'lifetime' && current !== 'lifetime');
+  const canBuy = current === 'free' || current === 'trial' || (plan === 'lifetime' && current !== 'lifetime');
   if (!CARD_CHECKOUT || !user || !canBuy) {
     return <Link to={user ? `/dashboard?plan=${plan}` : `/signup?plan=${plan}`} className={className}>{children}</Link>;
   }

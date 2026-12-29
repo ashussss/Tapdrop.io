@@ -44,13 +44,33 @@ export async function readDoc(path) {
 }
 export const readPlan = (uid) => readDoc(`plans/${uid}`);
 
-/** Replaces the document. Fails if someone else changed it since `version` was read. */
-export async function writePlan(uid, data, version) {
-  const fields = Object.fromEntries(Object.entries(data).filter(([, v]) => v != null)
-    .map(([k, v]) => [k, typeof v === 'number' ? { integerValue: String(v) } : { stringValue: v }]));
-  const write = { update: { name: `${docs()}/plans/${uid}`, fields }, currentDocument: version ? { updateTime: version } : { exists: false } };
-  const r = await call(`${docs()}:commit`, { method: 'POST', body: JSON.stringify({ writes: [write] }) });
-  if (!r.ok) throw new Error(`Could not save the plan (${r.status})`);
+const PLAN_FIELDS = ['plan', 'until', 'subscriptionId', 'paymentId', 'customerId', 'email', 'updatedAt'];
+
+/**
+ * Writes several documents together, or none of them. Each write is { path, data, version, fields }:
+ * only `fields` (default: the keys of data) change, and one without a value in data is removed.
+ * version null = the document must not exist yet. Throws an error with .conflict when someone else
+ * changed a document since its version was read.
+ */
+export async function commit(list) {
+  const writes = list.map(({ path, data, version, fields = Object.keys(data) }) => ({
+    update: {
+      name: `${docs()}/${path}`,
+      fields: Object.fromEntries(Object.entries(data).filter(([, v]) => v != null)
+        .map(([k, v]) => [k, typeof v === 'number' ? { integerValue: String(v) } : { stringValue: v }]))
+    },
+    updateMask: { fieldPaths: fields },
+    currentDocument: version ? { updateTime: version } : { exists: false }
+  }));
+  const r = await call(`${docs()}:commit`, { method: 'POST', body: JSON.stringify({ writes }) });
+  if (r.ok) return;
+  const status = (await r.json().catch(() => null))?.error?.status;
+  throw Object.assign(new Error(`Could not save (${r.status} ${status || ''})`), { conflict: ['FAILED_PRECONDITION', 'ALREADY_EXISTS', 'ABORTED'].includes(status) });
 }
 
+/** Replaces the paid plan of an account and leaves its invite fields alone (see _referrals.js). */
+export const writePlan = (uid, data, version) => commit([{ path: `plans/${uid}`, data, version, fields: PLAN_FIELDS }]);
+
 export const isPaid = (d) => !!d && ['monthly', 'yearly', 'lifetime'].includes(d.plan) && !(d.until != null && d.until < Date.now());
+/** Paid, or on free Pro days from an invite. */
+export const hasPro = (d) => isPaid(d) || (d?.bonusUntil || 0) > Date.now();

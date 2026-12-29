@@ -5,6 +5,7 @@ import { Nav, Footer, CookieBanner } from './ui.jsx';
 import Home from './Home.jsx';
 import { Landing, Hub, Pricing, FaqPage, About, Contact, Developers, Legal, AuthPage, NotFound } from './Pages.jsx';
 import { SecretPage, SecretRead } from './Secret.jsx';
+import { InvitePage } from './Referral.jsx';
 import { BlogIndex, BlogPost, postFor } from './Blog.jsx';
 import { PAGES, LEGAL } from './content.js';
 import { FeaturePage, FeaturesHub } from './features/FeaturePage.jsx';
@@ -26,6 +27,7 @@ export function Routes({ pathname, query }) {
   if (feature) return <FeaturePage key={pathname} feature={feature} />;
   if (LEGAL[pathname]) return <Legal path={pathname} />;
   if (pathname.startsWith('/secret/')) return <SecretRead key={pathname} id={decodeURIComponent(pathname.slice(8))} />;
+  if (pathname.startsWith('/ref/')) return <InvitePage code={decodeURIComponent(pathname.slice(5))} />;
   if (pathname === '/blog') return <BlogIndex />;
   const post = pathname.startsWith('/blog/') && postFor(pathname);
   if (post) return <BlogPost key={pathname} post={post} />;
