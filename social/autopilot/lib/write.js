@@ -5,8 +5,8 @@ import { KNOW } from './know.js';
 import { check } from './check.js';
 import { heat } from './trends.js';
 
-const ready = (n) => JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)));
-export const PLAY = ready('play'), BANK = [...ready('bank'), ...PLAY]; // PLAY: hand-written know and fun posts
+export const PLAY = JSON.parse(readFileSync(new URL('../data/play.json', import.meta.url)));
+export const BANK = [...JSON.parse(readFileSync(new URL('../data/bank.json', import.meta.url))), ...PLAY]; // PLAY: hand-written know and fun posts
 const MODELS = (process.env.GROQ_MODELS || 'openai/gpt-oss-120b,openai/gpt-oss-20b,qwen/qwen3.8-27b').split(',');
 
 const SHAPES = {
