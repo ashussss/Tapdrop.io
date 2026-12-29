@@ -6,6 +6,7 @@ import { BANK, PLAY, write, prompt } from '../lib/write.js';
 import { timeline } from '../lib/audio.js';
 import { run } from '../lib/run.js';
 import { compose } from '../lib/buffer.js';
+import { pin, pins, pickBoard, lane, LANES, PINS } from '../lib/pinterest.js';
 import { existsSync } from 'node:fs';
 import { short, QUEUE } from '../lib/youtube.js';
 import { PAGES } from '../lib/facts.js';
@@ -73,7 +74,9 @@ test('trends: other people\'s launches are not trends', () => {
 test('buffer: each network gets its own caption and fields', async () => {
   const post = { ...good, title: 'T' }, pics = { linkedin: [1, 2, 3, 4, 5, 6] };
   assert.equal((await compose({ service: 'linkedin' }, post, pics)).pictures.length, 6);
-  assert.deepEqual((await compose({ service: 'pinterest' }, post, pics, async () => '9')).metadata.pinterest, { boardServiceId: '9', title: 'T', url: 'https://tapdrop.me/large-file-transfer' });
+  const asked = [], p = await compose({ service: 'pinterest' }, post, pics, async (c, want) => { asked.push(want); return '9'; });
+  assert.deepEqual(p.metadata.pinterest, { boardServiceId: '9', title: 'T | File sharing made easy', url: 'https://tapdrop.me/large-file-transfer' });
+  assert.deepEqual(asked, ['TapDrop']); assert.equal(p.pictures.length, 1); assert.doesNotMatch(p.text, /https?:/);
   assert.equal((await compose({ service: 'instagram' }, post, { mp4: 1 })).metadata.instagram.type, 'reel');
   assert.ok((await compose({ service: 'twitter' }, post, pics)).text.length <= 280);
   assert.equal(await compose({ service: 'youtube' }, post, pics), null);
@@ -127,4 +130,23 @@ test('shorts: reads past the first page, then makes new videos and never repeats
     if (r.skipped) { assert.match(r.skipped, /nothing new/); continue; }
     assert.ok(![...used].some((t) => r.description.startsWith(t)), r.title); used.add(r.description); videos.unshift({ title: r.title, description: r.description, publishedAt: '2026-12-01T00:00:00Z' });
   }
+});
+test('pinterest: every post gets a board, a title and a description it can be found by', () => {
+  for (const p of [...BANK, ...PINS]) {
+    const o = pin(p), name = p.id || p.title;
+    assert.ok(o.title.length <= 100 && o.title.length > 5, name); assert.ok(o.text.length <= 500 && o.text.length > 120, `${name} ${o.text.length}`);
+    assert.equal((o.text.match(/#/g) || []).length, 3, name); assert.doesNotMatch(o.text, /https?:|undefined|\.\.\./, name); assert.match(o.url, /^https:\/\/tapdrop\.me/, name);
+  }
+  assert.equal(lane({ kind: 'fun', topic: 'qr' }).board, 'Office Humor and Remote Work'); assert.equal(lane({ kind: 'know', topic: 'chat' }).board, 'Digital Organization Ideas');
+  assert.equal(lane({ topic: 'product' }).board, 'TapDrop'); assert.ok(Object.values(LANES).every((l) => l.board.length <= 50));
+  assert.equal(pickBoard([{ name: 'abc' }, { name: 'TapDrop' }], 'Digital Organization Ideas').name, 'TapDrop'); assert.equal(pickBoard([{ name: 'abc' }], 'x'), null);
+});
+test('pinterest: targeted pins fit their pictures, one per board first, then two a day, never twice', async () => {
+  for (const p of PINS) assert.deepEqual(check({ ...p, topic: 'product', linkedin: p.description, facebook: 'See https://tapdrop.me for more on this.' }, { fixed: true }).filter((x) => !/tapdrop.me link/.test(x)), [], p.id);
+  const out = [], io = { channels: async () => [{ service: 'pinterest' }], sent: async () => [...out], send: async (c, p, m) => { assert.ok(m.linkedin[0].length > 1000); out.push(pin(p).text); } };
+  assert.equal(Object.keys((await pins({ now, io })).posted).length, 8); assert.equal(out.length, 0);
+  await pins({ now, io, live: true }); assert.equal(out.length, 8); assert.equal(new Set(PINS.slice(0, 8).map((p) => lane(p).board)).size, 8);
+  await pins({ now, io, live: true }); assert.equal(out.length, 10);
+  for (let i = 0; i < 5; i++) await pins({ now, io, live: true }); assert.equal(out.length, PINS.length); assert.equal(new Set(out).size, PINS.length);
+  assert.ok((await pins({ now: now + 90 * 864e5, io })).done);
 });

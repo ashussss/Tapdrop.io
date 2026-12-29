@@ -1,0 +1,411 @@
+[
+ {
+  "id": "pin-menu-qr",
+  "lane": "qr",
+  "format": "steps",
+  "label": "QR code menu ideas",
+  "title": "A QR code menu in 3 steps",
+  "sub": null,
+  "pinTitle": "QR Code Menu Ideas: Make a Menu QR You Print Only Once",
+  "description": "QR code menu for a cafe or restaurant in three steps. Upload your menu PDF, print the QR code on table stands, menu cards or the window, and replace the PDF when prices change. The same printed code opens the new menu. A simple QR code menu idea for small business owners. Make yours free on Tapdrop.",
+  "link": "https://tapdrop.me/menu-qr-code",
+  "steps": [
+   {
+    "title": "Upload the menu PDF",
+    "text": "You get a link and a QR code for it."
+   },
+   {
+    "title": "Print the QR code",
+    "text": "Table stand, menu card, window or door."
+   },
+   {
+    "title": "Change it any time",
+    "text": "Upload the new menu. The same code opens it."
+   }
+  ]
+ },
+ {
+  "id": "pin-wedding-qr",
+  "lane": "photos",
+  "format": "steps",
+  "label": "Wedding photo sharing",
+  "title": "Get the photos your guests took",
+  "sub": null,
+  "pinTitle": "Wedding Photo Sharing QR Code: Collect Photos from Every Guest",
+  "description": "Wedding photo sharing with a QR code. Make one request link, print its QR code on a table sign or welcome board, and guests send you their photos from their phone without an account. Only you see what they send. A wedding guest photo sharing idea that also works for birthdays, engagements and family events.",
+  "link": "https://tapdrop.me/wedding-photos",
+  "steps": [
+   {
+    "title": "Make a request link",
+    "text": "Ask for photos of the day. It has a QR code."
+   },
+   {
+    "title": "Put the code on a sign",
+    "text": "Tables, the bar, the welcome board."
+   },
+   {
+    "title": "Guests send photos",
+    "text": "From their phone. They need no account."
+   }
+  ],
+  "tags": [
+   "weddingphotosharing",
+   "weddingqrcode",
+   "weddingideas"
+  ]
+ },
+ {
+  "id": "pin-freelance-files",
+  "lane": "freelance",
+  "format": "list",
+  "label": "Freelancer checklist",
+  "title": "5 files for every client",
+  "sub": null,
+  "pinTitle": "Freelancer Checklist: 5 Files Every Client Project Needs",
+  "description": "A freelancer checklist for every client project: proposal, contract, draft, final files and invoice, in the order you send them. Send each one as a link and you can fix a typo later and see how many times it was opened. Freelance tips for designers, writers, digital marketers and photographers. Save it for your next client.",
+  "link": "https://tapdrop.me/proposal-tracking",
+  "rows": [
+   {
+    "left": "Before the work starts",
+    "right": "Proposal"
+   },
+   {
+    "left": "When they say yes",
+    "right": "Contract"
+   },
+   {
+    "left": "While you work",
+    "right": "Draft"
+   },
+   {
+    "left": "When it is done",
+    "right": "Final files"
+   },
+   {
+    "left": "The same day",
+    "right": "Invoice"
+   }
+  ]
+ },
+ {
+  "id": "pin-media-kit",
+  "lane": "creators",
+  "format": "steps",
+  "label": "Content creator tips",
+  "title": "One link for your media kit",
+  "sub": null,
+  "pinTitle": "Content Creator Tips: Share Your Media Kit as One Link",
+  "description": "Content creator tip: put your media kit behind one link. Upload the PDF, add the link to your bio and brand emails, and replace the file when your numbers grow. Every brand that has the link opens the latest version. Works for a content creator portfolio, rate card or price list too. Free to start.",
+  "link": "https://tapdrop.me/pdf-to-link",
+  "steps": [
+   {
+    "title": "Upload the PDF",
+    "text": "Media kit, rate card or portfolio."
+   },
+   {
+    "title": "Add the link everywhere",
+    "text": "Your bio, brand emails and messages."
+   },
+   {
+    "title": "Update it later",
+    "text": "Replace the file. The link stays the same."
+   }
+  ],
+  "tags": [
+   "contentcreator",
+   "mediakit",
+   "influencertips"
+  ]
+ },
+ {
+  "id": "pin-file-names",
+  "lane": "tidy",
+  "format": "list",
+  "label": "Digital organization",
+  "title": "How to name your files",
+  "sub": null,
+  "pinTitle": "Digital Organization Ideas: How to Name Your Files",
+  "description": "Digital organization starts with file names. Use the same order every time: the date, who it is for, what it is, then the version. Your files sort themselves and you can find anything by typing one word. A simple digital organization system for work, school and home. Save this checklist for your next digital declutter.",
+  "link": "https://tapdrop.me/share-files-online",
+  "rows": [
+   {
+    "left": "Start with the date",
+    "right": "2027-01-05"
+   },
+   {
+    "left": "Then who it is for",
+    "right": "Acme"
+   },
+   {
+    "left": "Then what it is",
+    "right": "Quote"
+   },
+   {
+    "left": "Then the version",
+    "right": "v2"
+   }
+  ]
+ },
+ {
+  "id": "pin-private-files",
+  "lane": "privacy",
+  "format": "list",
+  "label": "Online privacy tips",
+  "title": "How to send private files",
+  "sub": null,
+  "pinTitle": "Online Privacy Tips: How to Send Private Documents Safely",
+  "description": "Online privacy tips for sending documents: use a one download link for an ID copy, a password for a contract, an end date for a payslip and a time lock for exam results. Your files do not have to sit in a chat for years. Online privacy and security in plain words for families, students and small businesses.",
+  "link": "https://tapdrop.me/features/burn-link",
+  "rows": [
+   {
+    "left": "ID or passport copy",
+    "right": "One download"
+   },
+   {
+    "left": "Contract",
+    "right": "Password"
+   },
+   {
+    "left": "Payslip",
+    "right": "End date"
+   },
+   {
+    "left": "Exam results",
+    "right": "Time lock"
+   }
+  ]
+ },
+ {
+  "id": "pin-pdf-link",
+  "lane": "share",
+  "format": "steps",
+  "label": "PDF to link",
+  "title": "Turn a PDF into a link",
+  "sub": null,
+  "pinTitle": "PDF to Link: Turn Any PDF into a Link and QR Code Free",
+  "description": "Turn a PDF into a link and a QR code in three steps. Drop the file, send the link, and replace the PDF later if something changes. It opens in the browser and the other person needs no account. File sharing for freelancers, teachers, content creators and small business owners. There is a free plan with no card.",
+  "link": "https://tapdrop.me/pdf-to-link",
+  "steps": [
+   {
+    "title": "Drop the PDF",
+    "text": "You get a link and a QR code."
+   },
+   {
+    "title": "Send it or print it",
+    "text": "It opens in the browser, with no account."
+   },
+   {
+    "title": "Replace it later",
+    "text": "New PDF, same link, same QR code."
+   }
+  ],
+  "tags": [
+   "pdf",
+   "filesharing",
+   "productivitytips"
+  ]
+ },
+ {
+  "id": "pin-printer",
+  "lane": "humor",
+  "format": "card",
+  "label": "Office humor",
+  "title": "My only coworker is the printer.",
+  "sub": "It ignores me too.",
+  "pinTitle": "Funny Office Humor: Working from Home with a Printer",
+  "description": "Office humor for remote workers: the only coworker left in the home office is the printer, and it is not a team player. Relatable work from home humor for anyone with a home office, a laptop and a paper jam. Send it to a coworker who misses the office, or to the one who really does not.",
+  "link": "https://tapdrop.me"
+ },
+ {
+  "id": "pin-qr-places",
+  "lane": "qr",
+  "format": "list",
+  "label": "QR code ideas",
+  "title": "5 places for a QR code",
+  "sub": null,
+  "pinTitle": "QR Code Ideas for Small Business: 5 Places to Put One",
+  "description": "QR code ideas for small business: a menu on the cafe table, a price list in the shop window, a portfolio on your business card, a how-to guide on the packaging and the full schedule on an event poster. Use a QR code you can update, so a change never means a reprint. Free QR code generator on Tapdrop.",
+  "link": "https://tapdrop.me/qr-code-generator",
+  "rows": [
+   {
+    "left": "Cafe table",
+    "right": "Menu"
+   },
+   {
+    "left": "Shop window",
+    "right": "Price list"
+   },
+   {
+    "left": "Business card",
+    "right": "Portfolio"
+   },
+   {
+    "left": "Packaging",
+    "right": "How-to guide"
+   },
+   {
+    "left": "Event poster",
+    "right": "Schedule"
+   }
+  ]
+ },
+ {
+  "id": "pin-event-album",
+  "lane": "photos",
+  "format": "card",
+  "label": "Event photo sharing",
+  "title": "The whole album. One link.",
+  "sub": "Add the late photos later. The link stays the same.",
+  "pinTitle": "Event Photo Sharing Ideas: One Link for the Whole Album",
+  "description": "Event photo sharing without forty messages in the group chat. Put the whole album behind one link in full quality, share it once or print the QR code, and add the late photos to the same link. Photo sharing ideas for weddings, birthdays, school events, family trips and photographers with clients.",
+  "link": "https://tapdrop.me/event-photos"
+ },
+ {
+  "id": "pin-resume-link",
+  "lane": "jobs",
+  "format": "steps",
+  "label": "Resume tips",
+  "title": "One resume link, always new",
+  "sub": null,
+  "pinTitle": "Resume Tips: Share One Resume Link That Stays Up to Date",
+  "description": "Resume tip: stop sending a new copy each time you change a line. Upload your resume as a PDF, use the same link in applications, emails and your profile, and replace the file when your job title or phone number changes. Everyone who has the link opens the latest resume. Job search tips worth saving.",
+  "link": "https://tapdrop.me/resume-link",
+  "steps": [
+   {
+    "title": "Upload your resume",
+    "text": "A PDF looks the same on every screen."
+   },
+   {
+    "title": "Use one link",
+    "text": "Applications, emails and your profile."
+   },
+   {
+    "title": "Replace the file",
+    "text": "Every old link opens the new resume."
+   }
+  ]
+ },
+ {
+  "id": "pin-creator-files",
+  "lane": "creators",
+  "format": "list",
+  "label": "Content creator ideas",
+  "title": "5 links creators need",
+  "sub": null,
+  "pinTitle": "Content Creator Ideas: 5 Things to Share as a Link",
+  "description": "Content creator ideas for sharing files: send a media kit to brands, a video draft to a client, a PDF guide to your audience, original photos to an editor and a portfolio for the next job. Each one is a link you can update. For creators, influencers, coaches, teachers and designers.",
+  "link": "https://tapdrop.me/portfolio-link",
+  "rows": [
+   {
+    "left": "Brand deal",
+    "right": "Media kit"
+   },
+   {
+    "left": "Client review",
+    "right": "Video draft"
+   },
+   {
+    "left": "Free download",
+    "right": "PDF guide"
+   },
+   {
+    "left": "Photo shoot",
+    "right": "Originals"
+   },
+   {
+    "left": "Next job",
+    "right": "Portfolio"
+   }
+  ]
+ },
+ {
+  "id": "pin-tidy-desktop",
+  "lane": "tidy",
+  "format": "steps",
+  "label": "Digital declutter",
+  "title": "A desktop you can see again",
+  "sub": null,
+  "pinTitle": "Digital Organization: A Simple Folder System for Your Files",
+  "description": "A digital organization system with four folders: Now, Later, Done and Photos. Move every loose file into one of them, sort inside the folders another day, and keep only today's work on the desktop. An easy digital declutter for your computer at work, school or home. Save it for a slow Friday.",
+  "link": "https://tapdrop.me/share-files-online",
+  "steps": [
+   {
+    "title": "Make four folders",
+    "text": "Now, Later, Done and Photos."
+   },
+   {
+    "title": "Move every loose file",
+    "text": "Do not open them. Sort inside another day."
+   },
+   {
+    "title": "Keep today only",
+    "text": "The desktop holds what you need today."
+   }
+  ]
+ },
+ {
+  "id": "pin-photo-check",
+  "lane": "privacy",
+  "format": "steps",
+  "label": "Online safety tips",
+  "title": "Before you share a photo",
+  "sub": null,
+  "pinTitle": "Online Safety Tips: Check a Photo Before You Share It",
+  "description": "Online safety tips before you share a photo: look at the background for house numbers, name badges and screens, remove the location that phone photos can carry, and send it to a few people with a password instead of posting it for everyone. Online privacy protection for families, parents and students.",
+  "link": "https://tapdrop.me/features/password-protection",
+  "steps": [
+   {
+    "title": "Look at the background",
+    "text": "House numbers, name badges, screens."
+   },
+   {
+    "title": "Remove the location",
+    "text": "Phone photos can carry where you were."
+   },
+   {
+    "title": "Pick who sees it",
+    "text": "A link with a password beats a public post."
+   }
+  ]
+ },
+ {
+  "id": "pin-large-files",
+  "lane": "share",
+  "format": "list",
+  "label": "Send large files",
+  "title": "How to send large files",
+  "sub": null,
+  "pinTitle": "How to Send Large Files: What to Use for Each Size",
+  "description": "How to send large files online. Under 25 MB, email is fine. Up to 100 MB, send a link. Bigger than that, use a cloud drive, and for a folder you both use every day, a synced drive. A quick file sharing guide for freelancers, students, content creators and remote teams. Save it for the next \"file too large\".",
+  "link": "https://tapdrop.me/large-file-transfer",
+  "rows": [
+   {
+    "left": "Under 25 MB",
+    "right": "Email"
+   },
+   {
+    "left": "Up to 100 MB",
+    "right": "Tapdrop"
+   },
+   {
+    "left": "Bigger than that",
+    "right": "Cloud drive"
+   },
+   {
+    "left": "A shared folder",
+    "right": "Synced drive"
+   }
+  ]
+ },
+ {
+  "id": "pin-attached",
+  "lane": "humor",
+  "format": "card",
+  "label": "Work humor",
+  "title": "\"Please find attached.\" Nothing was attached.",
+  "sub": "A short story by me, every week.",
+  "pinTitle": "Office Humor: Please Find Attached (It Was Not Attached)",
+  "description": "Funny office humor about the email we have all sent: please find attached, with nothing attached. Relatable work humor for coworkers, remote workers and everyone who has ever pressed send too early. Tag the coworker who does this every week, and check your last email while you are here.",
+  "link": "https://tapdrop.me"
+ }
+]

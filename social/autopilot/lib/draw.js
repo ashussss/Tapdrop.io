@@ -80,9 +80,19 @@ function carousel(p, theme) {
 // Facebook gets one picture per post, so a carousel becomes a single page there.
 const asSteps = (p) => ({ title: p.title, steps: p.slides.slice(0, 4).map((s) => ({ title: s.title, text: s.text })) });
 
-export async function draw(p, seed = 0) {
+// Pinterest shows tall pictures best, so the page gets a band on top with the words people search for.
+function tall(cv, label, theme) {
+  const top = 270, big = createCanvas(W, H + top), c = big.getContext('2d'), t = THEMES[theme];
+  c.fillStyle = t.bg; c.fillRect(0, 0, W, H + top); c.drawImage(cv, 0, top);
+  const f = fit(c, label, 'Manro800', { max: 50, w: IN - 72, lines: 1 }); font(c, 'Manro800', f.size);
+  box(c, L, 130, c.measureText(label).width + 72, 104, 52, t.hi); put(c, [label], L + 36, 130 + (104 - f.size) / 2, f.size, { face: 'Manro800', color: t.onHi });
+  return big;
+}
+
+export async function draw(p, seed = 0, label = null) {
   const theme = ['ink', 'lime', 'paper'][seed % 3];
   const one = { card, list, steps }[p.format];
+  if (label) return { tall: await png(tall(one(p, theme), label, theme)) };
   if (one) { const a = await png(one(p, theme)); return { linkedin: [a], facebook: [a] }; }
   return { linkedin: await Promise.all(carousel(p, theme).map(png)), facebook: [await png(steps(asSteps(p), theme === 'lime' ? 'paper' : theme))] };
 }

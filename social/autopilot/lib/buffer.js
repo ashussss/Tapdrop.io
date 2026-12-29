@@ -1,4 +1,6 @@
 // Buffer posts the LinkedIn company Page (Composio's LinkedIn app is not allowed to) and any other channel connected there.
+import { pin, pickBoard } from './pinterest.js';
+
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const b64 = (s) => Buffer.from(s).toString('base64');
 const auth = () => ({ authorization: `Bearer ${process.env.BUFFER_API_KEY}` });
@@ -31,22 +33,35 @@ async function upload(buf, filename, organizationId) {
 
 const linkIn = (text) => text.match(/https:\/\/tapdrop\.me[^\s]*/)?.[0] || 'https://tapdrop.me';
 
-export async function boardOf(c) {
+export async function boardOf(c, wanted = 'TapDrop') {
   const d = await gql('query($input: ChannelInput!) { channel(input: $input) { metadata { ... on PinterestMetadata { boards { name serviceId } } } } }', { input: { id: c.id } });
-  const boards = d.channel.metadata?.boards || [];
-  const board = boards.find((b) => /^tap ?drop$/i.test(b.name));
+  const boards = d.channel.metadata?.boards || [], board = pickBoard(boards, wanted);
   if (!board) throw new Error(`no TapDrop board on this Pinterest channel (it has: ${boards.map((b) => b.name).join(', ') || 'none'})`);
   return board.serviceId;
 }
 
+export async function boardNames(c) {
+  const d = await gql('query($input: ChannelInput!) { channel(input: $input) { metadata { ... on PinterestMetadata { boards { name } } } } }', { input: { id: c.id } });
+  return (d.channel.metadata?.boards || []).map((b) => b.name);
+}
+
+// The text of what a channel has already posted, newest first.
+export async function sent(c) {
+  const d = await gql('query($first: Int, $input: PostsInput!) { posts(first: $first, input: $input) { edges { node { text } } } }', { first: 100, input: { organizationId: c.organizationId, filter: { status: ['sent'], channelIds: [c.id] } } });
+  return d.posts.edges.map((e) => e.node.text || '');
+}
+
 // What one network gets: its caption, its pictures or video, and the extra fields it asks for.
 export async function compose(c, post, media, board = boardOf) {
+  if (c.service === 'pinterest') {
+    const p = pin(post);
+    return { text: p.text, metadata: { pinterest: { boardServiceId: await board(c, p.board), title: p.title, url: p.url } }, pictures: media.mp4 ? [] : media.linkedin.slice(0, 1) };
+  }
   const title = String(post.name || post.tag || post.title).slice(0, 100), link = linkIn(post.facebook);
   const short = ['twitter', 'bluesky'].includes(c.service) ? `${title.slice(0, 200)}\n\n${link}` : null;
   const text = c.service === 'linkedin' ? post.linkedin : short || post.facebook.slice(0, 500);
   const most = { linkedin: 20, instagram: 10, twitter: 4, bluesky: 4, mastodon: 4, threads: 10 }[c.service] || 1;
   let metadata;
-  if (c.service === 'pinterest') metadata = { pinterest: { boardServiceId: await board(c), title, url: link } };
   if (c.service === 'instagram') metadata = { instagram: { type: media.mp4 ? 'reel' : 'post', shouldShareToFeed: true } };
   if (c.service === 'youtube') {
     if (!media.mp4) return null;
