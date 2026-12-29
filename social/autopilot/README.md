@@ -20,7 +20,7 @@ Vercel's free plan starts a cron at any minute inside the hour.
 
 | Name | What |
 |---|---|
-| `COMPOSIO_API_KEY` | Project API key from dashboard.composio.dev. Needed to post. |
+| `COMPOSIO_API_KEY` | Personal `ck_` key from Composio Connect. Needed to post. |
 | `GROQ_API_KEY` | From console.groq.com/keys, free tier. Without it only the ready posts are used. |
 | `LIVE` | `1` turns posting on. Anything else is a dry run. |
 | `CRON_SECRET`, `SETUP_KEY` | Random. The first is sent by Vercel's crons, the second opens the two pages below. |
