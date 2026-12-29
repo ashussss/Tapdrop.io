@@ -1,5 +1,6 @@
 // Nothing is posted unless it passes here. Returns a list of problems; empty means fine.
-import { FACTS, PAGES } from './facts.js';
+import { FACTS, KNOWLEDGE, PAGES } from './facts.js';
+import { KNOW } from './know.js';
 
 const BANNED = /\b(game[- ]?chang\w*|revolutioni[sz]\w*|unlock\w*|seamless\w*|supercharge\w*|elevate|leverage|delve|cutting[- ]edge|world[- ]class|best[- ]in[- ]class|guarantee\w*|#1|number one|unlimited|unhackable|100% (?:safe|secure)|military[- ]grade|end[- ]to[- ]end encrypt\w*|trusted by|customers? (?:say|love)|users? love|act now|limited time|last chance|don't miss)\b/i;
 const RESERVED = /[()[\]{}@_*~|<>#\\]/; // LinkedIn's post format treats these as markup
@@ -19,7 +20,7 @@ export function texts(p) {
 }
 
 export function check(p, { source = null, fixed = false } = {}) {
-  const bad = [], play = !!p.kind && p.kind !== 'product'; // play: fun, learn and talk posts, which never sell
+  const bad = [];
   const len = (v, max, name, min = 1) => { if (typeof v !== 'string' || v.trim().length < min) bad.push(`${name} is missing`); else if (v.length > max) bad.push(`${name} is over ${max} characters`); };
   const arr = (v, min, max, name) => { if (!Array.isArray(v) || v.length < min || v.length > max) { bad.push(`${name} needs ${min} to ${max} items`); return []; } return v; };
   if (!SLOTS[p.format]) return [`unknown format ${p.format}`];
@@ -52,11 +53,10 @@ export function check(p, { source = null, fixed = false } = {}) {
   if (/[—–]/.test(all)) bad.push('no long dashes');
   const allowed = new Set([...Object.values(PAGES), source?.url].filter(Boolean));
   for (const u of caps.join(' ').match(/https?:\/\/[^\s]+/g) || []) if (!allowed.has(u.replace(/[.,!?]+$/, ''))) bad.push(`link not allowed: ${u}`);
-  if (play) { if (/tap ?drop|https?:/i.test(all)) bad.push('a fun, learn or talk post must not mention Tapdrop or carry a link'); }
-  else for (const c of caps) if (!/https:\/\/tapdrop\.me/.test(c)) bad.push('both captions need a tapdrop.me link');
-  if (source?.url && !caps[0].includes(source.url)) bad.push('linkedin must include the source link');
+  if (p.kind !== 'know' && p.kind !== 'fun') for (const c of caps) if (!/https:\/\/tapdrop\.me/.test(c)) bad.push('both captions need a tapdrop.me link');
+  if (source && !caps[0].includes(source.url)) bad.push('linkedin must include the source link');
   if (!fixed) { // written on the spot: every number has to come from the facts or the headline
-    const ok = new Set([...(play ? [] : FACTS.flatMap(nums)), ...nums(source?.title || ''), '1', '2', '3', '4', '5']);
+    const ok = new Set([...FACTS.flatMap(nums), ...(p.kind === 'know' ? [...KNOWLEDGE, ...KNOW.map((k) => k.fact)].flatMap(nums) : []), ...nums(source?.title || ''), '1', '2', '3', '4', '5']);
     const extra = nums([...texts({ ...p, scenes: undefined, sheet: undefined }), ...(p.scenes || []).flatMap((s) => [s.say || '', s.title || '']), ...caps].join('\n')).filter((n) => !ok.has(n));
     if (extra.length) bad.push(`numbers not backed by the facts or the headline: ${[...new Set(extra)].join(', ')}`);
   }

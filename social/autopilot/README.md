@@ -16,14 +16,6 @@ Posts to the Tapdrop LinkedIn and Facebook Pages, and to the signed-in person's 
 
 Vercel's free plan starts a cron at any minute inside the hour.
 
-## What kind of post
-
-Three kinds in four are there to be enjoyed, not to sell: `fun` (jokes about files and offices), `learn` (one checked fact or trick) and `talk` (a question or quiz). The fourth is `product`, written as before. The order is `KINDS` in `lib/write.js`; a day never has the same kind twice.
-
-- `data/play.json` holds the ready ones. They go first. When all of a kind were posted lately, the writer makes a new one from a line in `lib/know.js`, which lists checked facts with their source.
-- `lib/check.js` rejects a fun, learn or talk post that mentions Tapdrop or carries a link. The logo is on the picture.
-- `film(post, seed, log, { tall: true })` makes a 1080x1920 video for Shorts, Reels and TikTok. `PLAY=1 TALL=1 node test/out.mjs film` renders them.
-
 ## Settings (Vercel project, Environment Variables; redeploy after a change)
 
 | Name | What |
@@ -44,3 +36,9 @@ Facts or prices changed on the site? Change `lib/facts.js` and `data/bank.json` 
 Pinterest: connect it on /api/connect with the account that owns the TapDrop board. Pins go to the board named TapDrop (or PINTEREST_BOARD_ID).
 
 With BUFFER_API_KEY set, every channel connected in Buffer is posted to as well: the LinkedIn company Page, Pinterest (board named TapDrop), Instagram and so on. Facebook is skipped there because it is posted directly. The free plan allows 3 channels.
+
+Content mix: each day one post teaches, one is for fun and one is about Tapdrop; the slot that gets each rotates daily.
+
+`data/play.json` holds 33 hand-written know and fun posts. They are used every other day while unused ones remain; on the other days the writer makes a new one from `KNOWLEDGE` in `lib/facts.js` and the sourced facts in `lib/know.js`. They never mention Tapdrop in the caption.
+
+`film(post, seed, log, { tall: true })` makes a 1080x1920 video for Shorts, Reels and TikTok. `PLAY=1 TALL=1 node test/out.mjs film` renders them.

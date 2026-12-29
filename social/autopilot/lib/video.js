@@ -124,7 +124,7 @@ export function painter(p, { L, D }, theme) {
 
 // tall: 1080x1920 for Shorts, Reels and TikTok, with the same picture kept clear of the buttons and caption.
 export async function film(p, seed = 0, log = () => {}, { tall = false } = {}) {
-  const HH = tall ? 1920 : H, play = !!p.kind && p.kind !== 'product';
+  const HH = tall ? 1920 : H, play = !!p.kind && p.kind !== 'promo';
   const theme = ['ink', 'paper', 'lime'][seed % 3], lines = [...p.scenes.map((s) => s.say), play ? p.tag : `Tapdrop. ${p.tag}`]; let voices = lines.map(() => null);
   try { voices = []; for (const l of lines) voices.push(await speak(l)); } catch (e) { log(`no voice: ${e.message}`); voices = lines.map(() => null); }
   const time = timeline(lines, voices), pcm = await mix(time, voices), dir = await mkdtemp(join(tmpdir(), 'film-')), wav = join(dir, 'a.pcm'), mp4 = join(dir, 'v.mp4');

@@ -1,4 +1,4 @@
-// Checked facts for the "learn" and "talk" posts. The writer may state these and nothing else. Add a source with every new line.
+// Checked facts for the know posts, used together with KNOWLEDGE in facts.js. Add a source with every new line.
 export const KNOW = [
   { topic: 'qr', fact: 'The QR code was introduced in 1994 by Denso, a car parts maker in Japan, to track car parts.', src: 'https://spectrum.ieee.org/how-a-board-game-and-skyscrapers-inspired-the-development-of-the-qr-code' },
   { topic: 'qr', fact: 'The board game Go helped inspire the QR code. Some QR codes can be read with up to 30 percent of the code dirty or damaged.', src: 'https://spectrum.ieee.org/how-a-board-game-and-skyscrapers-inspired-the-development-of-the-qr-code' },

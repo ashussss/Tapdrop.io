@@ -262,7 +262,7 @@
  },
  {
   "id": "learn-qr-video",
-  "kind": "learn",
+  "kind": "know",
   "format": "video",
   "topic": "qr",
   "name": "QR codes were made for car parts",
@@ -297,7 +297,7 @@
  },
  {
   "id": "learn-webcam-video",
-  "kind": "learn",
+  "kind": "know",
   "format": "video",
   "topic": "photos",
   "name": "The first webcam watched coffee",
@@ -336,7 +336,7 @@
  },
  {
   "id": "learn-trap-video",
-  "kind": "learn",
+  "kind": "know",
   "format": "video",
   "topic": "privacy",
   "name": "Spot the trap",
@@ -382,7 +382,7 @@
  },
  {
   "id": "learn-whatsapp-video",
-  "kind": "learn",
+  "kind": "know",
   "format": "video",
   "topic": "photos",
   "name": "Sharp photos on WhatsApp",
@@ -425,7 +425,7 @@
  },
  {
   "id": "learn-storage",
-  "kind": "learn",
+  "kind": "know",
   "format": "list",
   "topic": "file-sharing",
   "title": "A ton of metal, one photo",
@@ -449,7 +449,7 @@
  },
  {
   "id": "learn-gmail",
-  "kind": "learn",
+  "kind": "know",
   "format": "steps",
   "topic": "chat",
   "title": "Gmail full? Do this",
@@ -473,7 +473,7 @@
  },
  {
   "id": "learn-docs",
-  "kind": "learn",
+  "kind": "know",
   "format": "steps",
   "topic": "file-sharing",
   "title": "3 tricks for Google Docs links",
@@ -497,7 +497,7 @@
  },
  {
   "id": "learn-firsts",
-  "kind": "learn",
+  "kind": "know",
   "format": "carousel",
   "topic": "chat",
   "title": "Famous firsts, tiny moments",
@@ -525,7 +525,7 @@
  },
  {
   "id": "learn-floppy",
-  "kind": "learn",
+  "kind": "know",
   "format": "card",
   "topic": "file-sharing",
   "title": "The save icon is too small for your photo.",
@@ -536,7 +536,7 @@
  },
  {
   "id": "learn-sms",
-  "kind": "learn",
+  "kind": "know",
   "format": "card",
   "topic": "chat",
   "title": "The first text ever sent got no reply.",
@@ -547,7 +547,7 @@
  },
  {
   "id": "learn-clipboard",
-  "kind": "learn",
+  "kind": "know",
   "format": "card",
   "topic": "file-sharing",
   "title": "Windows can remember 25 things you copied.",
@@ -558,7 +558,7 @@
  },
  {
   "id": "learn-zipbomb",
-  "kind": "learn",
+  "kind": "know",
   "format": "card",
   "topic": "privacy",
   "title": "42 KB zipped. 4.5 petabytes unzipped.",
@@ -569,7 +569,7 @@
  },
  {
   "id": "learn-email",
-  "kind": "learn",
+  "kind": "know",
   "format": "card",
   "topic": "chat",
   "title": "Nobody knows what the first email said.",
@@ -580,7 +580,7 @@
  },
  {
   "id": "talk-gif-video",
-  "kind": "talk",
+  "kind": "fun",
   "format": "video",
   "topic": "photos",
   "name": "How do you say GIF?",
@@ -619,7 +619,7 @@
  },
  {
   "id": "talk-attach-video",
-  "kind": "talk",
+  "kind": "fun",
   "format": "video",
   "topic": "file-sharing",
   "name": "The first email attachment",
@@ -664,7 +664,7 @@
  },
  {
   "id": "talk-unread-video",
-  "kind": "talk",
+  "kind": "fun",
   "format": "video",
   "topic": "chat",
   "name": "How many unread emails?",
@@ -702,7 +702,7 @@
  },
  {
   "id": "talk-thisthat",
-  "kind": "talk",
+  "kind": "fun",
   "format": "list",
   "topic": "chat",
   "title": "Left or right?",
@@ -730,7 +730,7 @@
  },
  {
   "id": "talk-age",
-  "kind": "talk",
+  "kind": "fun",
   "format": "list",
   "topic": "file-sharing",
   "title": "How old is your internet?",
@@ -762,7 +762,7 @@
  },
  {
   "id": "talk-quiz",
-  "kind": "talk",
+  "kind": "fun",
   "format": "carousel",
   "topic": "qr",
   "title": "Two questions. No searching.",
@@ -790,7 +790,7 @@
  },
  {
   "id": "talk-oldest",
-  "kind": "talk",
+  "kind": "fun",
   "format": "card",
   "topic": "file-sharing",
   "title": "What is the oldest file on your computer?",
@@ -801,7 +801,7 @@
  },
  {
   "id": "talk-tabs",
-  "kind": "talk",
+  "kind": "fun",
   "format": "card",
   "topic": "chat",
   "title": "How many tabs do you have open right now?",
@@ -812,7 +812,7 @@
  },
  {
   "id": "talk-filetype",
-  "kind": "talk",
+  "kind": "fun",
   "format": "card",
   "topic": "file-sharing",
   "title": "Which file type ruins your day?",
@@ -823,7 +823,7 @@
  },
  {
   "id": "talk-desktop",
-  "kind": "talk",
+  "kind": "fun",
   "format": "card",
   "topic": "freelance",
   "title": "Clean desktop, or two hundred icons?",
