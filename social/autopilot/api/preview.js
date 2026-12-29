@@ -7,6 +7,7 @@ export default async function handler(req, res) {
   const log = [], t = Date.now();
   try {
     const { media, ...out } = await run({ slot: req.query.slot || 1, ...(req.query.only && { live: true, only: String(req.query.only).split(',') }), now: Date.now() + (Number(req.query.day) || 0) * 864e5, log: (m) => log.push(String(m)) });
+    if (!media) { console.log(JSON.stringify(out)); return res.json({ ...out, log }); }
     if (req.query.file) { const buf = media.mp4 || media.linkedin[(Number(req.query.n) || 1) - 1] || media.linkedin[0]; res.setHeader('content-type', media.mp4 ? 'video/mp4' : 'image/png'); return res.send(buf); }
     res.json({ ...out, log, seconds: (Date.now() - t) / 1000, media: media.mp4 ? { videoBytes: media.mp4.length, voice: media.voiced, length: media.time.D } : { pictures: media.linkedin.length } });
   } catch (e) { res.status(500).json({ error: e.message, log }); }
