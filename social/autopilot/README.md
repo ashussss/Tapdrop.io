@@ -36,3 +36,5 @@ Facts or prices changed on the site? Change `lib/facts.js` and `data/bank.json` 
 Pinterest: connect it on /api/connect with the account that owns the TapDrop board. Pins go to the board named TapDrop (or PINTEREST_BOARD_ID).
 
 With BUFFER_API_KEY set, every channel connected in Buffer is posted to as well: the LinkedIn company Page, Pinterest (board named TapDrop), Instagram and so on. Facebook is skipped there because it is posted directly. The free plan allows 3 channels.
+
+Content mix: each day one post teaches, one is for fun and one is about Tapdrop; the slot that gets each rotates daily.

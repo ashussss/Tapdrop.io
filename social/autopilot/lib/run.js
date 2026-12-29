@@ -1,6 +1,6 @@
 // One slot, start to finish: read trends, write, check, draw, post.
 import { trends } from './trends.js';
-import { write } from './write.js';
+import { write, KINDS } from './write.js';
 import { check } from './check.js';
 import { draw } from './draw.js';
 import * as pages from './publish.js';
@@ -20,7 +20,7 @@ export async function run({ slot, live = false, now = Date.now(), only = null, l
     s.on = on;
   }
   const { items, failed } = await read(now); if (failed.length) log(`no answer from: ${failed.join(', ')}`);
-  const { post, source, by } = await write({ formats, items, recent: past.map((p) => p.text), seed, log });
+  const { post, source, by } = await write({ kind: KINDS[(day + Number(slot)) % 3], formats, items, recent: past.map((p) => p.text), seed, log });
   const bad = check(post, { source, fixed: by === 'bank' }); if (bad.length) throw new Error(`post failed the checks: ${bad.join('; ')}`);
   const media = post.format === 'video' ? await (film || (await import('./video.js')).film)(post, day + slot, log) : await draw(post, day + slot);
   const result = { slot: +slot, format: post.format, by, trend: source && { title: source.title, url: source.url }, top: items.slice(0, 5).map((x) => `${x.topic}: ${x.title}`), post };

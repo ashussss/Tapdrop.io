@@ -1,6 +1,6 @@
 // Turns a trend into a post with Groq's free tier. Without a key, or when nothing passes the checks, a ready post from data/bank.json is used.
 import { readFileSync } from 'node:fs';
-import { FACTS, PAGES } from './facts.js';
+import { FACTS, KNOWLEDGE, PAGES } from './facts.js';
 import { check } from './check.js';
 import { heat } from './trends.js';
 
@@ -18,9 +18,16 @@ const VIDEO_HELP = `"show" is the drawing in that scene. Pick the one that shows
 doc {"name":"quote.pdf","text":"$1,200"} a file; wrong {} a red ring round the file from the scene before; swap {"name":"quote.pdf","old":"$1,200","new":"$1,450"} the file is replaced; link {"slug":"acme-quote"} the tapdrop.me/d/ link; qr {} a printed QR code; stack {"items":["cv.pdf","cv-new.pdf"]} a pile of file names; count {} an open counter ticking up; lock {} a padlock that opens, or lock {"stay":true} one that stays shut; big {"text":"max 12"} one huge word or number.
 The four scenes tell one small story: a situation people know, what goes wrong, the fix, the result. Values inside doc and swap are made-up examples.`;
 
-export function prompt(format, source, topics, recent) {
+// Only every third post sells anything: the rest teach something or make people smile.
+export const KINDS = ['know', 'fun', 'promo'];
+const BRIEF = {
+  know: `THIS POST TEACHES. It is not an advert. Give one useful or surprising thing about files, links, QR codes, photos, PDFs or staying private online, that a reader can use today. State only what is in KNOWLEDGE, the headline, or plain how-to advice that needs no numbers or names. Do not pitch Tapdrop and put no link in the captions. End each caption with a short question.`,
+  fun: `THIS POST IS FOR FUN. It is not an advert. A small joke or a "that is so me" moment from office, college or family life with files: names like final final v3, the wrong attachment, the 40 photo family dump, the menu QR that opens last year's prices. Make it playful: a quiz, this or that, a tiny story or a list people want to tag a friend in. No facts or statistics. Do not pitch Tapdrop and put no link in the captions. End each caption with a question people can answer in one line.`
+};
+
+export function prompt(format, source, topics, recent, kind = 'promo') {
   const topic = source?.topic || topics.find((t) => PAGES[t]) || 'product';
-  return `You write social posts for Tapdrop. Reply with one JSON object and nothing else.
+  let out = `You write social posts for Tapdrop. Reply with one JSON object and nothing else.
 
 FACTS. The only things you may say about Tapdrop:
 ${FACTS.map((f) => `- ${f}`).join('\n')}
@@ -32,14 +39,15 @@ Never describe what another company's product does beyond the words of the headl
 
 FORMAT: ${SHAPES[format]}
 ${format === 'video' ? VIDEO_HELP : ''}
-Page to link in both captions, on its own line, exactly this one URL: ${PAGES[topic]}
+${kind === 'promo' ? `Page to link in both captions, on its own line, exactly this one URL: ${PAGES[topic]}` : `${BRIEF[kind]}${kind === 'know' ? `\nKNOWLEDGE:\n${KNOWLEDGE.map((f) => `- ${f}`).join('\n')}` : ''}\nThis overrides anything above or below about linking or bringing in Tapdrop.${source ? ' The source link still goes in the linkedin text.' : ''}`}
 
 STYLE
 - Plain English a ten year old can read. Short sentences. Specific, warm, a little dry. No hype, no hashtags, no emoji, no long dashes.
-- The first line of each caption is about the reader's problem, not about Tapdrop.
+- The first line of each caption hooks the reader. It is never about Tapdrop.
 - linkedin: 40 to 110 words, short paragraphs, never use ( ) [ ] { } @ _ * ~ | < > # or a backslash. facebook: 15 to 45 words, a different opening.
 - Use no number unless it is in the facts or the headline. No invented statistics, customers, quotes or experiences. Never run down another company.
 ${recent.length ? `- Do not repeat these recent posts: ${JSON.stringify(recent.slice(0, 12).map((r) => r.slice(0, 140)))}` : ''}`;
+  return out;
 }
 
 async function ask(text) {
@@ -60,33 +68,35 @@ async function ask(text) {
 
 const said = (text, recent) => { const k = text.split('\n')[0].toLowerCase().slice(0, 60); return recent.some((r) => r.toLowerCase().includes(k)); };
 
-export function fromBank(formats, items, recent, seed) {
+export function fromBank(formats, items, recent, seed, kind = 'promo') {
   const h = heat(items);
-  const fits = BANK.filter((b) => formats.includes(b.format));
+  const shaped = BANK.filter((b) => formats.includes(b.format));
+  const same = shaped.filter((b) => (b.kind || 'promo') === kind), fits = same.length ? same : shaped;
   const pool = fits.filter((b) => !said(b.facebook, recent) && !said(b.linkedin, recent));
   const from = pool.length ? pool : fits;
   const n = from.length;
   return from.map((b, i) => ({ b, s: Math.min(6, h[b.topic] || 0) + ((i * 7 + seed * 5) % n) / n * 5 })).sort((a, b) => b.s - a.s)[0].b;
 }
 
-export async function write({ formats, items, recent, seed, ask: call = ask, log = () => {} }) {
+export async function write({ formats, items, recent, seed, kind = 'promo', ask: call = ask, log = () => {} }) {
   const format = formats[seed % formats.length];
   if (process.env.GROQ_API_KEY || call !== ask) {
     const fresh = items.filter((x) => !recent.some((r) => r.includes(x.url)));
-    for (const source of [...fresh.slice(0, 3), null]) {
-      let text = prompt(format, source, Object.keys(heat(items)).concat('product'), recent);
+    for (const source of [...(kind === 'fun' ? [] : fresh.slice(0, 3)), null]) {
+      let text = prompt(format, source, Object.keys(heat(items)).concat('product'), recent, kind);
       for (let i = 0; i < 2; i++) {
         try {
           const p = await call(text);
           if (p.skip) { log(`skipped: ${source?.title}`); break; }
+          p.kind = kind;
           const bad = p.format === format ? check(p, { source }) : ['wrong format'];
           if (said(p.facebook || '', recent)) bad.push('repeats a recent post');
           if (!bad.length) return { post: p, source, by: 'writer' };
           log(`rejected: ${bad.join('; ')}`);
           text += `\n\nYour last answer was rejected: ${bad.join('; ')}. Last answer: ${JSON.stringify(p)}. Send a corrected JSON object.`;
-        } catch (e) { log(`writer failed: ${e.message}`); if (/HTTP (4|5)/.test(e.message)) return { post: fromBank(formats, items, recent, seed), source: null, by: 'bank' }; break; }
+        } catch (e) { log(`writer failed: ${e.message}`); if (/HTTP (4|5)/.test(e.message)) return { post: fromBank(formats, items, recent, seed, kind), source: null, by: 'bank' }; break; }
       }
     }
   }
-  return { post: fromBank(formats, items, recent, seed), source: null, by: 'bank' };
+  return { post: fromBank(formats, items, recent, seed, kind), source: null, by: 'bank' };
 }

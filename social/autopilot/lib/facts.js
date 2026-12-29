@@ -28,3 +28,19 @@ export const PAGES = {
   creators: 'https://tapdrop.me/pricing',
   product: 'https://tapdrop.me'
 };
+
+// General knowledge the writer may use in "know" posts. Only well established things belong here.
+export const KNOWLEDGE = [
+  'QR codes were invented in 1994 by Denso Wave, a company in Japan.',
+  'A QR code made with the highest error correction can still scan with about 30% of it damaged.',
+  'A printed QR code needs a blank margin around it, or phones struggle to read it.',
+  'A QR code that holds a link can lead to new content later if whatever sits behind the link changes. A QR code that holds the text itself can never change.',
+  'Gmail lets you attach up to 25 MB. Anything bigger goes as a Drive link.',
+  'An email attachment grows by about a third while it travels, because of how email encodes files.',
+  'Phone photos can carry the place where they were taken, hidden inside the file.',
+  'Drawing a black box over text in a PDF can leave the text underneath still selectable.',
+  'Adobe introduced the PDF in 1993.',
+  'A .docx file is really a ZIP folder. Rename a copy to .zip and you can open it.',
+  'Zipping a JPG photo or an MP4 video barely makes it smaller, because it is already compressed.',
+  'Anyone who has a shared link can usually forward it, so end dates and passwords matter.'
+];

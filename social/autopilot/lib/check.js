@@ -1,5 +1,5 @@
 // Nothing is posted unless it passes here. Returns a list of problems; empty means fine.
-import { FACTS, PAGES } from './facts.js';
+import { FACTS, KNOWLEDGE, PAGES } from './facts.js';
 
 const BANNED = /\b(game[- ]?chang\w*|revolutioni[sz]\w*|unlock\w*|seamless\w*|supercharge\w*|elevate|leverage|delve|cutting[- ]edge|world[- ]class|best[- ]in[- ]class|guarantee\w*|#1|number one|unlimited|unhackable|100% (?:safe|secure)|military[- ]grade|end[- ]to[- ]end encrypt\w*|trusted by|customers? (?:say|love)|users? love|act now|limited time|last chance|don't miss)\b/i;
 const RESERVED = /[()[\]{}@_*~|<>#\\]/; // LinkedIn's post format treats these as markup
@@ -11,7 +11,7 @@ const VISUALS = ['doc', 'wrong', 'swap', 'link', 'qr', 'stack', 'count', 'lock',
 export function texts(p) {
   const out = [];
   const walk = (v, k) => {
-    if (typeof v === 'string') { if (!['format', 'topic', 'show', 'source_url', 'linkedin', 'facebook', 'id'].includes(k)) out.push(v); }
+    if (typeof v === 'string') { if (!['format', 'kind', 'topic', 'show', 'source_url', 'linkedin', 'facebook', 'id'].includes(k)) out.push(v); }
     else if (v && typeof v === 'object') Object.entries(v).forEach(([key, x]) => walk(x, Array.isArray(v) ? k : key));
   };
   walk(p);
@@ -50,10 +50,10 @@ export function check(p, { source = null, fixed = false } = {}) {
   if (/[—–]/.test(all)) bad.push('no long dashes');
   const allowed = new Set([...Object.values(PAGES), source?.url].filter(Boolean));
   for (const u of caps.join(' ').match(/https?:\/\/[^\s]+/g) || []) if (!allowed.has(u.replace(/[.,!?]+$/, ''))) bad.push(`link not allowed: ${u}`);
-  for (const c of caps) if (!/https:\/\/tapdrop\.me/.test(c)) bad.push('both captions need a tapdrop.me link');
+  if (p.kind !== 'know' && p.kind !== 'fun') for (const c of caps) if (!/https:\/\/tapdrop\.me/.test(c)) bad.push('both captions need a tapdrop.me link');
   if (source && !caps[0].includes(source.url)) bad.push('linkedin must include the source link');
   if (!fixed) { // written on the spot: every number has to come from the facts or the headline
-    const ok = new Set([...FACTS.flatMap(nums), ...nums(source?.title || ''), '1', '2', '3', '4', '5']);
+    const ok = new Set([...FACTS.flatMap(nums), ...(p.kind === 'know' ? KNOWLEDGE.flatMap(nums) : []), ...nums(source?.title || ''), '1', '2', '3', '4', '5']);
     const extra = nums([...texts({ ...p, scenes: undefined, sheet: undefined }), ...(p.scenes || []).flatMap((s) => [s.say || '', s.title || '']), ...caps].join('\n')).filter((n) => !ok.has(n));
     if (extra.length) bad.push(`numbers not backed by the facts or the headline: ${[...new Set(extra)].join(', ')}`);
   }

@@ -15,6 +15,7 @@ const good = { format: 'card', topic: 'file-sharing', title: 'Email got roomier.
 
 test('every ready post passes the checks and has its own opening', () => {
   for (const p of BANK) assert.deepEqual(check(p, { fixed: true }), [], p.id);
+  assert.ok(['know', 'fun'].every((k) => BANK.some((p) => p.kind === k && p.format === 'video') && BANK.some((p) => p.kind === k && p.format === 'card')));
   assert.equal(new Set(BANK.map((p) => p.facebook.split('\n')[0])).size, BANK.length);
 });
 test('trends: niche headlines stay, grim and off-topic ones go, repeats collapse', () => {
@@ -73,4 +74,10 @@ test('buffer: each network gets its own caption and fields', async () => {
   assert.equal((await compose({ service: 'instagram' }, post, { mp4: 1 })).metadata.instagram.type, 'reel');
   assert.ok((await compose({ service: 'twitter' }, post, pics)).text.length <= 280);
   assert.equal(await compose({ service: 'youtube' }, post, pics), null);
+});
+test('know and fun posts need no link and say so to the writer', async () => {
+  const p = { ...good, kind: 'fun', linkedin: 'Every computer has that one folder full of finals.\n\nWhat is your record?', facebook: 'How many finals is your record? Be honest.' };
+  assert.deepEqual(check(p), []);
+  assert.match(prompt('card', null, [], [], 'fun'), /not an advert/);
+  assert.equal((await write({ formats: ['video'], items: [], recent: [], seed: 0, kind: 'fun', ask: async () => { throw new Error('m: HTTP 429'); } })).post.kind, 'fun');
 });

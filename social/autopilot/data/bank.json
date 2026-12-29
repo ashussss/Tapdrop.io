@@ -615,5 +615,292 @@
   "linkedin": "You send a file. They tap it and see a sign-in page. Now they have to ask, and you have to notice.\n\nA Tapdrop link opens in the browser with no account. If the file is sensitive, put a password on it.\n\nhttps://tapdrop.me",
   "facebook": "They tapped your link and hit a login page. Send one that just opens.\n\nhttps://tapdrop.me",
   "id": "video-25"
+ },
+ {
+  "kind": "know",
+  "format": "card",
+  "topic": "qr",
+  "linkedin": "A torn or stained QR code often still scans.\n\nQR codes carry spare data for repairs. At the highest setting about 30% can be damaged and the phone still reads it.\n\nWhere have you seen the most beaten up one?",
+  "facebook": "Torn QR code? Try it anyway. What is the worst looking one you have scanned?",
+  "id": "know-card-1",
+  "title": "A damaged QR can still scan.",
+  "sub": "At the highest error correction, about 30% can be lost.",
+  "sheet": null
+ },
+ {
+  "kind": "know",
+  "format": "card",
+  "topic": "privacy",
+  "linkedin": "A black box does not always hide text.\n\nIn a PDF, a box drawn over a line can leave the words underneath, ready to be selected and copied. Use a real redact tool, then try to select the text yourself.\n\nHave you ever checked?",
+  "facebook": "That black box on your PDF might be hiding nothing. Did you know?",
+  "id": "know-card-2",
+  "title": "A black box is not redaction.",
+  "sub": "The words under it can still be selected and copied.",
+  "sheet": null
+ },
+ {
+  "kind": "know",
+  "format": "list",
+  "topic": "photos",
+  "linkedin": "What travels with a photo is more than the picture.\n\nBefore you send one to a stranger, check whether it carries the place it was taken.\n\nDo you check before sending?",
+  "facebook": "Your photo may know where you were. Do you ever check?",
+  "id": "know-list-1",
+  "title": "Before you send a photo",
+  "sub": "Ten seconds that protect you.",
+  "rows": [
+   {
+    "left": "Location inside the file",
+    "right": "Check"
+   },
+   {
+    "left": "Faces of other people",
+    "right": "Ask"
+   },
+   {
+    "left": "ID cards on the table",
+    "right": "Crop"
+   },
+   {
+    "left": "Screens in the background",
+    "right": "Blur"
+   }
+  ]
+ },
+ {
+  "kind": "know",
+  "format": "steps",
+  "topic": "file-sharing",
+  "linkedin": "A Word file is a ZIP folder in disguise.\n\nIt is a neat way to pull every picture out of a document at once. Work on a copy.\n\nDid you know this one?",
+  "facebook": "A .docx is secretly a ZIP. Who knew this already?",
+  "id": "know-steps-1",
+  "title": "Get all pictures from a doc",
+  "steps": [
+   {
+    "title": "Copy the file",
+    "text": "Keep your original safe."
+   },
+   {
+    "title": "Rename to .zip",
+    "text": "Change .docx at the end to .zip."
+   },
+   {
+    "title": "Open it",
+    "text": "Your pictures sit in word, then media."
+   }
+  ]
+ },
+ {
+  "kind": "know",
+  "format": "carousel",
+  "topic": "qr",
+  "linkedin": "Printing a QR code? Four small things decide whether people can scan it.\n\nSave this before your next menu or poster.\n\nWhich one have you seen go wrong?",
+  "facebook": "Printing a QR code? Check these first. Which one gets ignored most?",
+  "id": "know-carousel-1",
+  "title": "Before you print that QR",
+  "slides": [
+   {
+    "title": "Leave a margin",
+    "text": "Phones need blank space around the code."
+   },
+   {
+    "title": "Keep contrast",
+    "text": "Dark code on a light background reads best."
+   },
+   {
+    "title": "Test on two phones",
+    "text": "Scan the printed proof, not just the screen."
+   },
+   {
+    "title": "Think about later",
+    "text": "A link behind the code lets you update it."
+   }
+  ],
+  "end": "Scan it before you print 500."
+ },
+ {
+  "kind": "fun",
+  "format": "card",
+  "topic": "chat",
+  "linkedin": "Every computer has that one folder.\n\nreport final, report final 2, report final real, report final real this time.\n\nWhat is the longest file name you have made?",
+  "facebook": "Be honest. What is your longest final final file name?",
+  "id": "fun-card-1",
+  "title": "final. final2. FINAL real.",
+  "sub": "We have all been there.",
+  "sheet": null
+ },
+ {
+  "kind": "fun",
+  "format": "list",
+  "topic": "chat",
+  "linkedin": "Which sender are you?\n\nEvery team has at least one of each.\n\nTag yourself in the comments.",
+  "facebook": "Which one are you? Tag the friend who is the last one.",
+  "id": "fun-list-1",
+  "title": "Which sender are you?",
+  "sub": "Pick one. No lying.",
+  "rows": [
+   {
+    "left": "Sends before attaching",
+    "right": "Rusher"
+   },
+   {
+    "left": "Sends 9 files one by one",
+    "right": "Drummer"
+   },
+   {
+    "left": "Sends a photo of a screen",
+    "right": "Artist"
+   },
+   {
+    "left": "Says sent, sends nothing",
+    "right": "Magician"
+   }
+  ]
+ },
+ {
+  "kind": "fun",
+  "format": "carousel",
+  "topic": "chat",
+  "linkedin": "A short tragedy in four parts, performed daily in offices everywhere.\n\nHow many times this month?",
+  "facebook": "Sound familiar? Count how many times this happened to you this week.",
+  "id": "fun-carousel-1",
+  "title": "The attachment saga",
+  "slides": [
+   {
+    "title": "Please find attached",
+    "text": "Nothing is attached."
+   },
+   {
+    "title": "Sorry, here it is",
+    "text": "It is the old version."
+   },
+   {
+    "title": "Use this one",
+    "text": "Someone already forwarded the old one."
+   },
+   {
+    "title": "Ignore all above",
+    "text": "Nobody ignores anything."
+   }
+  ],
+  "end": "Send help. And the right file."
+ },
+ {
+  "kind": "fun",
+  "format": "card",
+  "topic": "photos",
+  "linkedin": "The family trip ends. The real journey begins: getting the photos.\n\nSend me the pics is said once and repeated for months.\n\nWho still owes you photos?",
+  "facebook": "Tag the person who still has not sent the trip photos.",
+  "id": "fun-card-2",
+  "title": "\"Send me the pics.\"",
+  "sub": "Said in May. Still waiting.",
+  "sheet": null
+ },
+ {
+  "kind": "know",
+  "format": "video",
+  "topic": "qr",
+  "linkedin": "QR codes are older than many of the people scanning them.\n\nThey were made in Japan in 1994, and they cope with damage better than you would expect. A missing margin is another matter.\n\nWhat do you use them for?",
+  "facebook": "QR codes were born in 1994. Where did you last scan one?",
+  "id": "know-video-1",
+  "tag": "Test before you print.",
+  "scenes": [
+   {
+    "say": "QR codes came from Japan in 1994.",
+    "title": "Born in 1994.",
+    "show": "big",
+    "text": "1994"
+   },
+   {
+    "say": "Even a damaged one can often scan.",
+    "title": "Still scans.",
+    "show": "qr"
+   },
+   {
+    "say": "But it needs blank space around it.",
+    "title": "Give it a margin.",
+    "show": "qr"
+   },
+   {
+    "say": "Always test the print on a real phone.",
+    "title": "Test it.",
+    "show": "big",
+    "text": "Scan it"
+   }
+  ]
+ },
+ {
+  "kind": "fun",
+  "format": "video",
+  "topic": "chat",
+  "linkedin": "It starts with one file called final.\n\nBy evening there are four of them and nobody knows which one the client has.\n\nHow many finals is your record?",
+  "facebook": "How many finals is your record? Be honest.",
+  "id": "fun-video-1",
+  "tag": "We have all been there.",
+  "scenes": [
+   {
+    "say": "You save it as final.",
+    "title": "final.pdf",
+    "show": "doc",
+    "name": "final.pdf",
+    "text": "v1"
+   },
+   {
+    "say": "Then one tiny change.",
+    "title": "One tiny change.",
+    "show": "wrong"
+   },
+   {
+    "say": "Now you have a whole family of finals.",
+    "title": "The family grows.",
+    "show": "stack",
+    "items": [
+     "final.pdf",
+     "final2.pdf",
+     "final-real.pdf",
+     "final-last.pdf"
+    ]
+   },
+   {
+    "say": "Which one did you send? Nobody knows.",
+    "title": "Which one?",
+    "show": "big",
+    "text": "???"
+   }
+  ]
+ },
+ {
+  "kind": "fun",
+  "format": "video",
+  "topic": "chat",
+  "linkedin": "Please find attached. Four words with a very high failure rate.\n\nWhat was your most painful wrong attachment?",
+  "facebook": "What is the worst thing you ever attached by mistake?",
+  "id": "fun-video-2",
+  "tag": "Check before you send.",
+  "scenes": [
+   {
+    "say": "Please find attached.",
+    "title": "Find attached.",
+    "show": "big",
+    "text": "Attached"
+   },
+   {
+    "say": "Nothing is attached.",
+    "title": "Nothing there.",
+    "show": "big",
+    "text": "Oops"
+   },
+   {
+    "say": "You send it again, with a sorry.",
+    "title": "Sorry, here it is.",
+    "show": "doc",
+    "name": "report.pdf",
+    "text": "Draft"
+   },
+   {
+    "say": "It is the wrong file.",
+    "title": "Wrong one.",
+    "show": "wrong"
+   }
+  ]
  }
 ]
