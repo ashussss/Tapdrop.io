@@ -2,7 +2,7 @@
 // The event only says where to look. The current record is read back from Dodo, so events that
 // arrive late, twice or out of order still end in the right plan. Any error answers 500 and
 // Dodo sends the event again.
-import { dodo, fromPayment, fromSubscription } from '../_dodo.js';
+import { dodo, fromPayment, fromSubscription, stopRenewing } from '../_dodo.js';
 import { readPlan, writePlan } from '../_plans.js';
 
 export async function POST(request) {
@@ -43,12 +43,4 @@ async function save(uid, change) {
   const next = change(data);
   if (next) await writePlan(uid, next, version);
   return next || data;
-}
-
-// Moved from Pro to Lifetime: the old subscription must not charge again.
-async function stopRenewing(id) {
-  const sub = await dodo().subscriptions.retrieve(id);
-  if (['active', 'past_due', 'on_hold'].includes(sub.status) && !sub.cancel_at_next_billing_date) {
-    await dodo().subscriptions.update(id, { cancel_at_next_billing_date: true });
-  }
 }

@@ -43,13 +43,27 @@ export async function readPlan(uid) {
   return { data, version: d.updateTime };
 }
 
-/** Replaces the document. Fails if someone else changed it since `version` was read. */
-export async function writePlan(uid, data, version) {
+function planWrite(uid, data, version) {
   const fields = Object.fromEntries(Object.entries(data).filter(([, v]) => v != null)
     .map(([k, v]) => [k, typeof v === 'number' ? { integerValue: String(v) } : { stringValue: v }]));
-  const write = { update: { name: `${docs()}/plans/${uid}`, fields }, currentDocument: version ? { updateTime: version } : { exists: false } };
-  const r = await call(`${docs()}:commit`, { method: 'POST', body: JSON.stringify({ writes: [write] }) });
+  return { update: { name: `${docs()}/plans/${uid}`, fields }, currentDocument: version ? { updateTime: version } : { exists: false } };
+}
+const commit = (writes) => call(`${docs()}:commit`, { method: 'POST', body: JSON.stringify({ writes }) });
+
+/** Replaces the document. Fails if someone else changed it since `version` was read. */
+export async function writePlan(uid, data, version) {
+  const r = await commit([planWrite(uid, data, version)]);
   if (!r.ok) throw new Error(`Could not save the plan (${r.status})`);
+}
+
+/** Uses up a code and saves the plan in one step. False when the code was used before. */
+export async function redeemOnce(code, uid, data, version) {
+  const name = `${docs()}/redemptions/${code}`;
+  const used = { update: { name, fields: { uid: { stringValue: uid }, at: { integerValue: String(Date.now()) } } }, currentDocument: { exists: false } };
+  const r = await commit([used, planWrite(uid, data, version)]);
+  if (r.ok) return true;
+  if ((await call(name)).ok) return false;
+  throw new Error(`Could not redeem the code (${r.status})`);
 }
 
 export const isPaid = (d) => !!d && ['monthly', 'yearly', 'lifetime'].includes(d.plan) && !(d.until != null && d.until < Date.now());

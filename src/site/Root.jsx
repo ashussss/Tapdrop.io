@@ -4,6 +4,7 @@ import { usePath } from '../lib/router.jsx';
 import { Nav, Footer, CookieBanner } from './ui.jsx';
 import Home from './Home.jsx';
 import { Landing, Hub, Pricing, FaqPage, About, Contact, Developers, Legal, AuthPage, NotFound } from './Pages.jsx';
+import Redeem from './Redeem.jsx';
 import { SecretPage, SecretRead } from './Secret.jsx';
 import { BlogIndex, BlogPost, postFor } from './Blog.jsx';
 import { PAGES, LEGAL } from './content.js';
@@ -41,6 +42,7 @@ export function Routes({ pathname, query }) {
     case '/compare': return <Hub kind="compare" />;
     case '/secret': return <SecretPage />;
     case '/login': return <AuthPage mode="login" query={query} />;
+    case '/redeem': return <Redeem query={query} />;
     case '/signup': return <AuthPage mode="signup" query={query} />;
     case '/dashboard': return <Suspense fallback={null}><Dashboard query={query} /></Suspense>;
     default: return <NotFound />;
