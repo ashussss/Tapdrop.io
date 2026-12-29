@@ -1,4 +1,4 @@
-// The LinkedIn company Page goes through Buffer: Composio's LinkedIn app is not allowed to post as a Page.
+// Buffer posts the LinkedIn company Page (Composio's LinkedIn app is not allowed to) and any other channel connected there.
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const b64 = (s) => Buffer.from(s).toString('base64');
 const auth = () => ({ authorization: `Bearer ${process.env.BUFFER_API_KEY}` });
@@ -10,15 +10,16 @@ async function gql(query, variables) {
   return j.data;
 }
 
-export async function channel() {
-  const seen = [];
+// Facebook and the LinkedIn profile are posted directly, so they are left out here. TikTok is banned in India.
+const wanted = (c) => !['facebook', 'tiktok', 'startPage'].includes(c.service) && (c.service !== 'linkedin' || c.id === process.env.BUFFER_CHANNEL_ID || /tap ?drop/i.test(`${c.name} ${c.displayName}`));
+
+export async function channels() {
+  const all = [];
   for (const org of (await gql('query { account { organizations { id } } }')).account.organizations) {
-    const { channels } = await gql('query($input: ChannelsInput!) { channels(input: $input) { id name displayName service type } }', { input: { organizationId: org.id } });
-    const c = channels.find((x) => x.service === 'linkedin' && (x.id === process.env.BUFFER_CHANNEL_ID || /tap ?drop/i.test(`${x.name} ${x.displayName}`)));
-    if (c) return { id: c.id, name: c.displayName || c.name, organizationId: org.id };
-    seen.push(...channels.map((x) => `${x.service} ${x.displayName || x.name}`));
+    const d = await gql('query($input: ChannelsInput!) { channels(input: $input) { id name displayName service } }', { input: { organizationId: org.id } });
+    all.push(...d.channels.filter(wanted).map((c) => ({ id: c.id, service: c.service, name: c.displayName || c.name, organizationId: org.id })));
   }
-  throw new Error(`Buffer has no TapDrop LinkedIn page (it has: ${seen.join(', ') || 'no channels'})`);
+  return all;
 }
 
 async function upload(buf, filename, organizationId) {
@@ -28,12 +29,39 @@ async function upload(buf, filename, organizationId) {
   return j.id;
 }
 
-export async function page(text, media) {
-  const c = await channel();
+const linkIn = (text) => text.match(/https:\/\/tapdrop\.me[^\s]*/)?.[0] || 'https://tapdrop.me';
+
+export async function boardOf(c) {
+  const d = await gql('query($input: ChannelInput!) { channel(input: $input) { metadata { ... on PinterestMetadata { boards { name serviceId } } } } }', { input: { id: c.id } });
+  const boards = d.channel.metadata?.boards || [];
+  const board = boards.find((b) => /^tap ?drop$/i.test(b.name));
+  if (!board) throw new Error(`no TapDrop board on this Pinterest channel (it has: ${boards.map((b) => b.name).join(', ') || 'none'})`);
+  return board.serviceId;
+}
+
+// What one network gets: its caption, its pictures or video, and the extra fields it asks for.
+export async function compose(c, post, media, board = boardOf) {
+  const title = String(post.tag || post.title).slice(0, 100), link = linkIn(post.facebook);
+  const short = ['twitter', 'bluesky'].includes(c.service) ? `${title.slice(0, 200)}\n\n${link}` : null;
+  const text = c.service === 'linkedin' ? post.linkedin : short || post.facebook.slice(0, 500);
+  const most = { linkedin: 20, instagram: 10, twitter: 4, bluesky: 4, mastodon: 4, threads: 10 }[c.service] || 1;
+  let metadata;
+  if (c.service === 'pinterest') metadata = { pinterest: { boardServiceId: await board(c), title, url: link } };
+  if (c.service === 'instagram') metadata = { instagram: { type: media.mp4 ? 'reel' : 'post', shouldShareToFeed: true } };
+  if (c.service === 'youtube') {
+    if (!media.mp4) return null;
+    metadata = { youtube: { title, categoryId: '28' } };
+  }
+  return { text, metadata, pictures: media.mp4 ? [] : media.linkedin.slice(0, most) };
+}
+
+export async function send(c, post, media) {
+  const out = await compose(c, post, media);
+  if (!out) return;
   const assets = media.mp4
     ? [{ video: { id: await upload(media.mp4, 'tapdrop.mp4', c.organizationId) } }]
-    : await Promise.all(media.linkedin.map(async (b, i) => ({ image: { id: await upload(b, `tapdrop-${i + 1}.png`, c.organizationId) } })));
-  const input = { channelId: c.id, text, schedulingType: 'automatic', mode: 'shareNow', assets };
+    : await Promise.all(out.pictures.map(async (b, i) => ({ image: { id: await upload(b, `tapdrop-${i + 1}.png`, c.organizationId) } })));
+  const input = { channelId: c.id, text: out.text, schedulingType: 'automatic', mode: 'shareNow', assets, ...(out.metadata && { metadata: out.metadata }) };
   for (let i = 0; ; i++) {
     const { createPost: r } = await gql('mutation($input: CreatePostInput!) { createPost(input: $input) { __typename ... on PostActionSuccess { post { id } } ... on MutationError { message } } }', { input });
     if (r.post) return r.post;

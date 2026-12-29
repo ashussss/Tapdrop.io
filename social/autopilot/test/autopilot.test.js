@@ -5,6 +5,7 @@ import { check } from '../lib/check.js';
 import { BANK, write, prompt } from '../lib/write.js';
 import { timeline } from '../lib/audio.js';
 import { run } from '../lib/run.js';
+import { compose } from '../lib/buffer.js';
 
 const now = Date.parse('2026-12-29T04:10:00Z');
 const item = (title, o = {}) => ({ title, url: `https://example.com/${title.length}`, source: 'Hacker News', at: now - 864e5, votes: 10, ...o });
@@ -63,4 +64,12 @@ test('trends: other people\'s launches are not trends', () => {
   for (const t of ['Show HN: Temp Transfer file sharing', 'Fsend \u2013 Computer-to-computer file transfer']) assert.equal(rank([item(t)], now).length, 0, t);
   assert.equal(rank([item('A file transfer tool', { url: 'https://github.com/a/b' })], now).length, 0);
   assert.equal(rank([item('Gmail: attachments get bigger', { source: 'The Verge' })], now).length, 1);
+});
+test('buffer: each network gets its own caption and fields', async () => {
+  const post = { ...good, title: 'T' }, pics = { linkedin: [1, 2, 3, 4, 5, 6] };
+  assert.equal((await compose({ service: 'linkedin' }, post, pics)).pictures.length, 6);
+  assert.deepEqual((await compose({ service: 'pinterest' }, post, pics, async () => '9')).metadata.pinterest, { boardServiceId: '9', title: 'T', url: 'https://tapdrop.me/large-file-transfer' });
+  assert.equal((await compose({ service: 'instagram' }, post, { mp4: 1 })).metadata.instagram.type, 'reel');
+  assert.ok((await compose({ service: 'twitter' }, post, pics)).text.length <= 280);
+  assert.equal(await compose({ service: 'youtube' }, post, pics), null);
 });

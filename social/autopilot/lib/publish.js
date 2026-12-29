@@ -95,7 +95,7 @@ export async function linkedin(s, text, media, title, author = LINKEDIN_ORG) {
   return (await s.linkedin('POST', 'posts', { author, commentary: text, visibility: 'PUBLIC', distribution: { feedDistribution: 'MAIN_FEED', targetEntities: [], thirdPartyDistributionChannels: [] }, content: { media: { title, id: value.video } }, lifecycleState: 'PUBLISHED', isReshareDisabledByAuthor: false })).headers;
 }
 
-export { page as bufferPage } from './buffer.js';
+export { channels as bufferChannels, send as bufferSend } from './buffer.js';
 
 // The TapDrop board on whoever signed in to Pinterest.
 export async function boardId(s) {
