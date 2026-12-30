@@ -2,7 +2,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/tapdrop-vs-:rival(wetransfer|google-drive|dropbox|linkinseconds|docsend|onedrive|box|icloud|swisstransfer|transfernow|smash|catbox|imgur|streamable|tiiny-host|pixieset|google-photos|privnote)", "destination": "/:rival-alternative", "permanent": true }
+    { "source": "/tapdrop-vs-:rival(wetransfer|google-drive|dropbox|linkinseconds|docsend|onedrive|box|icloud|swisstransfer|transfernow|smash|catbox|imgur|streamable|tiiny-host|pixieset|google-photos|privnote|sendanywhere|filemail|jumpshare|pcloud-transfer|hightail|mediafire|mega|terabox|wormhole|transferxl)", "destination": "/:rival-alternative", "permanent": true }
   ],
   "rewrites": [
     { "source": "/d/:slug*", "destination": "/app" },
