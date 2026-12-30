@@ -5,6 +5,7 @@
     { "source": "/d/:slug*", "destination": "/app" },
     { "source": "/request/:id*", "destination": "/app" },
     { "source": "/u/:name", "destination": "/app" },
+    { "source": "/ref/:code", "destination": "/app" },
     { "source": "/dashboard", "destination": "/app" },
     { "source": "/studio", "destination": "/app" },
     { "source": "/secret/:id+", "destination": "/app" }
@@ -12,6 +13,7 @@
   "headers": [
     { "source": "/d/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     { "source": "/request/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/ref/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     { "source": "/secret/(.+)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" }] },
     { "source": "/u/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     { "source": "/app", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },

@@ -6,8 +6,19 @@ import { useAuth } from '../lib/auth.jsx';
 import { savedPayment } from '../lib/paid.js';
 import { LogoMark, fmtBytes } from './ui.jsx';
 import Paywall, { Dispute } from './Paywall.jsx';
+import PoweredBy from './PoweredBy.jsx';
 
+// Every state of a shared link (file, password, countdown, paywall) gets the same footer.
 export default function Viewer({ slug }) {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <main className="flex-1"><Opened slug={slug} /></main>
+      <PoweredBy slug={slug} />
+    </div>
+  );
+}
+
+function Opened({ slug }) {
   const [state, setState] = useState({ status: 'loading' });
   const [pw, setPw] = useState('');
   const [err, setErr] = useState('');
@@ -80,11 +91,6 @@ export default function Viewer({ slug }) {
         {drop.files.map((f, i) => <FileView key={i} f={f} album={album} />)}
       </div>
       {drop.isPaid && <Dispute drop={drop} className="mt-6" />}
-      <div className="mt-12 text-center">
-        <Link to="/" className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm text-zinc-300 hover:border-lime">
-          <LogoMark size={18} />Shared with Tapdrop · send your own file free
-        </Link>
-      </div>
     </div>
   );
 }
@@ -170,11 +176,6 @@ function LimitedDrop({ drop }) {
       )}
       {drop.isPaid && <Dispute drop={drop} className="mt-4" />}
 
-      <div className="mt-12">
-        <Link to="/" className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm text-zinc-300 hover:border-lime">
-          <LogoMark size={18} />Shared with Tapdrop · send your own file free
-        </Link>
-      </div>
     </div>
   );
 }
@@ -267,11 +268,6 @@ function Countdown({ drop, onOpen }) {
       ) : (
         <p className="mt-8 inline-flex items-center gap-2 text-zinc-300"><Loader2 size={16} className="animate-spin text-lime" />It's time! Opening your file…</p>
       )}
-      <div className="mt-12">
-        <Link to="/" className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm text-zinc-300 hover:border-lime">
-          <LogoMark size={18} />Shared with Tapdrop · send your own file free
-        </Link>
-      </div>
     </div>
   );
 }

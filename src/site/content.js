@@ -26,7 +26,7 @@ export const FACTS = [
   'Someone opening a Tapdrop link never sees the sender\'s name or email address, and is never asked to request access or sign in.',
   'Accepted: PDF, images, video, audio, Office files, CSV, JSON, code, HTML and ZIP. Most of them display straight in the browser.',
   'The Free plan is $0 with no card: 1 GB of space and files up to 100 MB each.',
-  'Pro is $4 a month or $29 a year; Lifetime is $49 paid once. Paid plans hold 10 GB.',
+  'Pro is $4 a month or $29 a year; Lifetime is $49 paid once. Paid plans hold 10 GB and remove the small "Powered by TapDrop" line from shared links.',
   'Passwords, end dates, open caps, QR codes, open counts and custom link names are on every plan, Free included.',
   'Photos and videos are stored and served as the original file, never recompressed.',
   'Several photos can live behind a single gallery URL, and a voice note can be recorded in the browser and sent as a link.',
@@ -184,6 +184,7 @@ export const howFor = (p) => (p.kind === 'compare' ? null : p.how || defaultHow(
 
 export const PRICING_FAQ = HOME_FAQ.filter((f) => /cost|die|private|free/i.test(f.q)).concat([
   { q: 'If I stop paying, do my links break?', a: 'No. Links you already sent keep working. New uploads just have to fit inside the Free 1 GB.' },
+  { q: 'Can I remove "Powered by TapDrop" from my links?', a: 'Yes, on any paid plan. It goes away on links you already sent too, usually within a few minutes. If the plan ends, it comes back.' },
   { q: 'How do I stop Pro?', a: 'Turn it off from your account. Pro stays on until the end of the period you paid for.' },
   { q: 'What if Pro is not for me?', a: 'Write to us within 14 days of your first payment and we refund all of it.' }
 ]);
@@ -201,6 +202,7 @@ export const LEGAL = {
   '/privacy': { title: 'Privacy Policy', body: [
     ['What we collect', 'Your email address when you sign up, the files you upload, link settings, and basic open counts (number and time of opens). We do not sell personal data.'],
     ['Payments', 'Card and other payment details are entered on the Dodo Payments checkout and are not seen or stored by Tapdrop. We pass Dodo your email address and keep its customer and subscription reference with your account.'],
+    ['Invites', 'If you join from a friend\'s invite link, we keep a note of which account invited yours, so both of you get the free days. Your friend sees how many people joined, not who.'],
     ['How we use it', 'To store and deliver your files, to show you analytics for your own links, to keep the service secure and to contact you about your account.'],
     ['Newsletter', 'If you ask for updates by email, we keep your address with Brevo, the service that sends our emails, and use it only for that. Every newsletter has an unsubscribe link.'],
     ['Website analytics', 'If you allow it in the cookie banner, Google Analytics tells us which public pages are visited, roughly where visitors are and what device they use. It does not see your files or the addresses of your links.'],
@@ -210,7 +212,7 @@ export const LEGAL = {
     ['Your rights', `You can export or delete your data at any time. Write to ${SUPPORT_EMAIL}.`]
   ] },
   '/cookies': { title: 'Cookie Policy', body: [
-    ['Essential storage', 'We use browser storage to keep you signed in, remember your cookie choice and keep links you created as a guest.'],
+    ['Essential storage', 'We use browser storage to keep you signed in, remember your cookie choice and keep links you created as a guest. If you open a friend\'s invite link, we remember its code until you make an account.'],
     ['Analytics', 'If you choose "Allow all" in the cookie banner, we use Google Analytics to count visits to our public pages. It sets cookies whose names start with _ga. It stays off if you choose "Essential only", and it never runs on file, request or secret links.'],
     ['Changing your choice', 'Use the Cookie settings link in the footer to change your choice at any time.']
   ] },
