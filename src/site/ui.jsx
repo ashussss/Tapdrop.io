@@ -122,6 +122,7 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-4 pb-10 flex flex-wrap items-center gap-4">
         <a href="https://fazier.com/launches/tapdrop.me" target="_blank" rel="noopener"><img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=light" width="120" alt="Fazier badge" /></a>
         <a href="https://fazier.com/launches/tapdrop.me" target="_blank" rel="noopener"><img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=featured&theme=light" width="250" alt="Fazier badge" /></a>
+        <a href="https://www.gappsy.com/tools/tapdrop/?utm_source=gappsy_badge&utm_medium=referral&utm_campaign=listed" target="_blank" rel="noopener" title="See TapDrop on Gappsy"><img src="https://www.gappsy.com/badges/gappsy-find-us-dark.svg" alt="See TapDrop on Gappsy" width={136} height={52} style={{ display: 'inline-block', width: '136px', height: '52px', border: '0' }} /></a>
       </div>
       <div className="border-t border-line">
         <div className="mx-auto max-w-6xl px-4 py-5 flex flex-wrap gap-4 justify-between text-xs text-zinc-500">
