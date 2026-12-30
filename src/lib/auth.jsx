@@ -36,6 +36,7 @@ export function AuthProvider({ children }) {
   const value = {
     user, ready, plan, refreshPlan,
     isPro: plan !== 'free',
+    isPaid: plan !== 'free' && plan !== 'trial',
     google: async () => {
       const p = new GoogleAuthProvider();
       p.setCustomParameters({ prompt: 'select_account' });

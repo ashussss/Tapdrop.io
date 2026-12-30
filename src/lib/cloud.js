@@ -39,11 +39,12 @@ export const db = () => {
   return _db;
 };
 
-/** 'free', or this account's paid plan (written by api/pay/webhook.js, or by hand; see pay.js). */
+/** 'free', this account's paid plan (written by api/pay/webhook.js, or by hand; see pay.js), or 'trial': free Pro days from an invite. */
 export async function getPlan(uid) {
   try {
     const d = (await getDoc(doc(db(), 'plans', uid))).data();
-    return d && ['monthly', 'yearly', 'lifetime'].includes(d.plan) && !(d.until != null && d.until < Date.now()) ? d.plan : 'free';
+    if (d && ['monthly', 'yearly', 'lifetime'].includes(d.plan) && !(d.until != null && d.until < Date.now())) return d.plan;
+    return d?.bonusUntil > Date.now() ? 'trial' : 'free';
   } catch { return 'free'; }
 }
 
