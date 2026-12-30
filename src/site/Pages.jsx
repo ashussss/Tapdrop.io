@@ -6,6 +6,7 @@ import { HowItWorks } from './Home.jsx';
 import { Section, Faq, PricingCards, FinalCta, Qr, nextAfter } from './ui.jsx';
 import RelatedLinks from './RelatedLinks.jsx';
 import { COMPARE, CHECKED } from './compare.js';
+import { TOOL_GROUPS } from './programmatic/index.js';
 import { Link, navigate } from '../lib/router.jsx';
 import { useAuth, authError } from '../lib/auth.jsx';
 import {
@@ -14,7 +15,7 @@ import {
 
 // ---------- Landing template (tools, use cases, compare, hosting) ----------
 export function Landing({ page }) {
-  const siblings = PAGES.filter((p) => p.kind === page.kind || (page.kind === 'hosting' && p.kind === 'tool'));
+  const siblings = PAGES.filter((p) => hubFor(p.kind) === hubFor(page.kind) && p.group === page.group);
   const related = nextAfter(siblings, siblings.findIndex((p) => p.path === page.path), 6);
   const how = howFor(page);
   return (
@@ -32,14 +33,14 @@ export function Landing({ page }) {
               {page.points.map((p) => <li key={p} className="flex gap-2 text-zinc-200"><Check className="text-lime shrink-0" size={20} />{p}</li>)}
             </ul>
           </div>
-          {page.zipTool ? <ZipStudio /> : page.qrTool ? <QrTool /> : <UploadWidget initialTab={page.tab || 'upload'} accept={page.accept} compact />}
+          {page.zipTool ? <ZipStudio /> : page.qrTool ? <QrTool /> : page.cta ? <CtaCard {...page.cta} /> : <UploadWidget initialTab={page.tab || 'upload'} accept={page.accept} compact />}
         </div>
       </section>
 
       {/* Quick answer block for answer engines */}
       <Section className="!py-10">
         <div className="rounded-3xl border border-line bg-surface p-7 md:p-9">
-          <p className="text-xs uppercase tracking-[0.2em] text-lime">Short version · checked {UPDATED}</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-lime">Short version · checked {page.updated || UPDATED}</p>
           <h2 className="mt-3 font-display text-2xl font-bold text-white">{questionFor(page)}</h2>
           <p className="mt-3 text-lg text-zinc-300 leading-relaxed">{page.answer}</p>
         </div>
@@ -57,12 +58,14 @@ export function Landing({ page }) {
         </Section>
       )}
 
-      {page.kind === 'compare' && <CompareTable rival={page.rival} data={COMPARE[page.path]} />}
+      {page.kind === 'compare' && <CompareTable rival={page.rival} rivals={page.rivals} data={COMPARE[page.path]} />}
+      {page.table && <DataTable {...page.table} />}
+      {page.tips && <Tips {...page.tips} />}
 
       {how ? <HowItWorks title={howTitle(page)} steps={how} /> : <HowItWorks />}
       {page.zipTool && <ZipCompare />}
 
-      <Section eyebrow="Free plan too" title="The other switches">
+      {!page.own && <Section eyebrow="Free plan too" title="The other switches">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {CONTROLS.map((c) => (
             <div key={c.id} className="rounded-2xl border border-line bg-surface p-5">
@@ -71,7 +74,7 @@ export function Landing({ page }) {
             </div>
           ))}
         </div>
-      </Section>
+      </Section>}
 
       <Section eyebrow="Pricing" title="Pay for space, not for features"><PricingCards compact /></Section>
       <Faq items={pageFaq(page)} title={`${page.nav}: questions and answers`} />
@@ -130,20 +133,63 @@ function ZipCompare() {
 const hubFor = (k) => (k === 'usecase' ? '/use-cases' : k === 'compare' ? '/compare' : '/tools');
 const hubName = (k) => (k === 'usecase' ? 'Use cases' : k === 'compare' ? 'Compare' : 'Tools');
 
-function CompareTable({ rival, data }) {
-  const cell = (v) => (v === true ? <><Check className="text-lime mx-auto" size={18} aria-hidden="true" /><span className="sr-only">Yes</span></> : v === false ? <><Minus className="text-zinc-600 mx-auto" size={18} aria-hidden="true" /><span className="sr-only">No</span></> : v);
+const yesNo = (v, pos = 'mx-auto') => (v === true ? <><Check className={`text-lime ${pos}`} size={18} aria-hidden="true" /><span className="sr-only">Yes</span></> : v === false ? <><Minus className={`text-zinc-600 ${pos}`} size={18} aria-hidden="true" /><span className="sr-only">No</span></> : v);
+const SourceLinks = ({ list }) => list.map(([l, h], i) => <React.Fragment key={h}>{i > 0 && (i === list.length - 1 ? ' and ' : ', ')}<a href={h} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">{l}</a></React.Fragment>);
+
+// The page's own numbers: size limits, print sizes, formats. First column is the row label.
+function DataTable({ title, head, rows, note, sources }) {
   return (
-    <Section eyebrow="Side by side" title={`Tapdrop vs ${rival}`}>
+    <Section eyebrow="Good to know" title={title} className="!py-12">
       <div className="overflow-x-auto rounded-3xl border border-line">
         <table className="w-full text-sm">
-          <thead className="bg-surface text-zinc-300"><tr><th scope="col" className="text-left p-4">Feature</th><th scope="col" className="p-4 text-lime">Tapdrop</th><th scope="col" className="p-4">{rival}</th></tr></thead>
-          <tbody>{data.rows.map(([f, a, b]) => <tr key={f} className="border-t border-line"><th scope="row" className="p-4 text-left font-normal text-zinc-200">{f}</th><td className="p-4 text-center text-zinc-200">{cell(a)}</td><td className="p-4 text-center text-zinc-400">{cell(b)}</td></tr>)}</tbody>
+          <thead className="bg-surface text-zinc-300"><tr>{head.map((h) => <th key={h} scope="col" className="p-4 text-left">{h}</th>)}</tr></thead>
+          <tbody>{rows.map(([first, ...rest]) => <tr key={first} className="border-t border-line"><th scope="row" className="p-4 text-left font-semibold text-white">{first}</th>{rest.map((v, i) => <td key={i} className="p-4 text-zinc-300">{yesNo(v, '')}</td>)}</tr>)}</tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs text-zinc-500">Checked {CHECKED}. {rival} details from {data.sources.map(([l, h], i) => <React.Fragment key={h}>{i > 0 && ' and '}<a href={h} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">{l}</a></React.Fragment>)}. Plans change, so check before you decide.</p>
-      <div className="mt-8 grid gap-4 md:grid-cols-2">
-        <div className="rounded-3xl border border-lime/40 bg-lime/[.04] p-6"><h3 className="font-display text-xl font-bold text-white">Choose Tapdrop if</h3><p className="mt-2 text-zinc-300">{data.pickUs}</p></div>
-        <div className="rounded-3xl border border-line bg-surface p-6"><h3 className="font-display text-xl font-bold text-white">Choose {rival} if</h3><p className="mt-2 text-zinc-300">{data.pickThem}</p></div>
+      {(note || sources) && <p className="mt-3 text-sm text-zinc-500">{note}{note && sources && ' '}{sources && <>Checked {CHECKED}. Sources: <SourceLinks list={sources} />.</>}</p>}
+    </Section>
+  );
+}
+
+function Tips({ title, items }) {
+  return (
+    <Section eyebrow="Tips" title={title} className="!py-12">
+      <dl className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
+        {items.map(([t, d]) => <div key={t} className="border-t border-line pt-4"><dt className="font-semibold text-white">{t}</dt><dd className="mt-1 text-zinc-400">{d}</dd></div>)}
+      </dl>
+    </Section>
+  );
+}
+
+// Shown in place of the upload box when the job starts somewhere else.
+function CtaCard({ title, text, label, to }) {
+  return (
+    <div className="rounded-[28px] border border-line bg-surface p-8 text-center">
+      <p className="font-display text-2xl font-bold text-white">{title}</p>
+      <p className="mt-3 text-zinc-400">{text}</p>
+      <Link to={to} className="btn-lime mt-6 px-6 py-3">{label}<ArrowRight size={16} /></Link>
+    </div>
+  );
+}
+
+// Tapdrop vs one rival, or (rivals) two other services side by side with Tapdrop last.
+function CompareTable({ rival, rivals, data }) {
+  const heads = data.heads || ['Tapdrop', rival];
+  const us = heads.findIndex((h) => h.startsWith('Tapdrop'));
+  const picks = data.picks || [['Tapdrop', data.pickUs], [rival, data.pickThem]];
+  return (
+    <Section eyebrow="Side by side" title={rivals ? `${rivals.join(' vs ')} vs Tapdrop` : `Tapdrop vs ${rival}`}>
+      <div className="overflow-x-auto rounded-3xl border border-line">
+        <table className="w-full text-sm">
+          <thead className="bg-surface text-zinc-300"><tr><th scope="col" className="text-left p-4">Feature</th>{heads.map((h, i) => <th key={h} scope="col" className={`p-4 ${i === us ? 'text-lime' : ''}`}>{h}</th>)}</tr></thead>
+          <tbody>{data.rows.map(([f, ...cells]) => <tr key={f} className="border-t border-line"><th scope="row" className="p-4 text-left font-normal text-zinc-200">{f}</th>{cells.map((v, i) => <td key={i} className={`p-4 text-center ${i === us ? 'text-zinc-200' : 'text-zinc-400'}`}>{yesNo(v)}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      <p className="mt-3 text-xs text-zinc-500">Checked {CHECKED}. {rivals ? rivals.join(' and ') : rival} details from <SourceLinks list={data.sources} />. Plans change, so check before you decide.</p>
+      <div className={`mt-8 grid gap-4 ${picks.length > 2 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
+        {picks.map(([name, why]) => (
+          <div key={name} className={`rounded-3xl border p-6 ${name === 'Tapdrop' ? 'border-lime/40 bg-lime/[.04]' : 'border-line bg-surface'}`}><h3 className="font-display text-xl font-bold text-white">Choose {name} if</h3><p className="mt-2 text-zinc-300">{why}</p></div>
+        ))}
       </div>
     </Section>
   );
@@ -164,21 +210,27 @@ function QrTool() {
 // ---------- Hubs ----------
 export function Hub({ kind }) {
   const list = kind === 'usecase' ? USE_CASE_PAGES : kind === 'compare' ? COMPARE_PAGES : TOOL_PAGES;
+  const groups = kind === 'tool' ? TOOL_GROUPS : [['', '']];
   const title = kind === 'usecase' ? 'Files that change after you send them' : kind === 'compare' ? 'Where Tapdrop is different' : 'Every file type, fixable after sending';
   return (
     <>
       <Section>
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-lime mb-3">{hubName(kind)}</p>
         <h1 className="mb-10 max-w-3xl font-display text-4xl md:text-6xl font-extrabold tracking-tight text-white">{title}</h1>
+        {groups.map(([id, heading]) => (
+        <div key={id} className="mb-14">
+        {heading && <h2 id={id} className="mb-5 scroll-mt-24 font-display text-2xl md:text-3xl font-bold text-white">{heading}</h2>}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {list.map((p) => (
+          {list.filter((p) => !id || p.group === id).map((p) => (
             <Link key={p.path} to={p.path} className="group rounded-3xl border border-line bg-surface p-6 hover:border-lime">
-              <h2 className="font-display text-xl font-bold text-white">{p.h1}</h2>
+              {heading ? <h3 className="font-display text-xl font-bold text-white">{p.h1}</h3> : <h2 className="font-display text-xl font-bold text-white">{p.h1}</h2>}
               <p className="mt-2 text-sm text-zinc-400">{p.sub}</p>
               <span className="mt-4 inline-flex items-center gap-1 text-sm text-lime">Open <ArrowRight size={14} /></span>
             </Link>
           ))}
         </div>
+        </div>
+        ))}
       </Section>
       <FinalCta />
     </>

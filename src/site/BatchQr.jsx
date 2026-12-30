@@ -79,7 +79,7 @@ export default function BatchQr() {
   }
 
   return (
-    <Section eyebrow="Batch QR generator" title="Many files in, one QR code each" sub="Drop up to 50 files. Every file gets its own link and QR code, and you download all the codes as one ZIP." className="!max-w-3xl">
+    <Section as="h1" eyebrow="Batch QR generator" title="Many files in, one QR code each" sub="Drop up to 50 files. Every file gets its own link and QR code, and you download all the codes as one ZIP." className="!max-w-3xl">
       <label
         onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
         onDragLeave={() => setDrag(false)}

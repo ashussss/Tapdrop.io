@@ -13,6 +13,8 @@ import { PAGES, LEGAL } from './content.js';
 import { FeaturePage, FeaturesHub } from './features/FeaturePage.jsx';
 import { featureFor } from './features/data.js';
 import { applyHead } from './seo.js';
+import LangPage from './lang/LangPage.jsx';
+import { langPage } from './lang/index.js';
 import { trackPage } from '../lib/analytics.js';
 
 // App screens are not prerendered, so public pages don't have to download them.
@@ -26,6 +28,8 @@ export function Routes({ pathname, query }) {
   if (pathname === '/') return <Home />;
   const page = PAGES.find((p) => p.path === pathname);
   if (page) return <Landing key={pathname} page={page} />;
+  const local = langPage(pathname);
+  if (local) return <LangPage key={pathname} page={local} />;
   const feature = featureFor(pathname);
   if (feature) return <FeaturePage key={pathname} feature={feature} />;
   if (LEGAL[pathname]) return <Legal path={pathname} />;

@@ -25,6 +25,9 @@ function page(path, html, head) {
     .replace(/(<meta name="twitter:description" content=")[^"]*/, `$1${esc(head.desc)}`)
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
     .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`);
+  out = out.replace('<html lang="en">', `<html lang="${head.lang || 'en'}">`)
+    .replace(/(<meta property="og:locale" content=")[^"]*/, `$1${head.locale || 'en_US'}`);
+  if (head.alternates?.length) out = out.replace('</head>', `${head.alternates.map(([l, h]) => `    <link rel="alternate" hreflang="${l}" href="${h}" />`).join('\n')}\n  </head>`);
   if (head.image) out = out.replace(/(<meta property="og:image" content=")[^"]*/, `$1${head.image}`).replace(/(<meta name="twitter:image" content=")[^"]*/, `$1${head.image}`).replace(/(<meta property="og:image:alt" content=")[^"]*/, `$1${esc(head.title)}`);
   if (head.type) out = out.replace(/(<meta property="og:type" content=")[^"]*/, `$1${head.type}`);
   if (head.published) out = out.replace('</head>', `    <meta property="article:published_time" content="${head.published}" />\n    <meta property="article:modified_time" content="${head.modified}" />\n    <meta property="article:author" content="${SITE_URL}/about" />\n  </head>`);
@@ -53,7 +56,8 @@ console.log(`prerendered ${ALL_PATHS.length} routes`);
 const indexable = ALL_PATHS.filter((p) => !headFor(p).noindex);
 const prio = (p) => (p === '/' ? '1.0' : ['/pricing', '/faq', '/features', '/blog'].includes(p) ? '0.9' : LEGAL[p] ? '0.3' : p.startsWith('/blog/') ? '0.7' : '0.8');
 const postBy = Object.fromEntries(POSTS.map((p) => [p.path, p]));
-const lastmod = (p) => (postBy[p] ? postBy[p].updated : p === '/blog' && POSTS[0] ? POSTS[0].date : UPDATED);
+const pageBy = Object.fromEntries(PAGES.map((p) => [p.path, p]));
+const lastmod = (p) => (/^\/(hi|es|pt|fr)(\/|$)/.test(p) ? headFor(p).ld.find((x) => x.dateModified).dateModified : pageBy[p]?.updated ? pageBy[p].updated : postBy[p] ? postBy[p].updated : p === '/blog' && POSTS[0] ? POSTS[0].date : UPDATED);
 const xmlEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 writeFileSync(resolve(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
@@ -171,8 +175,14 @@ ${POSTS.map((p) => `- [${p.title}](${SITE_URL}${p.path}): ${p.description}`).joi
 const qa = (list) => list.map((f) => `### ${f.q}\n${f.a}`).join('\n\n');
 const steps = (list) => list.map((s, i) => `${i + 1}. ${s.t}: ${s.d}`).join('\n');
 const say = (v) => (v === true ? 'Yes' : v === false ? 'No' : v);
+const grid = (head, rows) => [head, head.map(() => '---'), ...rows.map((r) => r.map(say))].map((r) => `| ${r.join(' | ')} |`).join('\n');
+const extras = (p) => [
+  p.table && `### ${p.table.title}\n${grid(p.table.head, p.table.rows)}${p.table.note ? `\n\n${p.table.note}` : ''}`,
+  p.tips && `### ${p.tips.title}\n${p.tips.items.map(([t, d]) => `- ${t}: ${d}`).join('\n')}`
+].filter(Boolean).join('\n\n');
 const table = (p) => {
   const c = COMPARE[p.path];
+  if (c.heads) return `Checked ${CHECKED}. Sources: ${c.sources.map(([l, h]) => `[${l}](${h})`).join(', ')}.\n\n${grid(['Feature', ...c.heads], c.rows)}\n\n${c.picks.map(([n, why]) => `- Choose ${n} if ${why}`).join('\n')}`;
   return `Checked ${CHECKED}. Sources: ${c.sources.map(([l, h]) => `[${l}](${h})`).join(', ')}.
 
 | Feature | Tapdrop | ${p.rival} |
@@ -232,7 +242,7 @@ URL: ${SITE_URL}${p.path}
 ${p.sub}
 
 ### ${questionFor(p)}
-${p.answer}`, howFor(p) && steps(howFor(p)), p.kind === 'compare' && table(p), ownFaq(p).length && qa(ownFaq(p))].filter(Boolean).join('\n\n')).join('\n\n')}
+${p.answer}`, howFor(p) && steps(howFor(p)), p.kind === 'compare' && table(p), extras(p), ownFaq(p).length && qa(ownFaq(p))].filter(Boolean).join('\n\n')).join('\n\n')}
 
 # Blog: quick answers
 

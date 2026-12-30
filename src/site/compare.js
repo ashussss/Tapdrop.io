@@ -1,5 +1,7 @@
 // Comparison tables. Only list what the source pages say, and re-check them
 // before changing CHECKED. true = yes, false = no, text = shown as written.
+import { RIVALS } from './programmatic/rivals.js';
+
 export const CHECKED = 'December 2026';
 
 const OURS = {
@@ -10,6 +12,7 @@ const OURS = {
 const row = (key, theirs) => [...OURS[key], theirs];
 
 export const COMPARE = {
+  ...Object.fromEntries(RIVALS.map((p) => [p.path, p.compare])),
   '/wetransfer-alternative': {
     rows: [
       row('life', '3 days'),

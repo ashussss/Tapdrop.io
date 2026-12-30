@@ -1,6 +1,9 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/tapdrop-vs-:rival(wetransfer|google-drive|dropbox|linkinseconds|docsend|onedrive|box|icloud|swisstransfer|transfernow|smash|catbox|imgur|streamable|tiiny-host|pixieset|google-photos|privnote)", "destination": "/:rival-alternative", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/d/:slug*", "destination": "/app" },
     { "source": "/request/:id*", "destination": "/app" },
