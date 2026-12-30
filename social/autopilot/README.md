@@ -45,9 +45,11 @@ Content mix: each day one post teaches, one is for fun and one is about Tapdrop;
 
 ## YouTube Shorts
 
-`/api/shorts` puts one Short a day on @tapdropme, at 5:30 to 6:30 PM IST (`lib/youtube.js`). It first uses the 17 ready videos in `shorts/`, in the order of `data/shorts.json`, which holds their titles, descriptions and tags. After that it writes and renders a new tall video each day, in the same know, fun, promo mix. The channel's own uploads are the memory, so don't rename a ready Short on YouTube or it will be posted again.
+`/api/shorts` puts one Short a day on @tapdropme, at 2:30 to 3:30 PM IST (`lib/youtube.js`), with three more tries until 7:30 PM; a try does nothing once a video went up in the last 12 hours. It first uses the 17 ready videos in `shorts/`, in the order of `data/shorts.json`, which holds their titles, descriptions and tags. After that it writes and renders a new tall video each day, in the same know, fun, promo mix. The channel's own uploads are the memory, so don't rename a ready Short on YouTube or it will be posted again.
 
-Connect YouTube once on `/api/connect` and pick the TapDrop channel; any other channel is refused (`YOUTUBE_HANDLE` changes which). `/api/shorts?key=SETUP_KEY` shows what is next, `&live=1` posts it now. If the result says `privacy: private`, YouTube has locked uploads from Composio's Google app: use your own Google Cloud OAuth app in Composio, or switch to another route.
+Two routes. If a YouTube channel is connected in either Buffer account, Buffer posts it (free plan: one Short every 24 hours). If not, Composio does, with YouTube connected on `/api/connect`; there any channel but TapDrop is refused. Composio's YouTube app shares one daily quota among all its users, and on 30 Dec 2026 it was used up by 5:47 PM IST. The quota starts again at midnight Pacific time (1:30 PM IST in winter, 12:30 PM in summer), which is why the first try is early.
+
+`/api/shorts?key=SETUP_KEY` shows what is next and by which route, `&live=1` posts it now.
 
 Pinterest is search, so it does not get the Facebook caption as is. `lib/pinterest.js` picks the board by topic (eight boards, fun posts go to the humor one), adds the search phrase to the title, a keyword line to the caption and three hashtags. A new or renamed board must first be fetched in Buffer (composer, Pinterest, Refresh boards); until then the pin goes to TapDrop. `data/pins.json` holds 16 pins written for Pinterest searches: `/api/pins` posts one per board on its first run, then two a day at 3:30 PM IST until they run out. `/api/pins?key=SETUP_KEY` shows what is next.
 

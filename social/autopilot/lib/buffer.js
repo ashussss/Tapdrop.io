@@ -14,7 +14,7 @@ async function gql(query, variables, key) {
   return j.data;
 }
 
-// Facebook, YouTube and the LinkedIn profile are posted directly, so they are left out here. TikTok has its own daily video (lib/tiktok.js).
+// Facebook, and the LinkedIn profile are posted directly, so they are left out here. TikTok and YouTube have their own daily videos (lib/tiktok.js, lib/youtube.js).
 const wanted = (c) => !['facebook', 'youtube', 'tiktok', 'startPage'].includes(c.service) && (c.service !== 'linkedin' || c.id === process.env.BUFFER_CHANNEL_ID || /tap ?drop/i.test(`${c.name} ${c.displayName}`));
 
 export async function channels(keep = wanted) {
@@ -92,7 +92,7 @@ export async function compose(c, post, media, board = boardOf) {
   if (c.service === 'instagram') metadata = { instagram: { type: media.mp4 ? 'reel' : 'post', shouldShareToFeed: true } };
   if (c.service === 'youtube') {
     if (!media.mp4) return null;
-    metadata = { youtube: { title, categoryId: '28' } };
+    return { text: post.facebook, metadata: { youtube: { title, categoryId: post.categoryId || '28', type: 'short', privacy: 'public', madeForKids: false } }, pictures: [] };
   }
   return { text, metadata, pictures: media.mp4 ? [] : media.linkedin.slice(0, most) };
 }

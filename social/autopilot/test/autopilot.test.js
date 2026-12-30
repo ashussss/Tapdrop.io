@@ -8,7 +8,7 @@ import { run } from '../lib/run.js';
 import { compose } from '../lib/buffer.js';
 import { pin, pins, pickBoard, lane, LANES, PINS } from '../lib/pinterest.js';
 import { existsSync } from 'node:fs';
-import { short, QUEUE } from '../lib/youtube.js';
+import { short, QUEUE, nextShort, feed } from '../lib/youtube.js';
 import { tutorial, TUTORIALS } from '../lib/tutorials.js';
 import { PAGES } from '../lib/facts.js';
 
@@ -105,6 +105,7 @@ test('hand-written know and fun posts: never sell, cover every slot, and take tu
   assert.equal(asked, 0); await write({ kind: 'fun', formats: ['video'], items: [], recent: [], seed: 1, ask }); assert.ok(asked > 0);
 });
 
+const none = { channels: async () => [] };
 const yt = (videos, handle = '@tapdropme') => {
   const calls = [];
   const tool = async (slug, args) => {
@@ -125,18 +126,18 @@ test('shorts: every ready video is there, with text YouTube accepts and no inven
   }
 });
 test('shorts: posts the next unused one, once a day, only to our channel', async () => {
-  let x = yt([up(QUEUE[0]), up(QUEUE[1])]); const r = await short({ live: true, now, io: x, log });
+  let x = yt([up(QUEUE[0]), up(QUEUE[1])]); const r = await short({ buffer: none, live: true, now, io: x, log });
   assert.equal(r.title, QUEUE[2].title); assert.equal(r.url, 'https://www.youtube.com/shorts/abc'); assert.equal(r.readyLeft, 14);
   assert.equal(x.calls.at(-1)[1].privacyStatus, 'public');
-  x = yt([up(QUEUE[0], now - 36e5)]); assert.ok((await short({ live: true, now, io: x, log })).skipped); assert.ok(!x.calls.some(([k]) => /UPLOAD/.test(k)));
-  x = yt([]); assert.ok((await short({ now, io: x, log })).dry); assert.ok(!x.calls.some(([k]) => /UPLOAD/.test(k)));
-  await assert.rejects(short({ live: true, now, io: yt([], '@someone'), log }), /not @tapdropme/);
+  x = yt([up(QUEUE[0], now - 36e5)]); assert.ok((await short({ buffer: none, live: true, now, io: x, log })).skipped); assert.ok(!x.calls.some(([k]) => /UPLOAD/.test(k)));
+  x = yt([]); assert.ok((await short({ buffer: none, now, io: x, log })).dry); assert.ok(!x.calls.some(([k]) => /UPLOAD/.test(k)));
+  await assert.rejects(short({ buffer: none, live: true, now, io: yt([], '@someone'), log }), /not @tapdropme/);
 });
 test('shorts: reads past the first page, then makes new videos and never repeats a story', async () => {
   const old = [...Array(60)].map((_, i) => ({ title: `Old ${i}`, description: `Old ${i}`, publishedAt: '2026-11-01T00:00:00Z' })), film = async (p, s, l, o) => { assert.ok(o.tall); return { mp4: Buffer.from('x') }; };
   const videos = [...old, ...QUEUE.map((q) => up(q))], used = new Set(QUEUE.map((q) => BANK.find((p) => p.id === q.post).facebook));
   for (let d = 0; d < 6; d++) {
-    const r = await short({ live: true, now: now + d * 864e5, io: yt(videos), read: async () => ({ items: [], failed: [] }), film, log });
+    const r = await short({ buffer: none, live: true, now: now + d * 864e5, io: yt(videos), read: async () => ({ items: [], failed: [] }), film, log });
     if (r.skipped) { assert.match(r.skipped, /nothing new/); continue; }
     assert.ok(![...used].some((t) => r.description.startsWith(t)), r.title); used.add(r.description); videos.unshift({ title: r.title, description: r.description, publishedAt: '2026-12-01T00:00:00Z' });
   }
@@ -258,4 +259,25 @@ test('tutorials: one a week, never twice, only to our channel', async () => {
   x = yt([up(q, now - 7 * 864e5)]); assert.ok((await tutorial({ live: true, now, io: x, log, queue: [q] })).skipped);
   x = yt([]); assert.ok((await tutorial({ now, io: x, log })).dry); assert.ok(!x.calls.some(([k]) => /UPLOAD/.test(k)));
   await assert.rejects(tutorial({ live: true, now, io: yt([], '@someone'), log }), /not @tapdropme/);
+});
+
+test('shorts: a used-up quota falls back to the public feed, any other error still stops', async () => {
+  const quota = (message) => { const x = yt([]), open = x.open; x.open = async () => { const s = await open(), tool = s.tool; return { ...s, tool: async (n, a) => { if (/LIST/.test(n)) throw new Error(message); return tool(n, a); } }; }; return x; };
+  const latest = async () => [{ title: QUEUE[0].title, text: QUEUE[0].description, at: now - 864e5 }];
+  assert.equal((await short({ buffer: none, live: true, now, io: quota('quotaExceeded'), latest, log })).title, QUEUE[1].title);
+  await assert.rejects(short({ buffer: none, live: true, now, io: quota('boom'), latest, log }), /boom/);
+});
+test('shorts: go through Buffer when YouTube is connected there', async () => {
+  const sent = [], c = { service: 'youtube', name: 'TapDrop', handle: 'tapdropme' }, latest = async () => [{ title: QUEUE[0].title, text: QUEUE[0].description, at: now - 2 * 864e5 }];
+  const buffer = { channels: async () => [c], history: async () => [{ text: QUEUE[1].description, at: now - 864e5 }], send: async (...a) => { sent.push(a); return { id: 'p1' }; } };
+  const r = await short({ buffer, live: true, now, latest, log, io: { open: () => assert.fail('no Composio') } });
+  assert.equal(r.title, QUEUE[2].title); assert.equal(r.id, 'p1'); assert.equal(r.readyLeft, 14);
+  const out = await compose(c, sent[0][1], sent[0][2]); assert.equal(out.text, QUEUE[2].description); assert.equal(out.metadata.youtube.title, QUEUE[2].title); assert.equal(out.metadata.youtube.categoryId, QUEUE[2].categoryId);
+  await assert.rejects(short({ buffer: { ...buffer, channels: async () => [{ ...c, name: 'Someone', handle: 'x' }] }, live: true, now, latest, log }), /not TapDrop/);
+  await assert.rejects(short({ buffer, live: true, now, latest: async () => { throw new Error('feed down'); }, log }), /feed down/);
+});
+test('shorts: the order holds with only the newest videos, and the feed is read right', async () => {
+  assert.equal(nextShort([{ title: QUEUE[9].title, text: '' }], now).file, QUEUE[10].file); assert.equal(nextShort([], Date.parse('2027-03-01')), null); assert.equal(nextShort([{ title: QUEUE.at(-1).title, text: '' }], now), null);
+  const xml = `<feed><title>TapDrop</title><entry><title>&quot;Can you&quot; &amp; more</title><published>2026-12-29T08:24:49+00:00</published><media:group><media:description>Line one\nTwo</media:description></media:group></entry></feed>`;
+  assert.deepEqual(await feed(async () => ({ ok: true, text: async () => xml })), [{ title: '"Can you" & more', text: 'Line one\nTwo', at: Date.parse('2026-12-29T08:24:49Z') }]);
 });
