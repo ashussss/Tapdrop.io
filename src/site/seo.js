@@ -4,6 +4,7 @@ import {
   SITE_URL, BRAND, PAGES, STATIC_ROUTES, LEGAL, HOME_FAQ, STEPS, PLANS, FACTS, DEFINITION, pageFaq, PRICING_FAQ, FAQ_PAGE, howFor, howTitle, UPDATED, SUPPORT_EMAIL, questionFor, SECRET
 } from './content.js';
 import { FEATURES, FEATURE_PATHS, featureFor, featurePath } from './features/data.js';
+import { LANG_PAGES, LANG_UPDATED, langPage, alternates } from './lang/index.js';
 import { POSTS } from 'virtual:blog';
 
 const ref = (id) => ({ '@id': `${SITE_URL}/#${id}` });
@@ -74,9 +75,9 @@ const crumbs = (list) => ({
 const itemList = (items) => ({
   '@type': 'ItemList', itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, url: SITE_URL + path }))
 });
-const webPage = (path, title, desc, type = 'WebPage', updated = UPDATED) => ({
+const webPage = (path, title, desc, type = 'WebPage', updated = UPDATED, lang = 'en') => ({
   '@type': type, '@id': SITE_URL + path, url: SITE_URL + path, name: title, description: desc,
-  dateModified: updated, isPartOf: ref('website'), about: ref('app'), inLanguage: 'en'
+  dateModified: updated, isPartOf: ref('website'), about: ref('app'), inLanguage: lang
 });
 const WEBSITE = { '@type': 'WebSite', ...ref('website'), url: `${SITE_URL}/`, name: BRAND, alternateName: ['TapDrop', 'tapdrop.me'], publisher: ref('org'), inLanguage: 'en' };
 
@@ -101,6 +102,25 @@ function fit(text, max = 155) {
 }
 
 export function headFor(path) {
+  const h = head(path);
+  const local = langPage(path);
+  return { ...h, lang: local?.l.lang || 'en', locale: local?.l.og || 'en_US', alternates: alternates(path).map(([lang, p]) => [lang, SITE_URL + p]) };
+}
+
+function head(path) {
+  const local = langPage(path);
+  if (local) {
+    const desc = fit(local.sub);
+    const { l } = local;
+    const trail = local.hub ? [[l.ui.all, path]] : [[l.ui.all, `/${l.code}`], [local.nav, path]];
+    const body = local.hub
+      ? [itemList(l.pages.map((p) => [p.nav, `/${l.code}/${p.slug}`]))]
+      : [howTo(local.h1, local.s.map(([t, d]) => ({ t, d }))), faqLd([...local.f, ...l.ui.common].map(([q, a]) => ({ q, a })))];
+    return {
+      title: withBrand(local.title), desc, path,
+      ld: [WEBSITE, ORG, webPage(path, local.title, desc, local.hub ? 'CollectionPage' : 'WebPage', LANG_UPDATED, l.lang), APP, ...body, crumbs(trail)]
+    };
+  }
   const feature = featureFor(path);
   if (feature) {
     const desc = fit(`${feature.hero} ${feature.what}`);
@@ -196,6 +216,8 @@ export function applyHead(path) {
   if (path.startsWith('/d/') || path.startsWith('/u/') || path.startsWith('/secret/')) return;
   document.title = h.title;
   const set = (sel, attr, val) => document.querySelector(sel)?.setAttribute(attr, val);
+  document.documentElement.lang = h.lang;
+  set('meta[property="og:locale"]', 'content', h.locale);
   set('meta[name=description]', 'content', h.desc);
   set('meta[property="og:title"]', 'content', h.title);
   set('meta[property="og:description"]', 'content', h.desc);
@@ -215,6 +237,7 @@ export const ALL_PATHS = [
   '/features',
   ...FEATURE_PATHS,
   ...PAGES.map((p) => p.path),
+  ...LANG_PAGES.map((p) => p.path),
   ...Object.keys(LEGAL),
   '/blog',
   ...POSTS.map((p) => p.path)

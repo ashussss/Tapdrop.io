@@ -127,7 +127,8 @@ export function Footer() {
       <div className="border-t border-line">
         <div className="mx-auto max-w-6xl px-4 py-5 flex flex-wrap gap-4 justify-between text-xs text-zinc-500">
           <span>© {new Date().getFullYear()} {BRAND}. Send once. Fix forever.</span>
-          <span className="flex gap-4">
+          <span className="flex flex-wrap gap-4">
+            {[['hi', 'Hinglish', 'hi-Latn'], ['es', 'Español', 'es'], ['pt', 'Português', 'pt-BR'], ['fr', 'Français', 'fr']].map(([code, name, lang]) => <Link key={code} to={`/${code}`} lang={lang} className="hover:text-white">{name}</Link>)}
             <Link to="/terms" className="hover:text-white">Terms</Link>
             <Link to="/privacy" className="hover:text-white">Privacy</Link>
             <Link to="/cookies" className="hover:text-white">Cookies</Link>

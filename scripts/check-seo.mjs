@@ -31,6 +31,14 @@ for (const p of paths) {
   if (/noindex/.test(pick(html, /<meta name="robots" content="([^"]*)/))) problems.push(`${p}: noindex page in the sitemap`);
   for (const [, ld] of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) try { JSON.parse(ld); } catch { problems.push(`${p}: broken JSON-LD`); }
 
+  // hreflang has to point back, or Google ignores it.
+  for (const [, lang, href] of html.matchAll(/rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)) {
+    const to = href.replace(site, '');
+    const back = `${to.slice(1)}/index.html`;
+    if (!ok.has(to)) problems.push(`${p}: hreflang ${lang} points to a missing page`);
+    else if (!read(back).includes(`href="${site}${p}"`)) problems.push(`${p}: ${to} does not link back with hreflang`);
+  }
+
   const main = html.match(/<main[^>]*>(.*?)<\/main>/s)?.[1] || '';
   const links = (part) => new Set([...part.matchAll(/href="(\/[^"#?]*)/g)].map((m) => m[1]));
   for (const l of links(html)) if (!ok.has(l) && !existsSync(`dist${l}`)) problems.push(`${p}: dead link ${l}`);
@@ -45,8 +53,12 @@ for (const r of vercel.redirects || []) for (const name of (r.source.match(/\((.
 // Phrases found on 25+ pages are the shared template, so they are left out before comparing.
 const count = new Map();
 for (const s of Object.values(words)) for (const w of s) count.set(w, (count.get(w) || 0) + 1);
-const hubs = /^\/($|faq$|tools$|use-cases$|compare$|features|pricing$|about$)/; // these gather text from other pages
-const own = Object.entries(words).filter(([p]) => !hubs.test(p)).map(([p, s]) => [p, new Set([...s].filter((w) => count.get(w) < 25))]);
+const hubs = /^\/($|(hi|es|pt|fr)$|faq$|tools$|use-cases$|compare$|features|pricing$|about$)/; // these gather text from other pages
+// The language pages are small sets of 10, so their template is found per language: on 8+ of them.
+const group = (p) => p.match(/^\/(hi|es|pt|fr)\//)?.[1];
+const inGroup = new Map();
+for (const [p, s] of Object.entries(words)) if (group(p)) for (const w of s) inGroup.set(`${group(p)} ${w}`, (inGroup.get(`${group(p)} ${w}`) || 0) + 1);
+const own = Object.entries(words).filter(([p]) => !hubs.test(p)).map(([p, s]) => [p, new Set([...s].filter((w) => count.get(w) < 25 && !(inGroup.get(`${group(p)} ${w}`) >= 8)))]);
 let worst = [];
 for (let i = 0; i < own.length; i++) for (let j = i + 1; j < own.length; j++) {
   const [a, b] = [own[i][1], own[j][1]];
