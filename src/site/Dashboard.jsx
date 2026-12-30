@@ -6,6 +6,7 @@ import { fmtInr, fmtPrice, cleanPrice, validUpi, split, orderCode, savedSeller, 
 import { Link, navigate } from '../lib/router.jsx';
 import UploadWidget from './UploadWidget.jsx';
 import ReceivedFiles from './ReceivedFiles.jsx';
+import MyPage from './MyPage.jsx';
 import Upgrade, { PaymentReturn, BillingButton } from './Upgrade.jsx';
 import InviteCard from './Referral.jsx';
 import { CARD_CHECKOUT, PAID_PLANS } from '../lib/pay.js';
@@ -39,8 +40,9 @@ export default function Dashboard({ query }) {
           <h1 className="font-display text-4xl font-extrabold text-white">My links</h1>
           <p className="text-zinc-400 text-sm mt-1">{user ? `Signed in as ${user.email}` : 'Links made in this browser. Sign in to see them on any device.'}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {CARD_CHECKOUT && user && isPaid && <BillingButton />}
+          <Link to="/batch-qr" className="btn-ghost"><QrCode size={16} />Batch QR</Link>
           <button onClick={() => setShowNew(!showNew)} className="btn-lime"><Plus size={16} />New link</button>
           {user ? <button onClick={() => logout().then(() => navigate('/'))} className="btn-ghost"><LogOut size={16} />Log out</button> : <Link to="/login" className="btn-ghost">Log in</Link>}
         </div>
@@ -55,6 +57,7 @@ export default function Dashboard({ query }) {
         ))}
       </div>
 
+      {ready && user && <MyPage drops={drops} />}
       {ready && user && <InviteCard />}
 
       {showNew && <div className="mt-6 max-w-xl"><UploadWidget /></div>}

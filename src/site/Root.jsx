@@ -3,6 +3,7 @@ import { AuthProvider } from '../lib/auth.jsx';
 import { usePath } from '../lib/router.jsx';
 import { Nav, Footer, CookieBanner } from './ui.jsx';
 import Home from './Home.jsx';
+import BatchQr from './BatchQr.jsx';
 import { Landing, Hub, Pricing, FaqPage, About, Contact, Developers, Legal, AuthPage, NotFound } from './Pages.jsx';
 import Redeem from './Redeem.jsx';
 import { SecretPage, SecretRead } from './Secret.jsx';
@@ -19,6 +20,7 @@ const Studio = lazy(() => import('../legacy/Studio.jsx'));
 const Dashboard = lazy(() => import('./Dashboard.jsx'));
 const Viewer = lazy(() => import('./Viewer.jsx'));
 const RequestPage = lazy(() => import('./RequestPage.jsx'));
+const PublicPage = lazy(() => import('./PublicPage.jsx'));
 
 export function Routes({ pathname, query }) {
   if (pathname === '/') return <Home />;
@@ -33,6 +35,7 @@ export function Routes({ pathname, query }) {
   const post = pathname.startsWith('/blog/') && postFor(pathname);
   if (post) return <BlogPost key={pathname} post={post} />;
   switch (pathname) {
+    case '/batch-qr': return <BatchQr />;
     case '/features': return <FeaturesHub />;
     case '/pricing': return <Pricing />;
     case '/faq': return <FaqPage />;
@@ -85,6 +88,14 @@ export default function Root() {
     return (
       <AuthProvider>
         <Suspense fallback={null}><RequestPage id={decodeURIComponent(pathname.slice(9))} /></Suspense>
+      </AuthProvider>
+    );
+  }
+  if (pathname.startsWith('/u/')) {
+    const handle = decodeURIComponent(pathname.slice(3));
+    return (
+      <AuthProvider>
+        <Suspense fallback={null}><PublicPage key={handle} handle={handle} /></Suspense>
       </AuthProvider>
     );
   }

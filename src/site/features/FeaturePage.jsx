@@ -1,13 +1,13 @@
 import React from 'react';
 import {
-  ArrowRight, Check, X, Link2, Flame, Users, Hourglass, Inbox, Lock, CalendarClock, FileArchive, IndianRupee, RefreshCw, QrCode, KeyRound
+  ArrowRight, Check, X, Link2, Flame, Users, Hourglass, Inbox, Lock, CalendarClock, FileArchive, IndianRupee, RefreshCw, QrCode, KeyRound, Contact
 } from 'lucide-react';
 import { Section, Faq, FinalCta, nextAfter } from '../ui.jsx';
 import RelatedLinks from '../RelatedLinks.jsx';
 import { Link } from '../../lib/router.jsx';
 import { FEATURES, featurePath, STATUS_LABEL } from './data.js';
 
-const ICONS = { Link2, Flame, Users, Hourglass, Inbox, Lock, CalendarClock, FileArchive, IndianRupee, RefreshCw, QrCode, KeyRound };
+const ICONS = { Link2, Flame, Users, Hourglass, Inbox, Lock, CalendarClock, FileArchive, IndianRupee, RefreshCw, QrCode, KeyRound, Contact };
 
 function StatusBadge({ status, className = '' }) {
   const label = STATUS_LABEL[status];
