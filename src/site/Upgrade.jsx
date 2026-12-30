@@ -57,10 +57,10 @@ export default function Upgrade({ wanted, user }) {
 
 /** Where Dodo sends people back to. The webhook can land a few seconds after they do. */
 export function PaymentReturn({ paid, status }) {
-  const { plan, refreshPlan } = useAuth();
+  const { plan, isPaid, refreshPlan } = useAuth();
   const [late, setLate] = useState(false);
   const failed = status === 'failed' || status === 'cancelled';
-  const on = paid === 'lifetime' ? plan === 'lifetime' : plan !== 'free';
+  const on = paid === 'lifetime' ? plan === 'lifetime' : isPaid;
 
   useEffect(() => {
     if (on || failed) return;

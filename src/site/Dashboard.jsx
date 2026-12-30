@@ -7,6 +7,7 @@ import { Link, navigate } from '../lib/router.jsx';
 import UploadWidget from './UploadWidget.jsx';
 import ReceivedFiles from './ReceivedFiles.jsx';
 import Upgrade, { PaymentReturn, BillingButton } from './Upgrade.jsx';
+import InviteCard from './Referral.jsx';
 import { CARD_CHECKOUT, PAID_PLANS } from '../lib/pay.js';
 import { Qr, fmtBytes } from './ui.jsx';
 
@@ -20,7 +21,7 @@ const ago = (t) => {
 };
 
 export default function Dashboard({ query }) {
-  const { user, ready, logout, plan } = useAuth();
+  const { user, ready, logout, plan, isPaid } = useAuth();
   const [drops, setDrops] = useState(null);
   const [showNew, setShowNew] = useState(false);
   const wanted = query.get('plan');
@@ -39,20 +40,22 @@ export default function Dashboard({ query }) {
           <p className="text-zinc-400 text-sm mt-1">{user ? `Signed in as ${user.email}` : 'Links made in this browser. Sign in to see them on any device.'}</p>
         </div>
         <div className="flex gap-2">
-          {CARD_CHECKOUT && user && plan !== 'free' && <BillingButton />}
+          {CARD_CHECKOUT && user && isPaid && <BillingButton />}
           <button onClick={() => setShowNew(!showNew)} className="btn-lime"><Plus size={16} />New link</button>
           {user ? <button onClick={() => logout().then(() => navigate('/'))} className="btn-ghost"><LogOut size={16} />Log out</button> : <Link to="/login" className="btn-ghost">Log in</Link>}
         </div>
       </div>
 
-      {ready && wanted && (plan === 'free' || (wanted === 'lifetime' && plan !== 'lifetime')) && <Upgrade wanted={wanted} user={user} />}
+      {ready && wanted && (!isPaid || (wanted === 'lifetime' && plan !== 'lifetime')) && <Upgrade wanted={wanted} user={user} />}
       {ready && user && PAID_PLANS.includes(paid) && <PaymentReturn paid={paid} status={query.get('status')} />}
 
       <div className="mt-6 grid gap-3 sm:grid-cols-4">
-        {[['Links', drops?.length ?? '–'], ['Total opens', totalViews], ['Storage used', fmtBytes(used)], ['Plan', plan === 'free' ? 'Free · 1 GB' : 'Pro · 10 GB']].map(([l, v]) => (
+        {[['Links', drops?.length ?? '–'], ['Total opens', totalViews], ['Storage used', fmtBytes(used)], ['Plan', plan === 'free' ? 'Free · 1 GB' : plan === 'trial' ? 'Free Pro days' : 'Pro · 10 GB']].map(([l, v]) => (
           <div key={l} className="rounded-2xl border border-line bg-surface p-5"><p className="text-xs uppercase tracking-widest text-zinc-500">{l}</p><p className="mt-1 font-display text-2xl font-bold text-white">{v}</p></div>
         ))}
       </div>
+
+      {ready && user && <InviteCard />}
 
       {showNew && <div className="mt-6 max-w-xl"><UploadWidget /></div>}
 

@@ -19,7 +19,8 @@ export async function POST(request) {
     // Pressing the button twice, or again after an error, must not look like a used code.
     if (data?.code !== code) {
       if (data?.plan === 'lifetime') return no(409, 'This account already has Lifetime. Your code is still unused.');
-      const plan = { ...data, plan: 'lifetime', until: null, code, email: user.email, updatedAt: Date.now() };
+      // Invite and subscription fields on the document stay as they are.
+      const plan = { plan: 'lifetime', until: null, code, email: user.email, updatedAt: Date.now() };
       if (!(await redeemOnce(code, user.uid, plan, version))) return no(409, 'This code has already been used.');
     } else if (data.plan !== 'lifetime') {
       return no(409, 'This code has already been used.'); // refunded, so switched off by hand

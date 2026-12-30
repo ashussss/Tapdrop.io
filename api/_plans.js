@@ -33,37 +33,56 @@ async function call(path, init = {}) {
   return fetch(`${base}/v1/${path}`, { ...init, headers: { Authorization: `Bearer ${await accessToken()}`, 'Content-Type': 'application/json' } });
 }
 
-/** { data, version }. data is null when the account has no plan document. */
-export async function readPlan(uid) {
-  const r = await call(`${docs()}/plans/${encodeURIComponent(uid)}`);
+/** { data, version } of one document, text and number fields only. data is null when it does not exist. */
+export async function readDoc(path) {
+  const r = await call(`${docs()}/${path.split('/').map(encodeURIComponent).join('/')}`);
   if (r.status === 404) return { data: null, version: null };
-  if (!r.ok) throw new Error(`Could not read the plan (${r.status})`);
+  if (!r.ok) throw new Error(`Could not read ${path.split('/')[0]} (${r.status})`);
   const d = await r.json();
   const data = Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, 'integerValue' in v ? Number(v.integerValue) : v.stringValue ?? v.doubleValue ?? null]));
   return { data, version: d.updateTime };
 }
+export const readPlan = (uid) => readDoc(`plans/${uid}`);
 
-function planWrite(uid, data, version) {
-  const fields = Object.fromEntries(Object.entries(data).filter(([, v]) => v != null)
-    .map(([k, v]) => [k, typeof v === 'number' ? { integerValue: String(v) } : { stringValue: v }]));
-  return { update: { name: `${docs()}/plans/${uid}`, fields }, currentDocument: version ? { updateTime: version } : { exists: false } };
-}
-const commit = (writes) => call(`${docs()}:commit`, { method: 'POST', body: JSON.stringify({ writes }) });
+const PLAN_FIELDS = ['plan', 'until', 'subscriptionId', 'paymentId', 'customerId', 'email', 'updatedAt'];
 
-/** Replaces the document. Fails if someone else changed it since `version` was read. */
-export async function writePlan(uid, data, version) {
-  const r = await commit([planWrite(uid, data, version)]);
-  if (!r.ok) throw new Error(`Could not save the plan (${r.status})`);
+/**
+ * Writes several documents together, or none of them. Each write is { path, data, version, fields }:
+ * only `fields` (default: the keys of data) change, and one without a value in data is removed.
+ * version null = the document must not exist yet. Throws an error with .conflict when someone else
+ * changed a document since its version was read.
+ */
+export async function commit(list) {
+  const writes = list.map(({ path, data, version, fields = Object.keys(data) }) => ({
+    update: {
+      name: `${docs()}/${path}`,
+      fields: Object.fromEntries(Object.entries(data).filter(([, v]) => v != null)
+        .map(([k, v]) => [k, typeof v === 'number' ? { integerValue: String(v) } : { stringValue: v }]))
+    },
+    updateMask: { fieldPaths: fields },
+    currentDocument: version ? { updateTime: version } : { exists: false }
+  }));
+  const r = await call(`${docs()}:commit`, { method: 'POST', body: JSON.stringify({ writes }) });
+  if (r.ok) return;
+  const status = (await r.json().catch(() => null))?.error?.status;
+  throw Object.assign(new Error(`Could not save (${r.status} ${status || ''})`), { conflict: ['FAILED_PRECONDITION', 'ALREADY_EXISTS', 'ABORTED'].includes(status) });
 }
+
+/** Replaces the paid plan of an account and leaves its invite fields alone (see _referrals.js). */
+export const writePlan = (uid, data, version) => commit([{ path: `plans/${uid}`, data, version, fields: PLAN_FIELDS }]);
 
 /** Uses up a code and saves the plan in one step. False when the code was used before. */
 export async function redeemOnce(code, uid, data, version) {
-  const name = `${docs()}/redemptions/${code}`;
-  const used = { update: { name, fields: { uid: { stringValue: uid }, at: { integerValue: String(Date.now()) } } }, currentDocument: { exists: false } };
-  const r = await commit([used, planWrite(uid, data, version)]);
-  if (r.ok) return true;
-  if ((await call(name)).ok) return false;
-  throw new Error(`Could not redeem the code (${r.status})`);
+  const path = `redemptions/${code}`;
+  try {
+    await commit([{ path, data: { uid, at: Date.now() }, version: null }, { path: `plans/${uid}`, data, version }]);
+    return true;
+  } catch (e) {
+    if (e.conflict && (await readDoc(path)).data) return false;
+    throw e;
+  }
 }
 
 export const isPaid = (d) => !!d && ['monthly', 'yearly', 'lifetime'].includes(d.plan) && !(d.until != null && d.until < Date.now());
+/** Paid, or on free Pro days from an invite. */
+export const hasPro = (d) => isPaid(d) || (d?.bonusUntil || 0) > Date.now();
