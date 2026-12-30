@@ -54,3 +54,11 @@ export function fromPayment(payment, current) {
   // subscriptionId is kept so the webhook can stop it renewing, also on a retried event.
   return { plan: 'lifetime', subscriptionId: current?.subscriptionId, paymentId: payment.payment_id, customerId: payment.customer.customer_id, email: payment.customer.email, updatedAt: Date.now() };
 }
+
+// Moved from Pro to Lifetime: the old subscription must not charge again.
+export async function stopRenewing(id) {
+  const sub = await dodo().subscriptions.retrieve(id);
+  if (['active', 'past_due', 'on_hold'].includes(sub.status) && !sub.cancel_at_next_billing_date) {
+    await dodo().subscriptions.update(id, { cancel_at_next_billing_date: true });
+  }
+}

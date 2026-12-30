@@ -71,6 +71,18 @@ export async function commit(list) {
 /** Replaces the paid plan of an account and leaves its invite fields alone (see _referrals.js). */
 export const writePlan = (uid, data, version) => commit([{ path: `plans/${uid}`, data, version, fields: PLAN_FIELDS }]);
 
+/** Uses up a code and saves the plan in one step. False when the code was used before. */
+export async function redeemOnce(code, uid, data, version) {
+  const path = `redemptions/${code}`;
+  try {
+    await commit([{ path, data: { uid, at: Date.now() }, version: null }, { path: `plans/${uid}`, data, version }]);
+    return true;
+  } catch (e) {
+    if (e.conflict && (await readDoc(path)).data) return false;
+    throw e;
+  }
+}
+
 export const isPaid = (d) => !!d && ['monthly', 'yearly', 'lifetime'].includes(d.plan) && !(d.until != null && d.until < Date.now());
 /** Paid, or on free Pro days from an invite. */
 export const hasPro = (d) => isPaid(d) || (d?.bonusUntil || 0) > Date.now();
