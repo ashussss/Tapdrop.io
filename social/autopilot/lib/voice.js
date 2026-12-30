@@ -25,7 +25,7 @@ async function load() {
   return ort.InferenceSession.create(file, { executionProviders: ['cpu'] });
 }
 
-const spoken = (s) => s.replace(/tapdrop\.me/gi, 'Tap Drop dot me').replace(/tapdrop/gi, 'Tap Drop').replace(/\bCVs?\b/g, 'C V').replace(/\bQR\b/g, 'Q R').replace(/\bPDFs?\b/g, 'P D F');
+const spoken = (s) => s.replace(/tapdrop\.me/gi, 'Tap Drop dot me').replace(/tapdrop/gi, 'Tap Drop').replace(/\bCVs?\b/g, 'C V').replace(/\bQR\b/g, 'Q R').replace(/\bIDs?\b/g, 'I D').replace(/\bPDFs?\b/g, 'P D F');
 
 async function phonemes(text) {
   const parts = spoken(text).split(/([,.!?;:]+\s*)/); let out = '';

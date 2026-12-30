@@ -77,6 +77,9 @@ export async function facebook(s, text, media) {
 }
 
 export async function linkedin(s, text, media, title, author = LINKEDIN_ORG) {
+  // Several pages do best on LinkedIn as a document people swipe through. If LinkedIn refuses it, they go out as pictures.
+  const doc = !media.mp4 && media.linkedin.length > 1 && await document(s, media.linkedin, author).catch((e) => { console.error(`no document: ${e.message}`); return null; });
+  if (doc) return share(s, author, text, title, doc);
   if (!media.mp4) {
     const images = await Promise.all(media.linkedin.map((b, i) => upload(b, `tapdrop-${i + 1}.png`, 'image/png', 'linkedin', 'LINKEDIN_CREATE_LINKED_IN_POST')));
     return s.tool('LINKEDIN_CREATE_LINKED_IN_POST', { author, commentary: text, visibility: 'PUBLIC', images });
@@ -95,7 +98,38 @@ export async function linkedin(s, text, media, title, author = LINKEDIN_ORG) {
     if (status === 'PROCESSING_FAILED' || i === 14) throw new Error(`LinkedIn video status: ${status}`);
     await wait(4000);
   }
-  return (await s.linkedin('POST', 'posts', { author, commentary: text, visibility: 'PUBLIC', distribution: { feedDistribution: 'MAIN_FEED', targetEntities: [], thirdPartyDistributionChannels: [] }, content: { media: { title, id: value.video } }, lifecycleState: 'PUBLISHED', isReshareDisabledByAuthor: false })).headers;
+  return share(s, author, text, title, value.video);
+}
+
+const share = async (s, author, text, title, id) => (await s.linkedin('POST', 'posts', { author, commentary: text, visibility: 'PUBLIC', distribution: { feedDistribution: 'MAIN_FEED', targetEntities: [], thirdPartyDistributionChannels: [] }, content: { media: { title, id } }, lifecycleState: 'PUBLISHED', isReshareDisabledByAuthor: false })).headers;
+
+// A PDF with one picture on each page.
+export async function pdf(pictures) {
+  const parts = [Buffer.from('%PDF-1.4\n')], at = []; let size = parts[0].length;
+  const add = (...b) => { for (const x of b) { const y = Buffer.isBuffer(x) ? x : Buffer.from(x, 'latin1'); parts.push(y); size += y.length; } };
+  const obj = (n, ...b) => { at[n] = size; add(`${n} 0 obj\n`, ...b, '\nendobj\n'); };
+  obj(1, '<</Type/Catalog/Pages 2 0 R>>'); obj(2, `<</Type/Pages/Count ${pictures.length}/Kids[${pictures.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}]>>`);
+  for (const [i, b] of pictures.entries()) {
+    const { width: w, height: h } = await loadImage(b), jpg = await jpeg(b), draw = `q ${w} 0 0 ${h} 0 0 cm /I Do Q`, n = 3 + i * 3;
+    obj(n, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${h}]/Resources<</XObject<</I ${n + 2} 0 R>>>>/Contents ${n + 1} 0 R>>`);
+    obj(n + 1, `<</Length ${draw.length}>>stream\n${draw}\nendstream`);
+    obj(n + 2, `<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>stream\n`, jpg, '\nendstream');
+  }
+  const xref = size; add(`xref\n0 ${at.length}\n0000000000 65535 f \n${at.slice(1).map((x) => `${String(x).padStart(10, '0')} 00000 n \n`).join('')}trailer<</Size ${at.length}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
+  return Buffer.concat(parts);
+}
+
+async function document(s, pictures, owner) {
+  const body = await pdf(pictures), { value } = (await s.linkedin('POST', 'documents?action=initializeUpload', { initializeUploadRequest: { owner } })).data;
+  const r = await fetch(value.uploadUrl, { method: 'PUT', body, headers: { 'content-type': 'application/octet-stream' }, signal: AbortSignal.timeout(90000) });
+  if (!r.ok) throw new Error(`LinkedIn document upload: HTTP ${r.status}`);
+  for (let i = 0; i < 12; i++) {
+    const { status } = (await s.linkedin('GET', `documents/${encodeURIComponent(value.document)}`)).data;
+    if (status === 'AVAILABLE') return value.document;
+    if (status === 'PROCESSING_FAILED') break;
+    await wait(4000);
+  }
+  throw new Error('LinkedIn did not finish the document');
 }
 
 // Instagram without Buffer. A sign-in can belong to someone else, so refuse any account but ours.
@@ -108,7 +142,7 @@ export async function instagramId(s) {
 
 // Instagram only takes JPEG.
 async function jpeg(buf) {
-  const img = await loadImage(buf), cv = createCanvas(img.width, img.height); cv.getContext('2d').drawImage(img, 0, 0);
+  const img = await loadImage(buf), cv = createCanvas(img.width, img.height); cv.getContext('2d').drawImage(img, 0, 0); // also used for the LinkedIn PDF
   return cv.encode('jpeg', 92);
 }
 

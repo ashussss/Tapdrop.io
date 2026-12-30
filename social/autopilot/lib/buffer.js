@@ -75,6 +75,8 @@ export function brief(service, caption, title, own) {
   return size(full) <= 280 ? full : [title.slice(0, 200), url].filter(Boolean).join('\n\n');
 }
 
+const NET = { twitter: 'x', instagram: 'instagram' };
+
 // What one network gets: its caption, its pictures or video, and the extra fields it asks for.
 export async function compose(c, post, media, board = boardOf) {
   const title = String(post.name || post.tag || post.title).slice(0, 100), link = post.link || linkIn(post.facebook);
@@ -83,6 +85,10 @@ export async function compose(c, post, media, board = boardOf) {
     // A post that brings its own link (an announcement) keeps its words; targeted pins and the rest are rewritten to be searched for.
     const p = post.link && !post.pinTitle ? { text: post.facebook.slice(0, 500), title, url: link, board: undefined } : pin(post);
     return { text: p.text, metadata: { pinterest: { boardServiceId: await board(c, p.board), title: p.title, url: p.url } }, pictures };
+  }
+  if (post.net?.text && ['x', 'instagram'].includes(NET[c.service])) { // written for this network
+    const x = NET[c.service] === 'x', pictures = media.mp4 ? [] : media.linkedin.slice(0, x ? 4 : 10);
+    return { text: post.net.text, pictures, ...(x ? post.net.reply && { reply: post.net.reply } : { metadata: { instagram: { type: media.mp4 ? 'reel' : 'post', shouldShareToFeed: true } } }) };
   }
   const short = ['twitter', 'bluesky'].includes(c.service) ? brief(c.service, post.facebook, title, post.link) : null;
   const text = c.service === 'linkedin' ? post.linkedin : short || post.facebook.slice(0, 500);
@@ -97,18 +103,24 @@ export async function compose(c, post, media, board = boardOf) {
   return { text, metadata, pictures: media.mp4 ? [] : media.linkedin.slice(0, most) };
 }
 
+const create = (input, c) => gql('mutation($input: CreatePostInput!) { createPost(input: $input) { __typename ... on PostActionSuccess { post { id } } ... on MutationError { message } } }', { input }, c.key);
+
 export async function send(c, post, media) {
   const out = await compose(c, post, media);
   if (!out) return;
   const assets = media.mp4
     ? [{ video: { id: await upload(media.mp4, 'tapdrop.mp4', c) } }]
     : await Promise.all(out.pictures.map(async (b, i) => ({ image: { id: await upload(b, `tapdrop-${i + 1}.png`, c) } })));
-  const input = { channelId: c.id, text: out.text, schedulingType: 'automatic', mode: 'shareNow', assets, ...(out.metadata && { metadata: out.metadata }) };
+  const plain = { channelId: c.id, text: out.text, schedulingType: 'automatic', mode: 'shareNow', assets, ...(out.metadata && { metadata: out.metadata }) };
+  // On X the link goes into a reply under the post. If Buffer refuses the thread (its free plan limits them), the post goes out without the reply.
+  let input = out.reply && c.service === 'twitter' ? { ...plain, assets: [], metadata: { twitter: { thread: [{ text: out.text, assets }, { text: out.reply, assets: [] }] } } } : plain;
   for (let i = 0; ; i++) {
-    const { createPost: r } = await gql('mutation($input: CreatePostInput!) { createPost(input: $input) { __typename ... on PostActionSuccess { post { id } } ... on MutationError { message } } }', { input }, c.key);
+    let r; try { ({ createPost: r } = await create(input, c)); } catch (e) { if (input === plain || !/^Buffer: HTTP (200|400) /.test(e.message)) throw e; r = { message: e.message }; }
     if (r.post) return r.post;
     // A video can still be processing for a moment after the upload.
-    if (!media.mp4 || i === 5 || !/process|ready/i.test(r.message || '')) throw new Error(`Buffer post: ${r.message || r.__typename}`);
+    const busy = media.mp4 && i < 5 && /process|ready/i.test(r.message || '');
+    if (!busy && input !== plain) { console.error(`thread refused, posting without the reply: ${r.message || r.__typename}`); input = plain; continue; }
+    if (!busy) throw new Error(`Buffer post: ${r.message || r.__typename}`);
     await wait(5000);
   }
 }

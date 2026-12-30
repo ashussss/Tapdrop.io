@@ -66,3 +66,14 @@ The daily Tapdrop post takes turns: marketing, sales, FOMO (data/sell.json holds
 `/api/tutorial` puts one full-length video a week on @tapdropme, Thursdays at 3:30 to 4:30 PM IST (`lib/tutorials.js`). If that fails, for example on a used-up YouTube quota, it tries again at 4:30 and 7:30 PM, and then on Friday and Saturday. It takes the next one in `data/tutorials.json` whose title is not on the channel yet, so don't rename a tutorial on YouTube. When the list runs out it posts nothing. To add one, put the MP4 in `tutorials/` and add its title, description and tags to the list. `/api/tutorial?key=SETUP_KEY` shows what is next, `&live=1` posts it.
 
 The PNG next to each video, with the same name, becomes its thumbnail (1280x720, under 2 MB). YouTube allows that only after the channel is phone-verified at youtube.com/verify; until then the video goes up without it.
+
+## A different post on each network
+
+Slots 2 and 3 use the platform packs in `data/packs.js` while an unused one is left. A pack is one idea with twelve kinds of opening between them (mistake, contrarian, myth, checklist, offer and so on), and every network gets its own words and its own picture or film: LinkedIn mostly pages to swipe, X short text or a wide picture, Instagram a Reel or carousel, Facebook a picture or a tall film. The finished files are in `packs/`; after a change run `node scripts/packs.js stills|video [id]`. The Facebook Page is the memory, as everywhere: a pack is used again only once it has left the Page's 50 newest posts, and if the Page can't be read no pack is used.
+
+All other posts go through `adapt` in `lib/packs.js`: the writer adds its own X and Instagram text, Facebook and X get a second picture style (`lib/looks.js`), Instagram and Facebook get the tall film.
+
+- X never has a link in the post. It goes in a reply (a Buffer thread). If Buffer refuses the thread, the post goes out without the reply and the log says so.
+- On the LinkedIn profile, several pages go up as a PDF document; if LinkedIn refuses it, as pictures.
+- `/api/preview?key=SETUP_KEY&slot=2&file=1&net=instagram` shows one network's file.
+

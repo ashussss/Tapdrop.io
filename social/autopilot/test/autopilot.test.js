@@ -11,6 +11,9 @@ import { existsSync } from 'node:fs';
 import { short, QUEUE, nextShort, feed } from '../lib/youtube.js';
 import { tutorial, TUTORIALS } from '../lib/tutorials.js';
 import { PAGES } from '../lib/facts.js';
+import { PACKS } from '../data/packs.js';
+import { next, load, SIZE, adapt } from '../lib/packs.js';
+import { BANNED } from '../lib/check.js';
 
 const now = Date.parse('2026-12-29T04:10:00Z');
 const item = (title, o = {}) => ({ title, url: `https://example.com/${title.length}`, source: 'Hacker News', at: now - 864e5, votes: 10, ...o });
@@ -289,4 +292,58 @@ test('tutorials: a used-up quota falls back to the public feed but never risks a
   assert.equal((await go([v('Short')])).title, q.title); assert.equal((await go([...many.slice(1), v(q.title)])).title, next.title);
   assert.ok((await go([v(next.title)])).skipped); await assert.rejects(go(many), /could repeat/); await assert.rejects(go([], 'boom'), /boom/);
   assert.equal((await short({ buffer: none, live: true, now, io: yt([up(q, now - 36e5)]), log })).title, QUEUE[0].title);
+});
+
+test('packs: every network has its own words and its own picture or film, inside each network\'s limits', async () => {
+  const { loadImage } = await import('@napi-rs/canvas'), pages = new Set(Object.values(PAGES)), openings = new Set();
+  assert.equal(new Set(PACKS.map((p) => p.hook)).size, PACKS.length); // every pack opens in a different way
+  for (const p of PACKS) {
+    const { nets, ...post } = await load(p), all = Object.keys(SIZE).map((k) => nets[k].text), said = JSON.stringify(p);
+    assert.equal(new Set(all.map((t) => t.split('\n')[0])).size, 4, p.id); all.forEach((t) => openings.add(t.split('\n')[0]));
+    assert.ok(PAGES[p.topic], p.id); assert.doesNotMatch(said, /[\u2013\u2014]/, p.id); assert.doesNotMatch(said, BANNED, p.id);
+    for (const u of said.match(/https?:\/\/[^\s"\\]+/g)) assert.ok(pages.has(u), u);
+    assert.ok(nets.x.text.length <= 280 && !/https?:/.test(nets.x.text) && (!nets.x.reply || nets.x.reply.replace(/https?:\S+/g, 'x'.repeat(23)).length <= 280), p.id);
+    assert.ok(p.linkedin.text.length <= 1300, p.id); assert.doesNotMatch(p.linkedin.text.replace(/https?:\S+/g, ''), /[()[\]{}@_*~|<>#\\]/, p.id);
+    assert.ok(p.facebook.text.length <= 500 && p.instagram.text.length <= 1200 && !/https?:/.test(p.instagram.text), p.id);
+    assert.equal(new Set(Object.keys(SIZE).filter((k) => nets[k].media.pictures?.length).map((k) => nets[k].media.pictures[0].toString('base64'))).size, Object.keys(SIZE).filter((k) => nets[k].media.pictures?.length).length, p.id);
+    assert.ok(['linkedin', 'x', 'instagram', 'facebook'].some((k) => nets[k].media.mp4), p.id);
+    for (const [k, size] of Object.entries(SIZE)) for (const b of nets[k].media.pictures || []) { const i = await loadImage(b); assert.deepEqual([i.width, i.height], size); }
+    assert.equal(post.facebook, p.facebook.text);
+  }
+  assert.equal(openings.size, PACKS.length * 4);
+});
+test('packs: used once each, only in their slots, never without the memory, then the writer takes over', async () => {
+  assert.equal(next([]).id, PACKS[0].id); assert.equal(next([PACKS[0].facebook.text]).id, PACKS[1].id); assert.equal(next(PACKS.map((p) => p.facebook.text)), null);
+  const sent = [], io = (recent) => ({ open: async () => ({ connected: async () => ({ facebook: true, instagram: true }) }), recent, facebook: async (s, t, m) => sent.push(['facebook', t, m]), instagram: async (s, t, m) => sent.push(['instagram', t, m]) });
+  const go = (slot, recent) => run({ slot, live: true, now, io: io(recent), read: async () => ({ items: [], failed: [] }), log });
+  const r = await go(3, async () => []); assert.equal(r.by, 'pack'); assert.equal(sent.find((x) => x[0] === 'facebook')[1], PACKS[0].facebook.text);
+  const ig = sent.find((x) => x[0] === 'instagram'); assert.equal(ig[1], PACKS[0].instagram.text); assert.ok(ig[2].mp4);
+  assert.notEqual((await go(1, async () => [])).by, 'pack'); assert.notEqual((await go(3, async () => { throw new Error('down'); })).by, 'pack');
+  assert.notEqual((await go(3, async () => PACKS.map((p) => ({ text: p.facebook.text, at: 0 })))).by, 'pack');
+});
+test('other posts are reworked per network too: X without a link, tall film for Instagram and Facebook', async () => {
+  const pic = Buffer.from('p'), n = await adapt(good, { linkedin: [pic] });
+  assert.doesNotMatch(n.x.text, /https?:/); assert.match(n.x.reply, /tapdrop\.me/); assert.notDeepEqual(n.facebook.media.pictures[0], pic); assert.notDeepEqual(n.x.media.pictures[0], n.facebook.media.pictures[0]);
+  const v = await adapt({ ...good, x: 'Yes or no?', instagram: 'Save this.' }, { mp4: 'wide', tall: 'tall' });
+  assert.deepEqual([v.x.text, v.instagram.text, v.linkedin.media.mp4, v.instagram.media.mp4, v.facebook.media.mp4], ['Yes or no?', 'Save this.', 'wide', 'tall', 'tall']);
+  for (const p of BANK.filter((b) => b.format !== 'video')) assert.ok((await adapt(p, { linkedin: [pic] })).x.text.length <= 280, p.id);
+  assert.match(check({ ...good, x: 'Look at this https://tapdrop.me now' }).join(), /no link/);
+});
+test('x: the link goes in a reply, and a refused thread still gets the post out once', async () => {
+  const { send } = await import('../lib/buffer.js'), real = globalThis.fetch, inputs = []; let refuse = false, down = false; process.env.BUFFER_API_KEY = 'k';
+  globalThis.fetch = async (url, o) => { if (/uploads/.test(url)) return { ok: true, json: async () => ({ id: 'u' }) }; const { input } = JSON.parse(o.body).variables; inputs.push(input); if (down) throw new Error('timeout'); return { ok: true, json: async () => ({ data: { createPost: refuse && input.metadata ? { message: 'Thread limit reached' } : { post: { id: 'p' } } } }) }; };
+  const c = { id: '1', service: 'twitter', key: 'BUFFER_API_KEY', organizationId: 'o' }, go = () => send(c, { title: 'T', facebook: 'f', net: { text: 'Hook?', reply: 'Link: https://tapdrop.me' } }, { linkedin: [Buffer.from('x')] });
+  try {
+    await go(); assert.deepEqual(inputs[0].metadata.twitter.thread, [{ text: 'Hook?', assets: [{ image: { id: 'u' } }] }, { text: 'Link: https://tapdrop.me', assets: [] }]); assert.equal(inputs[0].text, 'Hook?');
+    refuse = true; inputs.length = 0; await go(); assert.equal(inputs.length, 2); assert.equal(inputs[1].metadata, undefined); assert.equal(inputs[1].assets.length, 1);
+    down = true; inputs.length = 0; await assert.rejects(go(), /timeout/); assert.equal(inputs.length, 1); // unknown outcome: never post twice
+  } finally { globalThis.fetch = real; delete process.env.BUFFER_API_KEY; }
+});
+test('linkedin: pages go as a document, and as pictures when that is refused', async () => {
+  const { linkedin, pdf } = await import('../lib/publish.js'), { createCanvas } = await import('@napi-rs/canvas'), png = await createCanvas(40, 50).encode('png'), real = globalThis.fetch, made = [];
+  const doc = await pdf([png, png]); assert.match(doc.toString('latin1'), /^%PDF-1\.4[\s\S]*\/Count 2[\s\S]*%%EOF$/);
+  globalThis.fetch = async (u) => ({ ok: true, status: 200, json: async () => ({ new_presigned_url: 'https://x', key: 'k' }) }); process.env.COMPOSIO_API_KEY = 'x';
+  const s = (ok) => ({ linkedin: async (m, e, b) => { if (/^documents\?/.test(e)) { if (!ok) throw new Error('403'); return { data: { value: { uploadUrl: 'https://u', document: 'urn:li:document:1' } } }; } if (/^documents\//.test(e)) return { data: { status: 'AVAILABLE' } }; made.push(b.content.media.id); return { headers: {} }; }, tool: async (k, a) => { made.push(a.images.length); } });
+  try { await linkedin(s(true), 'hi', { linkedin: [png, png] }, 'T'); await linkedin(s(false), 'hi', { linkedin: [png, png] }, 'T'); } finally { globalThis.fetch = real; delete process.env.COMPOSIO_API_KEY; }
+  assert.deepEqual(made, ['urn:li:document:1', 2]);
 });

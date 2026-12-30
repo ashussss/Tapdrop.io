@@ -55,6 +55,7 @@ STYLE
 - Plain English a ten year old can read. Short sentences. Specific, warm, a little dry. No hype, no hashtags, no emoji, no long dashes.
 - The first line of each caption hooks the reader. It is never about Tapdrop.
 - linkedin: 40 to 110 words, short paragraphs, never use ( ) [ ] { } @ _ * ~ | < > # or a backslash. facebook: 15 to 45 words, a different opening.
+- Also add "x": the same idea for X, 60 to 240 characters, short lines with line breaks, a joke, a bold opinion or a question people answer in one word. No link. And "instagram": 25 to 70 words, starts with a reason to save or share the post, no link.
 - Use no number unless it is in the facts or the headline. No invented statistics, customers, quotes or experiences. Never run down another company.
 ${recent.length ? `- Do not repeat these recent posts: ${JSON.stringify(recent.slice(0, 12).map((r) => r.slice(0, 140)))}` : ''}`;
   return out;

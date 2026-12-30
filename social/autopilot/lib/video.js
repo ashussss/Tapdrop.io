@@ -122,20 +122,22 @@ export function painter(p, { L, D }, theme) {
   };
 }
 
-// tall: 1080x1920 for Shorts, Reels and TikTok, with the same picture kept clear of the buttons and caption.
-export async function film(p, seed = 0, log = () => {}, { tall = false } = {}) {
+// tall: 1080x1920 for Shorts, Reels and TikTok, with the same picture kept clear of the buttons and caption. both: that one as `tall`, and its middle 1080x1350 as `mp4`, from one pass.
+export async function film(p, seed = 0, log = () => {}, { tall = false, both = false } = {}) {
+  tall ||= both;
   const HH = tall ? 1920 : H, play = !!p.kind && p.kind !== 'promo';
   const theme = ['ink', 'paper', 'lime'][seed % 3], lines = [...p.scenes.map((s) => s.say), play ? p.tag : `Tapdrop. ${p.tag}`]; let voices = lines.map(() => null);
   try { voices = []; for (const l of lines) voices.push(await speak(l)); } catch (e) { log(`no voice: ${e.message}`); voices = lines.map(() => null); }
-  const time = timeline(lines, voices), pcm = await mix(time, voices), dir = await mkdtemp(join(tmpdir(), 'film-')), wav = join(dir, 'a.pcm'), mp4 = join(dir, 'v.mp4');
+  const time = timeline(lines, voices), pcm = await mix(time, voices), dir = await mkdtemp(join(tmpdir(), 'film-')), wav = join(dir, 'a.pcm'), mp4 = join(dir, 'v.mp4'), wide = join(dir, 'tall.mp4');
+  const enc = ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-shortest'];
   try {
     await writeFile(wav, pcm);
     const ff = spawn(ffmpeg, ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${HH}`, '-r', String(FPS), '-i', '-', '-f', 's16le', '-ar', String(SR), '-ac', '2', '-i', wav,
-      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-shortest', mp4]);
+      ...(both ? ['-filter_complex', '[0:v]scale=out_color_matrix=bt709:out_range=tv,split[a][b];[b]crop=1080:1350:0:225[f]', '-map', '[a]', '-map', '1:a', ...enc, wide, '-map', '[f]', '-map', '1:a', ...enc, mp4] : ['-vf', 'scale=out_color_matrix=bt709:out_range=tv', ...enc, mp4])]);
     let err = ''; ff.stderr.on('data', (d) => { err += d; }); ff.stdin.on('error', () => {}); const closed = once(ff, 'close');
     const cv = createCanvas(W, HH), c = cv.getContext('2d'), paint = painter(p, time, theme); if (tall) c.translate(0, 225);
     for (let i = 0, n = Math.floor(time.D * FPS); i < n; i++) { paint(c, i / FPS); if (!ff.stdin.write(Buffer.from(cv.data()))) await Promise.race([once(ff.stdin, 'drain'), closed]); }
     ff.stdin.end(); const [code] = await closed; if (code) throw new Error(`ffmpeg: ${err.slice(-500)}`);
-    return { mp4: await readFile(mp4), time, voiced: !!voices[0] };
+    return { mp4: await readFile(mp4), ...(both && { tall: await readFile(wide) }), time, voiced: !!voices[0] };
   } finally { await rm(dir, { recursive: true, force: true }); }
 }
