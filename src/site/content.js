@@ -308,5 +308,6 @@ export const STATIC_ROUTES = [
   { path: '/compare', title: 'Tapdrop vs WeTransfer, Google Drive, Dropbox and DocSend', desc: 'Where Tapdrop differs from other ways to send a file: updatable links, no countdown, no access requests.' },
   { path: '/docs/developers', title: 'Tapdrop for Developers and AI Assistants', desc: 'Send files and HTML pages made by scripts or AI assistants as links you can update. API and MCP server in private beta.' },
   { path: '/login', title: 'Log in to Tapdrop', desc: 'Log in to manage your Tapdrop links.', noindex: true },
+  { path: '/redeem', title: 'Redeem Your Tapdrop Code', desc: 'Enter the code from your AppSumo purchase to switch on Tapdrop Lifetime.', noindex: true },
   { path: '/signup', title: 'Make a free Tapdrop account', desc: 'Free account: 1 GB, files up to 100 MB, links you can fix after sending.' }
 ];

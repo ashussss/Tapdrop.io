@@ -188,7 +188,7 @@ export function headFor(path) {
 }
 const CRUMB = {
   '/pricing': 'Pricing', '/faq': 'FAQ', '/about': 'About', '/contact': 'Contact', '/use-cases': 'Use cases', '/tools': 'Tools',
-  '/secret': 'Send a secret', '/batch-qr': 'Batch QR generator', '/compare': 'Compare', '/docs/developers': 'Developers', '/login': 'Log in', '/signup': 'Sign up'
+  '/secret': 'Send a secret', '/batch-qr': 'Batch QR generator', '/compare': 'Compare', '/docs/developers': 'Developers', '/login': 'Log in', '/signup': 'Sign up', '/redeem': 'Redeem a code'
 };
 
 export function applyHead(path) {

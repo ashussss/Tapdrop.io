@@ -9,3 +9,4 @@ build/
 dist-ssr/
 dist/
 node_modules/
+codes.csv
