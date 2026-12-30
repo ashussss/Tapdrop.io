@@ -5,12 +5,12 @@ import { Section } from './ui.jsx';
 import { Link } from '../lib/router.jsx';
 import { PAGES } from './content.js';
 import { FEATURES, featurePath } from './features/data.js';
-import { ANSWERS } from './answers.js';
 
 const TITLES = new Map([
   ...PAGES.map((p) => [p.path, howOrTitle(p)]),
   ...FEATURES.map((f) => [featurePath(f), f.q]),
   ...POSTS.map((p) => [p.path, p.h1]),
+  ['/batch-qr', 'Make QR codes for many files at once'],
   ['/secret', 'Send a secret message that disappears after reading'],
   ['/security', 'How Tapdrop keeps files and links safe'],
   ['/docs/developers', 'Tapdrop for developers and AI assistants']
@@ -18,7 +18,7 @@ const TITLES = new Map([
 function howOrTitle(p) { return p.q || p.title; }
 
 // What to link from a page: its own list, or (for features) every page that lists it.
-const linksFor = (path) => ANSWERS[path]?.links || Object.keys(ANSWERS).filter((k) => ANSWERS[k].links?.includes(path));
+const linksFor = (path) => PAGES.find((p) => p.path === path)?.links || PAGES.filter((p) => p.links?.includes(path)).map((p) => p.path);
 
 // Queued blog posts are not in POSTS yet, so they drop out here and appear once published.
 export default function RelatedLinks({ path }) {

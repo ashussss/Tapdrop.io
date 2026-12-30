@@ -2,6 +2,7 @@
 // sitemap and llms.txt are generated from the same source as the UI.
 import { FEATURES, featurePath } from './features/data.js';
 import { ANSWERS, defaultHow } from './answers.js';
+import { PROGRAMMATIC, OLD_GROUPS, vsTitle } from './programmatic/index.js';
 
 // Set VITE_SITE_URL in Vercel to override the domain, e.g. for a preview.
 export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://tapdrop.me').replace(/\/$/, '');
@@ -168,16 +169,22 @@ const PAGE_COPY = [
 ];
 
 // Adds the search copy from answers.js (title, question, steps, extra FAQ, links).
-export const PAGES = PAGE_COPY.map((p) => {
-  const { faq = [], ...a } = ANSWERS[p.path] || {};
-  return { ...p, ...a, extraFaq: faq };
-});
+// Keyword and comparison pages from programmatic/ use the same shape and template.
+export const PAGES = [
+  ...PAGE_COPY.map((p) => {
+    const { faq = [], ...a } = ANSWERS[p.path] || {};
+    const compare = p.kind === 'compare' ? { title: vsTitle(p.rival) } : { group: OLD_GROUPS[p.path] || 'format' };
+    return { ...p, ...a, ...compare, extraFaq: faq };
+  }),
+  ...PROGRAMMATIC.map(({ faq, ...p }) => ({ ...p, extraFaq: faq }))
+];
 
 export const USE_CASE_PAGES = PAGES.filter((p) => p.kind === 'usecase');
 export const TOOL_PAGES = PAGES.filter((p) => p.kind === 'tool' || p.kind === 'hosting');
 export const COMPARE_PAGES = PAGES.filter((p) => p.kind === 'compare');
-export const questionFor = (p) => (p.kind === 'compare' ? `Is Tapdrop a good ${p.rival} alternative?` : p.q);
-export const pageFaq = (p) => p.faq || [...(p.extraFaq || []), ...STD_FAQ(p.faqThing || 'file')];
+export const questionFor = (p) => (p.kind === 'compare' && !p.q ? `Is Tapdrop a good ${p.rival} alternative?` : p.q);
+// Programmatic pages (own) keep to their own questions plus the two that decide a visit.
+export const pageFaq = (p) => p.faq || [...(p.extraFaq || []), ...(p.own ? (p.cta || p.rivals ? [] : STD_FAQ(p.faqThing || 'file').slice(0, 2)) : STD_FAQ(p.faqThing || 'file'))];
 // "How do I share a file?" -> "How to share a file"
 export const howTitle = (p) => p.q.replace(/^How do I /, 'How to ').replace(/\?$/, '').replace(/\bmy\b/g, 'your');
 export const howFor = (p) => (p.kind === 'compare' ? null : p.how || defaultHow(p.faqThing || 'file'));
@@ -246,7 +253,7 @@ export const FOOTER = [
   { h: 'Send', links: pick(['/pdf-to-link', '/image-to-link', '/video-to-link', '/large-file-transfer', '/html-hosting', '/menu-qr-code', '/secure-zip']).concat([['Send a secret', '/secret'], ['All formats', '/tools']]) },
   { h: 'Features', links: FEATURES.map((f) => [f.nav, featurePath(f)]).concat([['All features', '/features']]) },
   { h: 'Files that change', links: pick(['/proposal-tracking', '/client-photo-proofs', '/wedding-photos', '/resume-link', '/product-catalogue-link']).concat([['All of them', '/use-cases']]) },
-  { h: 'Switching from', links: COMPARE_PAGES.map((p) => [p.rival, p.path]) },
+  { h: 'Switching from', links: COMPARE_PAGES.filter((p) => !p.own).map((p) => [p.rival, p.path]).concat([['All comparisons', '/compare']]) },
   { h: 'Tapdrop', links: [['Pricing', '/pricing'], ['Blog', '/blog'], ['FAQ', '/faq'], ['About', '/about'], ['Contact', '/contact'], ['Developers', '/docs/developers'], ['Terms', '/terms'], ['Privacy', '/privacy'], ['Refunds', '/refunds'], ['Acceptable use', '/acceptable-use']] }
 ];
 
@@ -302,10 +309,10 @@ export const STATIC_ROUTES = [
   { path: '/about', title: 'About Tapdrop', desc: 'Why Tapdrop exists: once a file link is sent you usually cannot fix it. Tapdrop links can be corrected after they go out.' },
   { path: '/contact', title: 'Contact Tapdrop', desc: 'Contact Tapdrop for help with a link, billing, plans and refunds, or to report a link that breaks our rules.' },
   { path: '/use-cases', title: 'Files That Change After You Send Them: Tapdrop Uses', desc: 'Quotes, proofs, decks, CVs, menus, catalogues and galleries: files that get revised after they are shared.' },
-  { path: '/tools', title: 'Free File to Link Tools: PDF, Image, Video, Audio, ZIP', desc: 'PDF, photos, video, audio, ZIP, Word, Excel and HTML as URLs you can update later, plus a free QR generator.' },
+  { path: '/tools', title: 'Free File to Link Tools: PDF, Image, Video, Audio, ZIP', desc: 'Turn PDF, MP4, MP3, GIF, PowerPoint and other files into links and QR codes, send big files, and share private ones. Free.' },
   { path: '/batch-qr', title: 'Batch QR Code Generator: One QR per File, as a ZIP', desc: 'Drop up to 50 files, get a link and QR code for each, and download all the QR codes as one ZIP with a list of links. Free.' },
   { path: '/secret', title: SECRET.title, desc: SECRET.desc, image: SECRET.image },
-  { path: '/compare', title: 'Tapdrop vs WeTransfer, Google Drive, Dropbox and DocSend', desc: 'Where Tapdrop differs from other ways to send a file: updatable links, no countdown, no access requests.' },
+  { path: '/compare', title: 'Tapdrop vs WeTransfer, Google Drive, Dropbox and More', desc: 'Tapdrop compared with WeTransfer, Google Drive, Dropbox, OneDrive, SwissTransfer, Imgur and others: free limits, link life, and when to pick them instead.' },
   { path: '/docs/developers', title: 'Tapdrop for Developers and AI Assistants', desc: 'Send files and HTML pages made by scripts or AI assistants as links you can update. API and MCP server in private beta.' },
   { path: '/login', title: 'Log in to Tapdrop', desc: 'Log in to manage your Tapdrop links.', noindex: true },
   { path: '/redeem', title: 'Redeem Your Tapdrop Code', desc: 'Enter the code from your AppSumo purchase to switch on Tapdrop Lifetime.', noindex: true },

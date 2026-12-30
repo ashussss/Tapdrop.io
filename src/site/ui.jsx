@@ -162,13 +162,13 @@ export function CookieBanner() {
 }
 
 // ---------- Small pieces ----------
-export function Section({ id, eyebrow, title, sub, children, className = '' }) {
+export function Section({ id, eyebrow, title, sub, children, className = '', as: H = 'h2' }) {
   return (
     <section id={id} className={`mx-auto max-w-6xl px-4 py-16 md:py-24 ${className}`}>
       {(eyebrow || title) && (
         <div className="max-w-2xl mb-10">
           {eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.2em] text-lime mb-3">{eyebrow}</p>}
-          {title && <h2 className="font-display text-3xl md:text-[44px] leading-[1.05] font-extrabold tracking-tight text-white">{title}</h2>}
+          {title && <H className="font-display text-3xl md:text-[44px] leading-[1.05] font-extrabold tracking-tight text-white">{title}</H>}
           {sub && <p className="mt-4 text-zinc-400 text-lg">{sub}</p>}
         </div>
       )}

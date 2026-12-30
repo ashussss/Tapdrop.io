@@ -74,9 +74,9 @@ const crumbs = (list) => ({
 const itemList = (items) => ({
   '@type': 'ItemList', itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, url: SITE_URL + path }))
 });
-const webPage = (path, title, desc, type = 'WebPage') => ({
+const webPage = (path, title, desc, type = 'WebPage', updated = UPDATED) => ({
   '@type': type, '@id': SITE_URL + path, url: SITE_URL + path, name: title, description: desc,
-  dateModified: UPDATED, isPartOf: ref('website'), about: ref('app'), inLanguage: 'en'
+  dateModified: updated, isPartOf: ref('website'), about: ref('app'), inLanguage: 'en'
 });
 const WEBSITE = { '@type': 'WebSite', ...ref('website'), url: `${SITE_URL}/`, name: BRAND, alternateName: ['TapDrop', 'tapdrop.me'], publisher: ref('org'), inLanguage: 'en' };
 
@@ -155,7 +155,7 @@ export function headFor(path) {
     return {
       title: withBrand(page.title), desc, path,
       ld: [
-        WEBSITE, ORG, webPage(path, page.title, desc), APP,
+        WEBSITE, ORG, webPage(path, page.title, desc, 'WebPage', page.updated), APP,
         ...(how ? [howTo(howTitle(page), how)] : []),
         faqLd([{ q: questionFor(page), a: page.answer }, ...pageFaq(page)]),
         crumbs([hub[page.kind], [page.nav, path]])
