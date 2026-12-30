@@ -93,9 +93,9 @@ export default {
       sub: 'PDF par rupaye mein daam lagao, link share karo. Paisa seedha aapke UPI ID par aata hai.',
       a: 'Tapdrop par sign in karo, PDF upload karte waqt "sell" option on karo, daam aur apni UPI ID daalo. Buyer link khol kar UPI se pay karta hai. Tapdrop ki fee har sale par 8% hai.',
       s: [['Sign in karke PDF daalo', 'Bechne ke liye account zaroori hai.'], ['Daam aur UPI ID likho', 'Jaise ₹99 aur yourname@okaxis.'], ['Link share karo', 'Class group, Telegram ya Instagram bio mein.']],
-      th: 'Har sale par hisaab', head: ['Daam', 'Tapdrop fee (8%)', 'Aapke hisse'],
+      th: 'Har sale par hisaab', head: ['Daam', 'Tapdrop fee (8%)', 'Fee ke baad bacha'],
       rows: [['₹49', 'Lagbhag ₹4', 'Lagbhag ₹45'], ['₹99', 'Lagbhag ₹8', 'Lagbhag ₹91'], ['₹299', 'Lagbhag ₹24', 'Lagbhag ₹275']],
-      note: 'Zaroori baat: payment bank se apne aap verify nahi hota. Buyer "I\'ve paid" dabata hai aur file khul jaati hai. Har order ka code UPI note mein hota hai, apne statement se milate raho. Mehenge material ke liye yeh tareeka theek nahi.',
+      note: 'Poora paisa pehle aapke UPI ID par aata hai, 8% fee Tapdrop ko alag se deni hoti hai. Zaroori baat: payment bank se apne aap verify nahi hota. Buyer "I\'ve paid" dabata hai aur file khul jaati hai. Har order ka code UPI note mein hota hai, apne statement se milate raho. Mehenge material ke liye yeh tareeka theek nahi.',
       f: [['Paisa kab milta hai?', 'Buyer ka UPI payment seedha aapke UPI ID par jaata hai, beech mein Tapdrop paise nahi rakhta.'], ['Kya kisi aur ke notes bech sakte hain?', 'Nahi. Sirf apna banaya hua material becho. Coaching ya kitaab ki copy bechna copyright todta hai.']] }
   ]
 };
