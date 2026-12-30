@@ -45,7 +45,7 @@ Content mix: each day one post teaches, one is for fun and one is about Tapdrop;
 
 ## YouTube Shorts
 
-`/api/shorts` puts one Short a day on @tapdropme, at 2:30 to 3:30 PM IST (`lib/youtube.js`), with three more tries until 7:30 PM; a try does nothing once a video went up in the last 12 hours. It first uses the 17 ready videos in `shorts/`, in the order of `data/shorts.json`, which holds their titles, descriptions and tags. After that it writes and renders a new tall video each day, in the same know, fun, promo mix. The channel's own uploads are the memory, so don't rename a ready Short on YouTube or it will be posted again.
+`/api/shorts` puts one Short a day on @tapdropme, at 2:30 to 3:30 PM IST (`lib/youtube.js`), with three more tries until 7:30 PM; a try does nothing once a Short went up in the last 12 hours. It first uses the 17 ready videos in `shorts/`, in the order of `data/shorts.json`, which holds their titles, descriptions and tags. After that it writes and renders a new tall video each day, in the same know, fun, promo mix. The channel's own uploads are the memory, so don't rename a ready Short on YouTube or it will be posted again.
 
 Two routes. If a YouTube channel is connected in either Buffer account, Buffer posts it (free plan: one Short every 24 hours). If not, Composio does, with YouTube connected on `/api/connect`; there any channel but TapDrop is refused. Composio's YouTube app shares one daily quota among all its users, and on 30 Dec 2026 it was used up by 5:47 PM IST. The quota starts again at midnight Pacific time (1:30 PM IST in winter, 12:30 PM in summer), which is why the first try is early.
 
@@ -63,6 +63,6 @@ The daily Tapdrop post takes turns: marketing, sales, FOMO (data/sell.json holds
 
 ## YouTube tutorials
 
-`/api/tutorial` puts one full-length video a week on @tapdropme, Thursdays at 8:30 to 9:30 PM IST (`lib/tutorials.js`). If that fails, for example on a used-up YouTube quota, Friday and Saturday try again at the same time. It takes the next one in `data/tutorials.json` whose title is not on the channel yet, so don't rename a tutorial on YouTube. When the list runs out it posts nothing. To add one, put the MP4 in `tutorials/` and add its title, description and tags to the list. `/api/tutorial?key=SETUP_KEY` shows what is next, `&live=1` posts it.
+`/api/tutorial` puts one full-length video a week on @tapdropme, Thursdays at 3:30 to 4:30 PM IST (`lib/tutorials.js`). If that fails, for example on a used-up YouTube quota, it tries again at 4:30 and 7:30 PM, and then on Friday and Saturday. It takes the next one in `data/tutorials.json` whose title is not on the channel yet, so don't rename a tutorial on YouTube. When the list runs out it posts nothing. To add one, put the MP4 in `tutorials/` and add its title, description and tags to the list. `/api/tutorial?key=SETUP_KEY` shows what is next, `&live=1` posts it.
 
 The PNG next to each video, with the same name, becomes its thumbnail (1280x720, under 2 MB). YouTube allows that only after the channel is phone-verified at youtube.com/verify; until then the video goes up without it.

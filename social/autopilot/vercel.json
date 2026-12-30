@@ -41,8 +41,16 @@
       "schedule": "0 16 * * *"
     },
     {
-      "path": "/api/tutorial",
-      "schedule": "0 15 * * 4-6"
+      "path": "/api/tutorial?try=1",
+      "schedule": "0 10 * * 4-6"
+    },
+    {
+      "path": "/api/tutorial?try=2",
+      "schedule": "0 11 * * 4-6"
+    },
+    {
+      "path": "/api/tutorial?try=3",
+      "schedule": "0 14 * * 4-6"
     }
   ],
   "functions": {

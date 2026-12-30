@@ -281,3 +281,12 @@ test('shorts: the order holds with only the newest videos, and the feed is read 
   const xml = `<feed><title>TapDrop</title><entry><title>&quot;Can you&quot; &amp; more</title><published>2026-12-29T08:24:49+00:00</published><media:group><media:description>Line one\nTwo</media:description></media:group></entry></feed>`;
   assert.deepEqual(await feed(async () => ({ ok: true, text: async () => xml })), [{ title: '"Can you" & more', text: 'Line one\nTwo', at: Date.parse('2026-12-29T08:24:49Z') }]);
 });
+
+test('tutorials: a used-up quota falls back to the public feed but never risks a repeat, and a tutorial does not cost the day its Short', async () => {
+  const [q] = TUTORIALS, next = { ...q, title: 'Another tutorial' }, two = [q, next], v = (title, at = now - 7 * 864e5) => ({ title, text: '', at }), many = [...Array(15)].map((_, i) => v(`Short ${i}`));
+  const quota = (message) => { const x = yt([]), open = x.open; x.open = async () => { const s = await open(), tool = s.tool; return { ...s, tool: async (n, a) => { if (/LIST/.test(n)) throw new Error(message); return tool(n, a); } }; }; return x; };
+  const go = (list, message = 'quotaExceeded') => tutorial({ live: true, now, io: quota(message), latest: async () => list, log, queue: two });
+  assert.equal((await go([v('Short')])).title, q.title); assert.equal((await go([...many.slice(1), v(q.title)])).title, next.title);
+  assert.ok((await go([v(next.title)])).skipped); await assert.rejects(go(many), /could repeat/); await assert.rejects(go([], 'boom'), /boom/);
+  assert.equal((await short({ buffer: none, live: true, now, io: yt([up(q, now - 36e5)]), log })).title, QUEUE[0].title);
+});

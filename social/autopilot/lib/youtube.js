@@ -10,6 +10,8 @@ import * as pages from './publish.js';
 import * as bufferApi from './buffer.js';
 
 export const QUEUE = JSON.parse(readFileSync(new URL('../data/shorts.json', import.meta.url)));
+// The weekly tutorials (lib/tutorials.js) share the channel, and must not use up the day's Short.
+const LONG = JSON.parse(readFileSync(new URL('../data/tutorials.json', import.meta.url))).map((t) => t.title);
 const HANDLE = (process.env.YOUTUBE_HANDLE || '@tapdropme').toLowerCase(), DAY = 864e5, IST = 5.5 * 36e5;
 const key = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const CHANNEL_ID = process.env.YOUTUBE_CHANNEL_ID || 'UC1evXi1Pls7xiFXCKv2m_pA';
@@ -84,7 +86,7 @@ export async function short({ live = false, force = false, now = Date.now(), log
     // Uploads have their own quota, so when only reading is used up the public feed can stand in. A wrong channel still stops the run.
     past = !on.youtube ? [] : await channel(s).then(() => uploads(s)).catch((e) => { if (!/quota/i.test(e.message)) throw e; log('YouTube quota used up, reading the public feed'); return latest(); });
   }
-  if (live && !force && past.some((v) => v.at > now - 12 * 36e5)) return { skipped: 'a video went up in the last 12 hours' }; // later crons retry a failed one, and Vercel can fire one twice
+  if (live && !force && past.some((v) => v.at > now - 12 * 36e5 && !LONG.some((t) => key(t) === key(v.title)))) return { skipped: 'a Short went up in the last 12 hours' }; // later crons retry a failed one, and Vercel can fire one twice
   const ready = nextShort(past, now), item = ready ? { ...ready, by: 'ready', mp4: () => readFile(new URL(`../shorts/${ready.file}`, import.meta.url)) } : await fresh(past, now, log, read, film);
   if (!item) return { skipped: 'nothing new to post today' };
   const { mp4, by, title, description, tags, categoryId } = item, left = ready ? QUEUE.length - QUEUE.findIndex((q) => q.file === ready.file) : 0;
