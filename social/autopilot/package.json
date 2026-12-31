@@ -5,7 +5,7 @@
   "engines": { "node": "22.x" },
   "scripts": {
     "postinstall": "node scripts/prune.js",
-    "test": "node --test test/autopilot.test.js"
+    "test": "node --test test/autopilot.test.js test/newyear.test.js"
   },
   "dependencies": {
     "@napi-rs/canvas": "^1.2.1",
