@@ -51,6 +51,7 @@ for (const path of ALL_PATHS) {
   writeFileSync(file, page(path, html, headFor(path)));
 }
 console.log(`prerendered ${ALL_PATHS.length} routes`);
+if (ssr.missing.size) console.warn(`No translation in src/i18n/strings.js, shown in English:\n  ${[...ssr.missing].join('\n  ')}`);
 
 // ---------- sitemap.xml ----------
 const indexable = ALL_PATHS.filter((p) => !headFor(p).noindex);

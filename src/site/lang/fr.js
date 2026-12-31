@@ -3,18 +3,19 @@ export default {
   ui: {
     home: 'Accueil', all: 'Guides en français', short: 'En bref', steps: 'Comment faire', faq: 'Questions fréquentes', more: 'À lire aussi', pricing: 'Voir les tarifs',
     plans: 'Sans compte, jusqu’à 25 Mo. Compte gratuit : 1 Go d’espace et des fichiers jusqu’à 100 Mo. Pro : 10 Go pour 4 $ par mois ou 29 $ par an.',
-    note: 'La zone d’envoi et les boutons de l’application sont en anglais.',
     common: [
       ['Tapdrop est-il gratuit ?', 'Oui. Sans compte, vous créez des liens jusqu’à 25 Mo. Avec un compte gratuit, vous avez 1 Go et des fichiers jusqu’à 100 Mo.'],
       ['Le destinataire a-t-il besoin d’une application ou d’un compte ?', 'Non. Le lien s’ouvre dans le navigateur du téléphone ou de l’ordinateur.']
     ]
   },
-  hub: { title: 'Transformer un fichier en lien ou QR code : guides', h1: 'Envoyez vos fichiers par lien', sub: 'Des guides courts pour transformer PDF, photos, vidéos et audio en lien ou en QR code.' },
+  // Search title and description of the home and pricing pages
+  hub: { title: 'Transformer un Fichier en Lien et QR Code, Gratuit', sub: 'Transformez un PDF, une photo ou une vidéo en lien avec QR code. Mauvais fichier ? Changez-le, le lien reste le même. Jusqu’à 25 Mo sans compte.' },
+  price: { title: 'Tarifs Tapdrop : Gratuit, 4 $ par Mois ou 49 $ à Vie', sub: 'L’offre gratuite a 1 Go et tous les réglages. Pro donne 10 Go pour 4 $ par mois ou 29 $ par an. À vie : 49 $ en une fois.' },
   pages: [
     { k: 'pdf', slug: 'creer-un-lien-pdf', nav: 'Lien PDF', accept: '.pdf',
       title: 'Créer un Lien PDF Gratuitement en 1 Minute', h1: 'Comment créer un lien pour un PDF',
       sub: 'Envoyez le PDF et copiez le lien pour un message, un e-mail ou un site.',
-      a: 'Déposez le PDF sur Tapdrop, cliquez sur "Make my link" et copiez l’adresse. Le destinataire lit le PDF dans son navigateur et peut le télécharger.',
+      a: 'Déposez le PDF sur Tapdrop, cliquez sur "Créer mon lien" et copiez l’adresse. Le destinataire lit le PDF dans son navigateur et peut le télécharger.',
       s: [['Choisissez le PDF', 'Glissez-le dans la zone ou parcourez vos fichiers.'], ['Créez le lien', 'Ajoutez avant un mot de passe ou une date de fin si besoin.'], ['Partagez', 'Collez le lien ou imprimez le QR code.']],
       th: 'Que faire selon le poids du PDF', head: ['Poids', 'Ce qu’il faut'],
       rows: [['Jusqu’à 25 Mo', 'Même pas de compte'], ['De 25 à 100 Mo', 'Compte gratuit'], ['Plus de 100 Mo', 'Compresser ou découper le PDF']],

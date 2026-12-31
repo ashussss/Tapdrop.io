@@ -5,6 +5,7 @@ import {
 } from './content.js';
 import { FEATURES, FEATURE_PATHS, featureFor, featurePath } from './features/data.js';
 import { LANG_PAGES, LANG_UPDATED, langPage, alternates } from './lang/index.js';
+import { isAppScreen, preferred, textFor, LANG_TAGS } from '../i18n/index.jsx';
 import { POSTS } from 'virtual:blog';
 
 const ref = (id) => ({ '@id': `${SITE_URL}/#${id}` });
@@ -112,13 +113,15 @@ function head(path) {
   if (local) {
     const desc = fit(local.sub);
     const { l } = local;
-    const trail = local.hub ? [[l.ui.all, path]] : [[l.ui.all, `/${l.code}`], [local.nav, path]];
-    const body = local.hub
-      ? [itemList(l.pages.map((p) => [p.nav, `/${l.code}/${p.slug}`]))]
-      : [howTo(local.h1, local.s.map(([t, d]) => ({ t, d }))), faqLd([...local.f, ...l.ui.common].map(([q, a]) => ({ q, a })))];
+    const { t, faqs } = textFor(l.code);
+    const home = local.k === 'hub', pricing = local.k === 'pricing';
+    const trail = home ? [[l.name, path]] : [[l.name, `/${l.code}`], [pricing ? t('Pricing') : local.nav, path]];
+    const body = home
+      ? [howTo(t('The flow'), STEPS.map((s) => ({ t: t(s.t), d: t(s.d) }))), faqLd([{ q: t('What is Tapdrop?'), a: t(DEFINITION) }, ...faqs(HOME_FAQ)]), itemList(l.pages.map((p) => [p.nav, `/${l.code}/${p.slug}`]))]
+      : pricing ? [faqLd(faqs(PRICING_FAQ))] : [howTo(local.h1, local.s.map(([t, d]) => ({ t, d }))), faqLd([...local.f, ...l.ui.common].map(([q, a]) => ({ q, a })))];
     return {
       title: withBrand(local.title), desc, path,
-      ld: [WEBSITE, ORG, webPage(path, local.title, desc, local.hub ? 'CollectionPage' : 'WebPage', LANG_UPDATED, l.lang), APP, ...body, crumbs(trail)]
+      ld: [WEBSITE, ORG, webPage(path, local.title, desc, 'WebPage', LANG_UPDATED, l.lang), APP, ...body, crumbs(trail)]
     };
   }
   const feature = featureFor(path);
@@ -211,9 +214,16 @@ const CRUMB = {
   '/secret': 'Send a secret', '/batch-qr': 'Batch QR generator', '/compare': 'Compare', '/docs/developers': 'Developers', '/login': 'Log in', '/signup': 'Sign up', '/redeem': 'Redeem a code'
 };
 
+const AUTH_TITLES = { '/login': 'Log back in', '/signup': 'Make a free account' };
+
 export function applyHead(path) {
   const h = headFor(path);
-  if (path.startsWith('/d/') || path.startsWith('/u/') || path.startsWith('/secret/')) return;
+  if (isAppScreen(path) && preferred() !== 'en') {
+    const { lang, t } = textFor(preferred());
+    h.lang = LANG_TAGS[lang];
+    if (AUTH_TITLES[path]) h.title = withBrand(t(AUTH_TITLES[path]));
+  }
+  if (path.startsWith('/d/') || path.startsWith('/u/') || path.startsWith('/secret/')) { document.documentElement.lang = h.lang; return; }
   document.title = h.title;
   const set = (sel, attr, val) => document.querySelector(sel)?.setAttribute(attr, val);
   document.documentElement.lang = h.lang;

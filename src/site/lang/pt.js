@@ -3,18 +3,19 @@ export default {
   ui: {
     home: 'Início', all: 'Guias em português', short: 'Resposta curta', steps: 'Passo a passo', faq: 'Perguntas frequentes', more: 'Leia também', pricing: 'Ver preços',
     plans: 'Sem conta, até 25 MB. Com conta grátis, 1 GB de espaço e arquivos de até 100 MB. Pro: 10 GB por US$ 4 ao mês ou US$ 29 ao ano.',
-    note: 'A caixa de envio e os botões do aplicativo estão em inglês.',
     common: [
       ['O Tapdrop é grátis?', 'Sim. Sem conta você cria links de até 25 MB. Com conta grátis são 1 GB de espaço e arquivos de até 100 MB.'],
       ['Quem recebe o link precisa de app ou cadastro?', 'Não. O link abre no navegador do celular ou do computador.']
     ]
   },
-  hub: { title: 'Transforme arquivos em links e QR codes: guias', h1: 'Envie arquivos por link', sub: 'Guias curtos para transformar PDF, fotos, vídeos e áudio em link ou QR code.' },
+  // Search title and description of the home and pricing pages
+  hub: { title: 'Transforme Arquivos em Link e QR Code, Grátis', sub: 'Transforme PDF, foto ou vídeo em um link com QR code. Enviou o arquivo errado? Troque e o link continua o mesmo. Até 25 MB sem conta.' },
+  price: { title: 'Preços do Tapdrop: Grátis, US$ 4 por Mês ou US$ 49', sub: 'O plano grátis tem 1 GB e todos os controles. O Pro dá 10 GB por US$ 4 ao mês ou US$ 29 ao ano. Vitalício: US$ 49 uma única vez.' },
   pages: [
     { k: 'pdf', slug: 'transformar-pdf-em-link', nav: 'PDF em link', accept: '.pdf',
       title: 'Transformar PDF em Link Grátis em 1 Minuto', h1: 'Como transformar PDF em link',
       sub: 'Envie o PDF e copie o link para mandar no WhatsApp ou por e-mail.',
-      a: 'Envie o PDF para o Tapdrop, toque em "Make my link" e copie o endereço. Quem abrir lê o PDF no navegador e pode baixar.',
+      a: 'Envie o PDF para o Tapdrop, toque em "Criar meu link" e copie o endereço. Quem abrir lê o PDF no navegador e pode baixar.',
       s: [['Escolha o PDF', 'Arraste para a caixa ou toque para procurar.'], ['Crie o link', 'Se quiser, coloque senha ou validade antes.'], ['Compartilhe', 'Cole no chat ou imprima o QR code.']],
       th: 'O que fazer conforme o tamanho', head: ['Tamanho do PDF', 'O que precisa'],
       rows: [['Até 25 MB', 'Nem conta precisa'], ['De 25 a 100 MB', 'Conta grátis'], ['Acima de 100 MB', 'Comprimir ou dividir o PDF']],

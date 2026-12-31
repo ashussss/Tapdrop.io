@@ -4,18 +4,19 @@ export default {
   ui: {
     home: 'Home', all: 'Hindi guides', short: 'Seedha jawab', steps: 'Kaise karein', faq: 'Aksar pooche jaane wale sawal', more: 'Aur padhein', pricing: 'Pricing dekhein',
     plans: 'Bina account 25 MB tak. Free account par 1 GB jagah aur har file 100 MB tak. Pro mein 10 GB, $4 mahina ya $29 saal.',
-    note: 'Upload box aur app ke buttons abhi English mein hain.',
     common: [
       ['Kya Tapdrop free hai?', 'Haan. Bina account 25 MB tak ka link ban jaata hai. Free account par 1 GB jagah milti hai aur ek file 100 MB tak ho sakti hai. Zyada jagah chahiye to Pro hai.'],
       ['Jise link bhejun, kya usko app ya account chahiye?', 'Nahi. Link phone ya computer ke browser mein seedha khul jaata hai.']
     ]
   },
-  hub: { title: 'File ka link aur QR code kaise banayein: Hindi guides', h1: 'File bhejne ke aasaan tareeke', sub: 'PDF, photo, video aur audio ka link ya QR code banane ke chhote, seedhe guides.' },
+  // Search title and description of the home and pricing pages
+  hub: { title: 'File ka Link aur QR Code Banao Free, Baad Mein File Badlo', sub: 'PDF, photo ya video ka link aur QR code banao. Galat file chali gayi? File badlo, link wahi rahega. Bina account 25 MB tak, free account par 1 GB.' },
+  price: { title: 'Tapdrop Pricing: Free, $4 Mahina ya $49 Ek Baar', sub: 'Free par 1 GB aur saare link controls. Pro mein 10 GB, $4 mahina ya $29 saal. Lifetime $49, ek hi baar.' },
   pages: [
     { k: 'pdf', slug: 'pdf-link-kaise-banaye', nav: 'PDF ka link', accept: '.pdf',
       title: 'PDF ka Link Kaise Banaye (Free, 1 Minute Mein)', h1: 'PDF ka link kaise banaye',
       sub: 'PDF upload karo aur link mil jaata hai, jise WhatsApp, email ya SMS mein paste kar sakte ho.',
-      a: 'Tapdrop par PDF upload karo, "Make my link" dabao aur link copy kar lo. Jise bhejoge uske phone ke browser mein PDF khul jaayega, download bhi kar sakta hai.',
+      a: 'Tapdrop par PDF upload karo, "Mera link banao" dabao aur link copy kar lo. Jise bhejoge uske phone ke browser mein PDF khul jaayega, download bhi kar sakta hai.',
       s: [['PDF chuno', 'Upload box mein PDF daalo, phone ki Files se bhi chalega.'], ['Link banao', 'Chaho to pehle password ya expiry set kar lo.'], ['Bhej do', 'Link copy karke chat mein paste karo ya QR print karo.']],
       th: 'PDF bada ho to kya karein', head: ['PDF ka size', 'Kya chahiye'],
       rows: [['25 MB tak', 'Bina account ke link'], ['25 se 100 MB', 'Free account'], ['100 MB se upar', 'PDF ko compress ya do hisson mein karo']],
@@ -91,11 +92,11 @@ export default {
     { k: 'sell', slug: 'notes-online-kaise-beche', nav: 'Notes UPI se bechna', accept: '.pdf,.zip',
       title: 'Notes Online Kaise Beche: Seedha UPI Par Paisa', h1: 'Notes online kaise beche, seedha UPI par',
       sub: 'PDF par rupaye mein daam lagao, link share karo. Paisa seedha aapke UPI ID par aata hai.',
-      a: 'Tapdrop par sign in karo, PDF upload karte waqt "sell" option on karo, daam aur apni UPI ID daalo. Buyer link khol kar UPI se pay karta hai. Tapdrop ki fee har sale par 8% hai.',
+      a: 'Tapdrop par sign in karo, PDF upload karte waqt "Yeh file becho" option on karo, daam aur apni UPI ID daalo. Buyer link khol kar UPI se pay karta hai. Tapdrop ki fee har sale par 8% hai.',
       s: [['Sign in karke PDF daalo', 'Bechne ke liye account zaroori hai.'], ['Daam aur UPI ID likho', 'Jaise ₹99 aur yourname@okaxis.'], ['Link share karo', 'Class group, Telegram ya Instagram bio mein.']],
       th: 'Har sale par hisaab', head: ['Daam', 'Tapdrop fee (8%)', 'Fee ke baad bacha'],
       rows: [['₹49', 'Lagbhag ₹4', 'Lagbhag ₹45'], ['₹99', 'Lagbhag ₹8', 'Lagbhag ₹91'], ['₹299', 'Lagbhag ₹24', 'Lagbhag ₹275']],
-      note: 'Poora paisa pehle aapke UPI ID par aata hai, 8% fee Tapdrop ko alag se deni hoti hai. Zaroori baat: payment bank se apne aap verify nahi hota. Buyer "I\'ve paid" dabata hai aur file khul jaati hai. Har order ka code UPI note mein hota hai, apne statement se milate raho. Mehenge material ke liye yeh tareeka theek nahi.',
+      note: 'Poora paisa pehle aapke UPI ID par aata hai, 8% fee Tapdrop ko alag se deni hoti hai. Zaroori baat: payment bank se apne aap verify nahi hota. Buyer "Maine pay kar diya" dabata hai aur file khul jaati hai. Har order ka code UPI note mein hota hai, apne statement se milate raho. Mehenge material ke liye yeh tareeka theek nahi.',
       f: [['Paisa kab milta hai?', 'Buyer ka UPI payment seedha aapke UPI ID par jaata hai, beech mein Tapdrop paise nahi rakhta.'], ['Kya kisi aur ke notes bech sakte hain?', 'Nahi. Sirf apna banaya hua material becho. Coaching ya kitaab ki copy bechna copyright todta hai.']] }
   ]
 };
