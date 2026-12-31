@@ -9,6 +9,7 @@ import { COMPARE, CHECKED } from './compare.js';
 import { TOOL_GROUPS } from './programmatic/index.js';
 import { Link, navigate } from '../lib/router.jsx';
 import { useAuth, authError } from '../lib/auth.jsx';
+import { useLang } from '../i18n/index.jsx';
 import {
   PAGES, CONTROLS, FACTS, LEGAL, USE_CASE_PAGES, TOOL_PAGES, COMPARE_PAGES, pageFaq, SUPPORT_EMAIL, UPDATED, PLANS, questionFor, howFor, howTitle, SITE_URL, DEFINITION, FIT, PRICING_FAQ, FAQ_PAGE
 } from './content.js';
@@ -239,26 +240,32 @@ export function Hub({ kind }) {
 
 // ---------- Pricing ----------
 export function Pricing() {
+  const { t, usd, faqs } = useLang();
+  const rows = [
+    ['Price', usd(0), t('{month}/mo or {year}/yr', { month: usd(PLANS.monthly.price), year: usd(PLANS.yearly.price) })], ['Storage', '1 GB', '10 GB'], ['Max file size', '100 MB', '100 MB'],
+    ['Links', 'Unlimited within 1 GB', 'Unlimited within 10 GB'], ['Replace file, keep URL', '✓', '✓'], ['Password, end date, open cap', '✓', '✓'], ['Readable link names', '✓', '✓'], ['QR codes', '✓', '✓'],
+    ['Open count', '✓', '✓'], ['Photo galleries', '✓', '✓'], ['HTML page hosting', '—', '✓'], ['"Powered by TapDrop" on your links', 'Shown', 'Removed']
+  ];
   return (
     <>
       <Section className="text-center">
-        <h1 className="font-display text-5xl md:text-6xl font-extrabold text-white tracking-tight">Every control is free. You pay for space.</h1>
-        <p className="mt-4 text-lg text-zinc-400">Replace, password, end date, QR and open count are on Free. Pro gives you 10 GB and takes our name off your links.</p>
+        <h1 className="font-display text-5xl md:text-6xl font-extrabold text-white tracking-tight">{t('Every control is free. You pay for space.')}</h1>
+        <p className="mt-4 text-lg text-zinc-400">{t('Replace, password, end date, QR and open count are on Free. Pro gives you 10 GB and takes our name off your links.')}</p>
         <div className="mt-12 text-left"><PricingCards /></div>
       </Section>
-      <Section title="Free vs Pro, line by line">
+      <Section title={t('Free vs Pro, line by line')}>
         <div className="overflow-x-auto rounded-3xl border border-line">
           <table className="w-full text-sm">
-            <thead className="bg-surface"><tr><th className="p-4 text-left text-zinc-300">Feature</th><th className="p-4 text-zinc-300">Free</th><th className="p-4 text-lime">Pro</th></tr></thead>
+            <thead className="bg-surface"><tr><th className="p-4 text-left text-zinc-300">{t('Feature')}</th><th className="p-4 text-zinc-300">{t('Free')}</th><th className="p-4 text-lime">Pro</th></tr></thead>
             <tbody>
-              {[['Price', '$0', `$${PLANS.monthly.price}/mo or $${PLANS.yearly.price}/yr`], ['Storage', '1 GB', '10 GB'], ['Max file size', '100 MB', '100 MB'], ['Links', 'Unlimited within 1 GB', 'Unlimited within 10 GB'], ['Replace file, keep URL', '✓', '✓'], ['Password, end date, open cap', '✓', '✓'], ['Readable link names', '✓', '✓'], ['QR codes', '✓', '✓'], ['Open count', '✓', '✓'], ['Photo galleries', '✓', '✓'], ['HTML page hosting', '—', '✓'], ['"Powered by TapDrop" on your links', 'Shown', 'Removed']].map(([a, b, c]) => (
-                <tr key={a} className="border-t border-line"><td className="p-4 text-zinc-200">{a}</td><td className="p-4 text-center text-zinc-400">{b}</td><td className="p-4 text-center text-white">{c}</td></tr>
+              {rows.map(([a, b, c]) => (
+                <tr key={a} className="border-t border-line"><td className="p-4 text-zinc-200">{t(a)}</td><td className="p-4 text-center text-zinc-400">{t(b)}</td><td className="p-4 text-center text-white">{t(c)}</td></tr>
               ))}
             </tbody>
           </table>
         </div>
       </Section>
-      <Faq items={PRICING_FAQ} title="About paying" />
+      <Faq items={faqs(PRICING_FAQ)} title={t('About paying')} />
     </>
   );
 }
@@ -359,8 +366,10 @@ export function Legal({ path }) {
 }
 
 // ---------- Auth ----------
+const PLAN_WORDS = { monthly: 'Monthly', yearly: 'Yearly' };
 export function AuthPage({ mode, query }) {
   const { google, login, signup, reset, user } = useAuth();
+  const { t } = useLang();
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
   const [err, setErr] = useState(() => (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('td_auth_err')) || '');
@@ -369,38 +378,39 @@ export function AuthPage({ mode, query }) {
   const done = () => {
     navigate(plan ? `/dashboard?plan=${plan}` : '/dashboard');
   };
-  const go = async (fn) => { setErr(''); try { await fn(); done(); } catch (e) { setErr(authError(e)); } };
+  const go = async (fn) => { setErr(''); try { await fn(); done(); } catch (e) { setErr(t(authError(e))); } };
   if (user) { setTimeout(() => navigate(plan ? `/dashboard?plan=${plan}` : '/dashboard', { replace: true })); }
   return (
     <section className="mx-auto max-w-md px-4 py-20">
-      <h1 className="font-display text-4xl font-extrabold text-white text-center">{mode === 'signup' ? 'Make a free account' : 'Log back in'}</h1>
-      {plan && <p className="mt-3 text-center text-sm text-lime">You picked {plan === 'lifetime' ? 'Lifetime' : `Pro ${plan}`}. Sign in to continue.</p>}
+      <h1 className="font-display text-4xl font-extrabold text-white text-center">{mode === 'signup' ? t('Make a free account') : t('Log back in')}</h1>
+      {plan && <p className="mt-3 text-center text-sm text-lime">{t('You picked {plan}. Sign in to continue.', { plan: plan === 'lifetime' ? t('Lifetime') : `Pro ${t(PLAN_WORDS[plan] || plan)}` })}</p>}
       <div className="mt-8 rounded-3xl border border-line bg-surface p-7">
-        <button onClick={() => go(google)} className="btn-ghost w-full">Continue with Google</button>
-        <div className="my-5 text-center text-xs text-zinc-500">or</div>
+        <button onClick={() => go(google)} className="btn-ghost w-full">{t('Continue with Google')}</button>
+        <div className="my-5 text-center text-xs text-zinc-500">{t('or')}</div>
         <form onSubmit={(e) => { e.preventDefault(); go(() => (mode === 'signup' ? signup(email, pw) : login(email, pw))); }} className="space-y-3">
-          <input className="inp-box" type="email" required placeholder="you@email.com" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-          <input className="inp-box" type="password" required placeholder="Password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} />
-          <button className="btn-lime w-full py-3">{mode === 'signup' ? 'Create account' : 'Log in'}</button>
+          <input className="inp-box" type="email" required placeholder={t('you@email.com')} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+          <input className="inp-box" type="password" required placeholder={t('Password')} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} />
+          <button className="btn-lime w-full py-3">{mode === 'signup' ? t('Create account') : t('Log in')}</button>
         </form>
-        {mode === 'login' && <button onClick={async () => { try { await reset(email); setNote('Reset email sent.'); } catch (e) { setErr(authError(e)); } }} className="mt-3 w-full text-xs text-zinc-400 hover:text-white">Forgot password?</button>}
+        {mode === 'login' && <button onClick={async () => { try { await reset(email); setNote(t('Reset email sent.')); } catch (e) { setErr(t(authError(e))); } }} className="mt-3 w-full text-xs text-zinc-400 hover:text-white">{t('Forgot password?')}</button>}
         {err && <p className="mt-3 text-sm text-red-400">{err}</p>}
         {note && <p className="mt-3 text-sm text-lime">{note}</p>}
       </div>
       <p className="mt-6 text-center text-sm text-zinc-400">
-        {mode === 'signup' ? <>Have an account? <Link to={`/login${plan ? `?plan=${plan}` : ''}`} className="text-lime">Log in</Link></> : <>New to Tapdrop? <Link to="/signup" className="text-lime">Create a free account</Link></>}
+        {mode === 'signup' ? <>{t('Have an account?')} <Link to={`/login${plan ? `?plan=${plan}` : ''}`} className="text-lime">{t('Log in')}</Link></> : <>{t('New to Tapdrop?')} <Link to="/signup" className="text-lime">{t('Create a free account')}</Link></>}
       </p>
-      <p className="mt-2 text-center text-xs text-zinc-500">By continuing you agree to our <Link to="/terms" className="underline">Terms</Link> and <Link to="/privacy" className="underline">Privacy Policy</Link>.</p>
+      <p className="mt-2 text-center text-xs text-zinc-500">{t('By continuing you agree to our {terms} and {privacy}.', { terms: <Link to="/terms" className="underline">{t('Terms')}</Link>, privacy: <Link to="/privacy" className="underline">{t('Privacy Policy')}</Link> })}</p>
     </section>
   );
 }
 
 export function NotFound() {
+  const { t, to } = useLang();
   return (
     <Section className="text-center">
       <h1 className="font-display text-6xl font-extrabold text-white">404</h1>
-      <p className="mt-3 text-zinc-400">This page dropped off the map.</p>
-      <Link to="/" className="btn-lime mt-8">Back home</Link>
+      <p className="mt-3 text-zinc-400">{t('This page dropped off the map.')}</p>
+      <Link to={to('/')} className="btn-lime mt-8">{t('Back home')}</Link>
     </Section>
   );
 }

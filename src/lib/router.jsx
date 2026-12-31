@@ -1,11 +1,15 @@
 import React, { useEffect, useState } from 'react';
+import { localPath, preferred } from '../i18n/index.jsx';
 
 const listeners = new Set();
 export function navigate(to, { replace = false } = {}) {
+  to = localPath(preferred(), to); // home and pricing open in the visitor's language
   if (to === window.location.pathname + window.location.search) return;
   window.history[replace ? 'replaceState' : 'pushState']({}, '', to);
   listeners.forEach((l) => l());
-  if (!to.includes('#')) window.scrollTo({ top: 0 });
+  const id = to.split('#')[1];
+  if (!id) window.scrollTo({ top: 0 });
+  else document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); // already on that page
 }
 
 export function usePath() {

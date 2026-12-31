@@ -3,18 +3,19 @@ export default {
   ui: {
     home: 'Inicio', all: 'Guías en español', short: 'Respuesta corta', steps: 'Cómo hacerlo', faq: 'Preguntas frecuentes', more: 'Sigue leyendo', pricing: 'Ver precios',
     plans: 'Sin cuenta, hasta 25 MB. Con cuenta gratis, 1 GB de espacio y archivos de hasta 100 MB. Pro: 10 GB por 4 USD al mes o 29 USD al año.',
-    note: 'El cuadro de subida y los botones de la aplicación están en inglés.',
     common: [
       ['¿Tapdrop es gratis?', 'Sí. Sin cuenta puedes crear enlaces de hasta 25 MB. Con una cuenta gratis tienes 1 GB y archivos de hasta 100 MB.'],
       ['¿Quien recibe el enlace necesita una app o una cuenta?', 'No. El enlace se abre en el navegador del móvil o del ordenador.']
     ]
   },
-  hub: { title: 'Convierte archivos en enlaces y códigos QR: guías', h1: 'Envía archivos con un enlace', sub: 'Guías cortas para convertir PDF, fotos, vídeos y audio en un enlace o un código QR.' },
+  // Search title and description of the home and pricing pages
+  hub: { title: 'Convierte Archivos en Enlaces y Códigos QR, Gratis', sub: 'Convierte un PDF, foto o vídeo en un enlace con código QR. ¿Archivo equivocado? Cámbialo y el enlace sigue igual. Hasta 25 MB sin cuenta.' },
+  price: { title: 'Precios de Tapdrop: Gratis, 4 USD al Mes o 49 USD', sub: 'El plan gratis tiene 1 GB y todos los controles. Pro da 10 GB por 4 USD al mes o 29 USD al año. De por vida: 49 USD una sola vez.' },
   pages: [
     { k: 'pdf', slug: 'convertir-pdf-a-link', nav: 'PDF a link', accept: '.pdf',
       title: 'Convertir PDF a Link Gratis en Un Minuto', h1: 'Convierte un PDF en un link',
       sub: 'Sube el PDF y copia el enlace para WhatsApp, correo o redes.',
-      a: 'Sube el PDF a Tapdrop, pulsa "Make my link" y copia la dirección. Quien la abra lee el PDF en el navegador y puede descargarlo.',
+      a: 'Sube el PDF a Tapdrop, pulsa "Crear mi enlace" y copia la dirección. Quien la abra lee el PDF en el navegador y puede descargarlo.',
       s: [['Elige el PDF', 'Arrástralo al cuadro o tócalo para buscarlo.'], ['Crea el enlace', 'Si quieres, añade contraseña o fecha de caducidad antes.'], ['Compártelo', 'Pega el enlace en un chat o imprime el código QR.']],
       th: 'Qué hacer según el peso del PDF', head: ['Peso', 'Qué necesitas'],
       rows: [['Hasta 25 MB', 'Nada, ni cuenta'], ['De 25 a 100 MB', 'Cuenta gratis'], ['Más de 100 MB', 'Comprimir o dividir el PDF']],

@@ -4,46 +4,53 @@ import UploadWidget from './UploadWidget.jsx';
 import { Section, Faq, PricingCards, FinalCta, Qr } from './ui.jsx';
 import { Link } from '../lib/router.jsx';
 import { track } from '../lib/analytics.js';
-import { SITE_URL, CHROME_STORE_URL, CONTROLS, JOBS, STEPS, HOME_FAQ, PAINS, DEFINITION, PAGES } from './content.js';
+import { useLang } from '../i18n/index.jsx';
+import { langGuides } from './lang/index.js';
+import { LangCards } from './lang/LangPage.jsx';
+import { SITE_URL, CHROME_STORE_URL, CONTROLS, JOBS, STEPS, HOME_FAQ, PAINS, DEFINITION, PAGES, PLANS } from './content.js';
 
 const FORMATS = ['PDF', 'JPG', 'PNG', 'HEIC', 'MP4', 'MOV', 'MP3', 'WAV', 'DOCX', 'PPTX', 'XLSX', 'CSV', 'JSON', 'HTML', 'ZIP', 'TXT', 'MD', 'WEBP', 'GIF', 'M4A', 'JS', 'PY', 'SVG', 'WEBM'];
 
+// Other languages get the same page, with their own guides in place of the parts that lead to English pages.
 export default function Home() {
+  const { lang, t, faqs } = useLang();
+  const en = lang === 'en';
   return (
     <>
       <Hero />
       <FormatStrip />
       <WhatIsIt />
-      <Problems />
+      {en && <Problems />}
       <HowItWorks />
       <Controls />
       <Tracking />
-      <Jobs />
-      <Section id="pricing" eyebrow="Pricing" title="Free until you need more">
+      {en ? <Jobs /> : <Section eyebrow={t('Guides')} title={t('Step-by-step guides')}><LangCards /></Section>}
+      <Section id="pricing" eyebrow={t('Pricing')} title={t('Free until you need more')}>
         <PricingCards />
       </Section>
-      <Faq items={HOME_FAQ} />
+      <Faq items={faqs(HOME_FAQ)} />
       <FinalCta />
     </>
   );
 }
 
 function Hero() {
+  const { t } = useLang();
   return (
     <section className="relative overflow-hidden">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_70%_0%,rgba(198,255,0,.16),transparent_60%)]" />
       <div className="pointer-events-none absolute inset-0 grid-dots opacity-40" />
       <div className="relative mx-auto max-w-6xl px-4 pt-14 pb-16 md:pt-20 grid gap-12 lg:grid-cols-[1.05fr_1fr] items-center">
         <div>
-          <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs text-zinc-300"><Sparkles size={12} className="text-lime" />Sent the wrong file? Fix it. The link stays.</p>
+          <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs text-zinc-300"><Sparkles size={12} className="text-lime" />{t('Sent the wrong file? Fix it. The link stays.')}</p>
           <h1 className="mt-5 font-display text-[44px] leading-[1] md:text-7xl font-extrabold tracking-tight text-white">
-            Send the link once.<br /><span className="text-lime">Fix the file</span> any time.
+            {t('Send the link once.')}<br />{t('{fix} any time.', { fix: <span className="text-lime">{t('Fix the file')}</span> })}
           </h1>
-          <p className="mt-6 max-w-lg text-lg text-zinc-400">Most file links are frozen the moment you hit send. A Tapdrop link isn't: swap the file and the same link and printed QR open the new version. No expiry timer, no sign-in for the person opening it.</p>
+          <p className="mt-6 max-w-lg text-lg text-zinc-400">{t('Most file links are frozen the moment you hit send. A Tapdrop link isn\'t: swap the file and the same link and printed QR open the new version. No expiry timer, no sign-in for the person opening it.')}</p>
           <ul className="mt-6 grid gap-2 text-sm text-zinc-300 sm:grid-cols-3">
-            <li className="flex items-center gap-2"><RefreshCw size={16} className="text-lime" />Same link, new file</li>
-            <li className="flex items-center gap-2"><InfinityIcon size={16} className="text-lime" />No countdown on links</li>
-            <li className="flex items-center gap-2"><ShieldCheck size={16} className="text-lime" />Your email stays hidden</li>
+            <li className="flex items-center gap-2"><RefreshCw size={16} className="text-lime" />{t('Same link, new file')}</li>
+            <li className="flex items-center gap-2"><InfinityIcon size={16} className="text-lime" />{t('No countdown on links')}</li>
+            <li className="flex items-center gap-2"><ShieldCheck size={16} className="text-lime" />{t('Your email stays hidden')}</li>
           </ul>
           <ChromeStoreButton className="mt-8 hidden lg:inline-flex" />
         </div>
@@ -63,6 +70,7 @@ function Hero() {
 }
 
 function ChromeStoreButton({ className = '' }) {
+  const { t } = useLang();
   return (
     <a
       href={CHROME_STORE_URL}
@@ -73,7 +81,7 @@ function ChromeStoreButton({ className = '' }) {
     >
       <Chrome size={28} className="shrink-0 text-lime" aria-hidden="true" />
       <span className="text-left leading-tight">
-        <span className="block text-xs text-zinc-400">Available in the</span>{' '}
+        <span className="block text-xs text-zinc-400">{t('Available in the')}</span>{' '}
         <span className="block font-semibold">Chrome Web Store</span>
       </span>
     </a>
@@ -82,6 +90,7 @@ function ChromeStoreButton({ className = '' }) {
 
 // Browsers only autoplay muted video, so the voice needs one tap. The button restarts the film with sound.
 function ExplainerVideo() {
+  const { t } = useLang();
   const video = useRef(null);
   const [muted, setMuted] = useState(true);
   // The film is several MB: fetch and play it only once it is on screen.
@@ -116,10 +125,10 @@ function ExplainerVideo() {
       <figcaption className="flex flex-col items-start gap-3 px-3 py-3 text-xs text-zinc-500 sm:flex-row-reverse sm:items-center sm:justify-between">
         {muted && (
           <button type="button" onClick={playWithSound} className="inline-flex shrink-0 items-center gap-2 rounded-full bg-lime px-4 py-2 text-sm font-semibold text-ink hover:brightness-110">
-            <Volume2 size={16} />Play with sound
+            <Volume2 size={16} />{t('Play with sound')}
           </button>
         )}
-        <span>One-minute tour: one-time links, download limits, time-lock, replace a file on the same link, file requests, secure ZIP, secret messages and selling files on UPI.</span>
+        <span>{t('One-minute tour: one-time links, download limits, time-lock, replace a file on the same link, file requests, secure ZIP, secret messages and selling files on UPI.')}</span>
       </figcaption>
     </>
   );
@@ -127,17 +136,20 @@ function ExplainerVideo() {
 
 const POPULAR = ['/pdf-to-link', '/image-to-link', '/video-to-link', '/pdf-to-qr-code', '/large-file-transfer', '/password-protected-pdf', '/image-to-url', '/pdf-to-url', '/video-to-url', '/html-hosting', '/secure-zip', '/qr-code-generator'];
 
+const pill = 'inline-block rounded-full border border-line px-3.5 py-1.5 text-zinc-300 hover:border-lime hover:text-white';
+
 function WhatIsIt() {
+  const { lang, t } = useLang();
+  const links = lang === 'en'
+    ? [...POPULAR.map((x) => PAGES.find((p) => p.path === x)).map((p) => [p.nav, p.path]), ['Sell files with UPI', '/features/upi-paid-links']]
+    : langGuides(lang);
   return (
     <Section className="!pb-0">
       <div className="rounded-3xl border border-line bg-surface p-7 md:p-9">
-        <h2 className="font-display text-2xl md:text-3xl font-bold text-white">What is Tapdrop?</h2>
-        <p className="mt-3 max-w-3xl text-lg text-zinc-300 leading-relaxed">{DEFINITION}</p>
+        <h2 className="font-display text-2xl md:text-3xl font-bold text-white">{t('What is Tapdrop?')}</h2>
+        <p className="mt-3 max-w-3xl text-lg text-zinc-300 leading-relaxed">{t(DEFINITION)}</p>
         <ul className="mt-6 flex flex-wrap gap-2 text-sm">
-          {POPULAR.map((x) => PAGES.find((p) => p.path === x)).map((p) => (
-            <li key={p.path}><Link to={p.path} className="inline-block rounded-full border border-line px-3.5 py-1.5 text-zinc-300 hover:border-lime hover:text-white">{p.nav}</Link></li>
-          ))}
-          <li><Link to="/features/upi-paid-links" className="inline-block rounded-full border border-line px-3.5 py-1.5 text-zinc-300 hover:border-lime hover:text-white">Sell files with UPI</Link></li>
+          {links.map(([label, href]) => <li key={href}><Link to={href} className={pill}>{label}</Link></li>)}
         </ul>
       </div>
     </Section>
@@ -157,23 +169,24 @@ function FormatStrip() {
 }
 
 function Controls() {
+  const { t } = useLang();
   const [a, setA] = useState(CONTROLS[0].id);
   const cur = CONTROLS.find((c) => c.id === a);
   return (
-    <Section eyebrow="Also on every link" title="Password, expiry, QR, tracking" sub="The usual controls, free on every plan. Most file links stop here; ours is where it starts.">
+    <Section eyebrow={t('Also on every link')} title={t('Password, expiry, QR, tracking')} sub={t('The usual controls, free on every plan. Most file links stop here; ours is where it starts.')}>
       <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
         <div className="space-y-2">
           {CONTROLS.map((c) => (
             <button key={c.id} onClick={() => setA(c.id)} className={`w-full text-left rounded-2xl border p-5 transition ${a === c.id ? 'border-lime bg-lime/5' : 'border-line bg-surface hover:border-zinc-600'}`}>
-              <div className="flex items-center justify-between"><h3 className="font-semibold text-white">{c.title}</h3><span className="text-[10px] font-bold uppercase tracking-wider text-lime">Free</span></div>
-              <p className={`text-sm text-zinc-400 mt-1 ${a === c.id ? 'block' : 'hidden md:block'}`}>{c.d}</p>
+              <div className="flex items-center justify-between"><h3 className="font-semibold text-white">{t(c.title)}</h3><span className="text-[10px] font-bold uppercase tracking-wider text-lime">{t('Free')}</span></div>
+              <p className={`text-sm text-zinc-400 mt-1 ${a === c.id ? 'block' : 'hidden md:block'}`}>{t(c.d)}</p>
             </button>
           ))}
         </div>
         <div className="rounded-3xl border border-line bg-gradient-to-br from-surface to-ink p-8 grid place-items-center min-h-[320px]">
           <div className="w-full max-w-sm rounded-2xl border border-line bg-ink p-6 text-center">
-            <p className="text-xs uppercase tracking-widest text-zinc-500">{cur.title}</p>
-            {cur.id === 'qr' ? <div className="mt-4"><Qr value={SITE_URL} size={150} /></div> : <p className="mt-4 font-mono text-xl text-lime break-all">{cur.demo}</p>}
+            <p className="text-xs uppercase tracking-widest text-zinc-500">{t(cur.title)}</p>
+            {cur.id === 'qr' ? <div className="mt-4"><Qr value={SITE_URL} size={150} /></div> : <p className="mt-4 font-mono text-xl text-lime break-all">{t(cur.demo)}</p>}
             <div className="mt-5 h-2 rounded-full bg-surface overflow-hidden"><div className="h-full w-2/3 bg-lime" /></div>
           </div>
         </div>
@@ -219,19 +232,20 @@ function Jobs() {
   );
 }
 
-export function HowItWorks({ title = 'Send once. Fix forever.', steps = STEPS }) {
+export function HowItWorks({ title, steps = STEPS }) {
+  const { t, usd } = useLang();
   return (
-    <Section eyebrow="The flow" title={title}>
+    <Section eyebrow={t('The flow')} title={title || t('Send once. Fix forever.')}>
       <ol className="grid gap-4 md:grid-cols-3">
         {steps.map((s, i) => (
           <li key={s.t} className="rounded-3xl border border-line bg-surface p-7">
             <span className="grid h-10 w-10 place-items-center rounded-full bg-lime font-display font-extrabold text-ink">{i + 1}</span>
-            <h3 className="mt-5 font-display text-xl font-bold text-white">{s.t}</h3>
-            <p className="mt-2 text-zinc-400">{s.d}</p>
+            <h3 className="mt-5 font-display text-xl font-bold text-white">{t(s.t)}</h3>
+            <p className="mt-2 text-zinc-400">{t(s.d)}</p>
           </li>
         ))}
       </ol>
-      <p className="mt-6 text-sm text-zinc-500">1 GB free. 10 GB on Pro, from $2.42 a month when paid yearly.</p>
+      <p className="mt-6 text-sm text-zinc-500">{t('1 GB free. 10 GB on Pro, from {price} a month when paid yearly.', { price: usd(PLANS.yearly.perMonth) })}</p>
     </Section>
   );
 }
@@ -256,40 +270,41 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const OPENS = [3, 7, 4, 12, 9, 15, 6];
 
 function Tracking() {
+  const { lang, t } = useLang();
   const [hover, setHover] = useState(5);
   const max = Math.max(...OPENS);
   return (
     <Section>
       <div className="grid gap-10 lg:grid-cols-2 items-center">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-lime mb-3">Open counter</p>
-          <h2 className="font-display text-3xl md:text-[44px] leading-[1.05] font-extrabold tracking-tight text-white">Did they look at it yet?</h2>
-          <p className="mt-4 text-lg text-zinc-400">Skip the “did you get my file?” text. Each link counts how often it was opened and when the latest open was, so your follow-up lands at the right moment.</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-lime mb-3">{t('Open counter')}</p>
+          <h2 className="font-display text-3xl md:text-[44px] leading-[1.05] font-extrabold tracking-tight text-white">{t('Did they look at it yet?')}</h2>
+          <p className="mt-4 text-lg text-zinc-400">{t('Skip the “did you get my file?” text. Each link counts how often it was opened and when the latest open was, so your follow-up lands at the right moment.')}</p>
           <ul className="mt-6 space-y-2.5 text-zinc-300">
-            {['Running count per link', 'Time of the latest open', 'Optional cap: off after N opens', 'On Free as well'].map((t) => (
-              <li key={t} className="flex gap-2.5"><Check size={18} className="text-lime shrink-0" />{t}</li>
+            {['Running count per link', 'Time of the latest open', 'Optional cap: off after N opens', 'On Free as well'].map((x) => (
+              <li key={x} className="flex gap-2.5"><Check size={18} className="text-lime shrink-0" />{t(x)}</li>
             ))}
           </ul>
-          <a href="#tools" className="btn-ghost mt-8">Check a link's opens <ArrowRight size={14} /></a>
+          {lang === 'en' && <a href="#tools" className="btn-ghost mt-8">Check a link's opens <ArrowRight size={14} /></a>}
         </div>
         <div className="min-w-0 rounded-3xl border border-line bg-surface p-6">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs text-zinc-500">acme-proposal.pdf</p>
-              <p className="font-display text-3xl font-extrabold text-white">{OPENS.reduce((a, b) => a + b, 0)} <span className="text-base font-medium text-zinc-500">opens this week</span></p>
+              <p className="font-display text-3xl font-extrabold text-white">{OPENS.reduce((a, b) => a + b, 0)} <span className="text-base font-medium text-zinc-500">{t('opens this week')}</span></p>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-lime/15 px-3 py-1 text-xs text-lime"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-lime" />Opened 2 min ago</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-lime/15 px-3 py-1 text-xs text-lime"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-lime" />{t('Opened 2 min ago')}</span>
           </div>
           <div className="mt-8 flex h-48 items-end gap-3" onMouseLeave={() => setHover(5)}>
             {OPENS.map((v, i) => (
-              <button key={DAYS[i]} type="button" onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} className="group relative flex h-full flex-1 flex-col justify-end items-center gap-2" aria-label={`${DAYS[i]}: ${v} opens`}>
+              <button key={DAYS[i]} type="button" onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} className="group relative flex h-full flex-1 flex-col justify-end items-center gap-2" aria-label={t('{day}: {n} opens', { day: t(DAYS[i]), n: v })}>
                 {hover === i && <span className="absolute -top-1 rounded-md bg-white px-2 py-0.5 text-xs font-bold text-ink">{v}</span>}
                 <span className={`w-full rounded-t-lg transition-all ${hover === i ? 'bg-lime' : 'bg-zinc-700'}`} style={{ height: `${(v / max) * 80}%` }} />
-                <span className="text-[11px] text-zinc-500">{DAYS[i]}</span>
+                <span className="text-[11px] text-zinc-500">{t(DAYS[i])}</span>
               </button>
             ))}
           </div>
-          <p className="mt-4 text-xs text-zinc-600">Sample data. Your dashboard shows your real numbers.</p>
+          <p className="mt-4 text-xs text-zinc-600">{t('Sample data. Your dashboard shows your real numbers.')}</p>
         </div>
       </div>
     </Section>

@@ -1,8 +1,9 @@
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
 import UploadWidget from '../UploadWidget.jsx';
 import { Section, Faq } from '../ui.jsx';
 import { Link } from '../../lib/router.jsx';
+import { useLang } from '../../i18n/index.jsx';
+import { LangRow } from '../LangSwitch.jsx';
 import { LANGS } from './index.js';
 
 const Cards = ({ items }) => (
@@ -16,48 +17,34 @@ const Cards = ({ items }) => (
   </div>
 );
 
-const Switcher = ({ current }) => (
-  <p className="mt-6 flex flex-wrap gap-x-4 gap-y-1 text-sm text-zinc-500">
-    <Link to="/" lang="en" className="hover:text-white">English</Link>
-    {LANGS.filter((l) => l.code !== current).map((l) => <Link key={l.code} to={`/${l.code}`} lang={l.lang} className="hover:text-white">{l.name}</Link>)}
-  </p>
-);
+const url = (l, p) => `/${l.code}/${p.slug}`;
+
+/** Every guide in the current language, as cards. */
+export function LangCards() {
+  const { lang } = useLang();
+  const l = LANGS.find((x) => x.code === lang);
+  return <Cards items={l.pages.map((p) => [url(l, p), p.h1, p.sub])} />;
+}
 
 const cell = (v) => (v === true ? '✓' : v === false ? '—' : v);
 
 export default function LangPage({ page }) {
   const { l } = page;
   const t = l.ui;
-  const url = (p) => `/${l.code}/${p.slug}`;
   const at = l.pages.findIndex((p) => p.slug === page.slug);
-  const near = page.hub ? l.pages : Array.from({ length: 6 }, (_, i) => l.pages[(at + 1 + i) % l.pages.length]);
-
-  if (page.hub) {
-    return (
-      <div lang={l.lang}>
-        <Section>
-          <h1 className="max-w-3xl font-display text-4xl md:text-6xl font-extrabold tracking-tight text-white">{page.h1}</h1>
-          <p className="mt-4 mb-10 max-w-2xl text-lg text-zinc-400">{page.sub}</p>
-          <Cards items={near.map((p) => [url(p), p.h1, p.sub])} />
-          <p className="mt-10 text-zinc-400">{t.plans} <Link to="/pricing" className="text-lime underline">{t.pricing}</Link></p>
-          <Switcher current={l.code} />
-        </Section>
-      </div>
-    );
-  }
+  const near = Array.from({ length: 6 }, (_, i) => l.pages[(at + 1 + i) % l.pages.length]);
 
   return (
     <div lang={l.lang}>
       <section className="mx-auto max-w-6xl px-4 pt-12 pb-10 grid gap-10 items-center lg:grid-cols-2">
         <div>
           <nav className="text-xs text-zinc-500 mb-4" aria-label="Breadcrumb">
-            <Link to="/" className="hover:text-white">{t.home}</Link> / <Link to={`/${l.code}`} className="hover:text-white">{t.all}</Link> / <span className="text-zinc-300">{page.nav}</span>
+            <Link to={`/${l.code}`} className="hover:text-white">{t.home}</Link> / <span className="text-zinc-300">{page.nav}</span>
           </nav>
           <h1 className="font-display text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-[1.05]">{page.h1}</h1>
           <p className="mt-5 text-lg text-zinc-400">{page.sub}</p>
-          <p className="mt-4 text-sm text-zinc-500">{t.note}</p>
         </div>
-        <div lang="en"><UploadWidget initialTab={page.tab || 'upload'} accept={page.accept} compact /></div>
+        <div><UploadWidget initialTab={page.tab || 'upload'} accept={page.accept} compact /></div>
       </section>
 
       <Section className="!py-6">
@@ -87,14 +74,14 @@ export default function LangPage({ page }) {
           </table>
         </div>
         {page.note && <p className="mt-3 text-sm text-zinc-500">{page.note}</p>}
-        <p className="mt-6 text-zinc-400">{t.plans} <Link to="/pricing" className="text-lime underline">{t.pricing}</Link></p>
+        <p className="mt-6 text-zinc-400">{t.plans} <Link to={`/${l.code}/pricing`} className="text-lime underline">{t.pricing}</Link></p>
       </Section>
 
       <Faq items={[...page.f, ...t.common].map(([q, a]) => ({ q, a }))} title={t.faq} />
 
       <Section title={t.more} className="!py-10">
-        <Cards items={near.map((p) => [url(p), p.h1, p.sub])} />
-        <Switcher current={l.code} />
+        <Cards items={near.map((p) => [url(l, p), p.h1, p.sub])} />
+        <LangRow className="mt-6 text-sm" />
       </Section>
     </div>
   );

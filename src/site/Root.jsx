@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, lazy, useEffect, useReducer } from 'react';
 import { AuthProvider } from '../lib/auth.jsx';
 import { usePath } from '../lib/router.jsx';
 import { Nav, Footer, CookieBanner } from './ui.jsx';
@@ -16,6 +16,7 @@ import { applyHead } from './seo.js';
 import LangPage from './lang/LangPage.jsx';
 import { langPage } from './lang/index.js';
 import { trackPage } from '../lib/analytics.js';
+import { LangProvider, prefixOf, rememberLang } from '../i18n/index.jsx';
 
 // App screens are not prerendered, so public pages don't have to download them.
 const Studio = lazy(() => import('../legacy/Studio.jsx'));
@@ -29,6 +30,8 @@ export function Routes({ pathname, query }) {
   const page = PAGES.find((p) => p.path === pathname);
   if (page) return <Landing key={pathname} page={page} />;
   const local = langPage(pathname);
+  if (local?.k === 'hub') return <Home />;
+  if (local?.k === 'pricing') return <Pricing />;
   if (local) return <LangPage key={pathname} page={local} />;
   const feature = featureFor(pathname);
   if (feature) return <FeaturePage key={pathname} feature={feature} />;
@@ -61,19 +64,28 @@ export function Routes({ pathname, query }) {
 // Shared shell, rendered on the server for prerendering and on the client.
 export function Shell({ pathname, query }) {
   return (
-    <AuthProvider>
-      <div className="min-h-screen flex flex-col">
-        <Nav />
-        <main className="flex-1"><Routes pathname={pathname} query={query} /></main>
-        <Footer />
-      </div>
-    </AuthProvider>
+    <LangProvider path={pathname}>
+      <AuthProvider>
+        <div className="min-h-screen flex flex-col">
+          <Nav />
+          <main className="flex-1"><Routes pathname={pathname} query={query} /></main>
+          <Footer />
+        </div>
+      </AuthProvider>
+    </LangProvider>
   );
 }
 
 export default function Root() {
   const { pathname, query } = usePath();
-  useEffect(() => { applyHead(pathname); }, [pathname]);
+  // Picking a language on a page with one address (a shared link, sign in) draws it again.
+  const [picked, redraw] = useReducer((n) => n + 1, 0);
+  useEffect(() => {
+    window.addEventListener('td-lang', redraw);
+    return () => window.removeEventListener('td-lang', redraw);
+  }, []);
+  useEffect(() => { if (prefixOf(pathname)) rememberLang(prefixOf(pathname)); }, [pathname]);
+  useEffect(() => { applyHead(pathname); }, [pathname, picked]);
   useEffect(() => {
     const send = () => trackPage(pathname);
     send();
@@ -105,15 +117,17 @@ export default function Root() {
   }
   if (pathname.startsWith('/d/')) {
     return (
-      <AuthProvider>
-        <Suspense fallback={null}><Viewer slug={decodeURIComponent(pathname.slice(3))} /></Suspense>
-      </AuthProvider>
+      <LangProvider path={pathname}>
+        <AuthProvider>
+          <Suspense fallback={null}><Viewer slug={decodeURIComponent(pathname.slice(3))} /></Suspense>
+        </AuthProvider>
+      </LangProvider>
     );
   }
   return (
     <>
       <Shell pathname={pathname} query={query} />
-      <CookieBanner />
+      <LangProvider path={pathname}><CookieBanner /></LangProvider>
     </>
   );
 }
