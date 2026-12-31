@@ -1,13 +1,20 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { auth } from './firebase.js';
 import { getPlan } from './cloud.js';
+import { track } from './analytics.js';
 import {
   onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-  signOut, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, sendPasswordResetEmail
+  signOut, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, sendPasswordResetEmail, getAdditionalUserInfo
 } from 'firebase/auth';
 
 const Ctx = createContext({ user: null, ready: false, plan: 'free' });
 export const useAuth = () => useContext(Ctx);
+
+// Google uses one button for new and returning people, so only count accounts made just now.
+const trackGoogle = (cred) => {
+  if (cred && getAdditionalUserInfo(cred)?.isNewUser) track('sign_up', { method: 'google' });
+  return cred;
+};
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -16,7 +23,7 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     if (!auth) { setReady(true); return; }
-    getRedirectResult(auth).catch((e) => sessionStorage.setItem('td_auth_err', authError(e)));
+    getRedirectResult(auth).then(trackGoogle).catch((e) => sessionStorage.setItem('td_auth_err', authError(e)));
     return onAuthStateChanged(auth, (u) => {
       setUser(u ? { uid: u.uid, email: u.email, name: u.displayName, photo: u.photoURL } : null);
       setPlanState('free');
@@ -41,7 +48,7 @@ export function AuthProvider({ children }) {
       const p = new GoogleAuthProvider();
       p.setCustomParameters({ prompt: 'select_account' });
       try {
-        return await signInWithPopup(auth, p);
+        return trackGoogle(await signInWithPopup(auth, p));
       } catch (e) {
         // Popups are blocked in many in-app browsers (Instagram, WhatsApp) and on some phones
         if (/popup-blocked|cancelled-popup|operation-not-supported/.test(e.code || '')) return signInWithRedirect(auth, p);
@@ -49,7 +56,11 @@ export function AuthProvider({ children }) {
       }
     },
     login: (e, p) => signInWithEmailAndPassword(auth, e, p),
-    signup: (e, p) => createUserWithEmailAndPassword(auth, e, p),
+    signup: async (e, p) => {
+      const cred = await createUserWithEmailAndPassword(auth, e, p);
+      track('sign_up', { method: 'email' });
+      return cred;
+    },
     reset: (e) => sendPasswordResetEmail(auth, e),
     logout: () => signOut(auth)
   };
