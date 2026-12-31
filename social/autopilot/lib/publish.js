@@ -18,7 +18,9 @@ async function api(path, body, method = body ? 'POST' : 'GET') {
 
 export async function open() {
   // instant:false keeps every call on our own sign-ins, never on Composio's paid shared accounts
-  const { session_id: id } = await api('/tool_router/session', { user_id: USER, toolkits: { enable: APPS }, instant: false });
+  // Composio's own YouTube app shares one daily quota among all its users. With our own Google app (an auth config id, ac_...) the quota is ours alone.
+  const ours = process.env.COMPOSIO_YOUTUBE_AUTH_CONFIG?.trim();
+  const { session_id: id } = await api('/tool_router/session', { user_id: USER, toolkits: { enable: APPS }, instant: false, ...(ours && { auth_configs: { youtube: ours } }) });
   const base = `/tool_router/session/${id}`;
   return {
     async connected() { const { items } = await api(`${base}/toolkits`); return Object.fromEntries(APPS.map((s) => [s, items.find((i) => i.slug === s)?.connected_account?.status === 'ACTIVE'])); },

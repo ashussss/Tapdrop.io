@@ -21,6 +21,7 @@ Vercel's free plan starts a cron at any minute inside the hour.
 | Name | What |
 |---|---|
 | `COMPOSIO_API_KEY` | Project API key from dashboard.composio.dev. Needed to post. |
+| `COMPOSIO_YOUTUBE_AUTH_CONFIG` | Optional. Id (`ac_...`) of a Composio YouTube auth config that holds our own Google app, for our own upload quota. |
 | `GROQ_API_KEY` | From console.groq.com/keys, free tier. Without it only the ready posts are used. |
 | `LIVE` | `1` turns posting on. Anything else is a dry run. |
 | `CRON_SECRET`, `SETUP_KEY` | Random. The first is sent by Vercel's crons, the second opens the two pages below. |
@@ -45,9 +46,13 @@ Content mix: each day one post teaches, one is for fun and one is about Tapdrop;
 
 ## YouTube Shorts
 
-`/api/shorts` puts one Short a day on @tapdropme, at 2:30 to 3:30 PM IST (`lib/youtube.js`), with three more tries until 7:30 PM; a try does nothing once a Short went up in the last 12 hours. It first uses the 17 ready videos in `shorts/`, in the order of `data/shorts.json`, which holds their titles, descriptions and tags. After that it writes and renders a new tall video each day, in the same know, fun, promo mix. The channel's own uploads are the memory, so don't rename a ready Short on YouTube or it will be posted again.
+`/api/shorts` puts one Short a day on @tapdropme, at 1:30 to 2:30 PM IST (`lib/youtube.js`), with four more tries until 7:30 PM; a try does nothing once a Short went up in the last 12 hours. It first uses the 17 ready videos in `shorts/`, in the order of `data/shorts.json`, which holds their titles, descriptions and tags. After that it writes and renders a new tall video each day, in the same know, fun, promo mix. The channel's own uploads are the memory, so don't rename a ready Short on YouTube or it will be posted again.
 
 Two routes. If a YouTube channel is connected in either Buffer account, Buffer posts it (free plan: one Short every 24 hours). If not, Composio does, with YouTube connected on `/api/connect`; there any channel but TapDrop is refused. Composio's YouTube app shares one daily quota among all its users, and on 30 Dec 2026 it was used up by 5:47 PM IST. The quota starts again at midnight Pacific time (1:30 PM IST in winter, 12:30 PM in summer), which is why the first try is early.
+
+Buffer's free plan has refused to publish to YouTube by itself since 31 Dec 2026, so Composio takes those runs.
+
+To stop sharing Composio's quota, use our own Google app: in Google Cloud enable YouTube Data API v3, set the consent screen to External and publish it to production (in Testing the sign-in ends after 7 days), and make a Web client with the redirect address Composio shows. Put its id and secret in a YouTube auth config on dashboard.composio.dev, never in this repo. Add the config's id (`ac_...`) to Vercel as `COMPOSIO_YOUTUBE_AUTH_CONFIG`, redeploy, and connect YouTube again on `/api/connect`. Google gives each project 100 uploads a day, and since 2 Nov 2026 no longer forces uploads from unverified projects to private.
 
 `/api/shorts?key=SETUP_KEY` shows what is next and by which route, `&live=1` posts it now.
 

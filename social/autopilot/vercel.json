@@ -17,6 +17,10 @@
       "schedule": "0 14 * * *"
     },
     {
+      "path": "/api/shorts?try=0",
+      "schedule": "0 8 * * *"
+    },
+    {
       "path": "/api/shorts?try=1",
       "schedule": "0 9 * * *"
     },

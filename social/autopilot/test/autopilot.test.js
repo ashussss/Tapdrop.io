@@ -355,3 +355,9 @@ test('shorts: when the Buffer plan refuses YouTube, Composio posts it', async ()
   assert.equal(r.via, 'composio'); assert.ok(x.calls.some(([k]) => /UPLOAD/.test(k)));
   await assert.rejects(short({ buffer: buffer('boom'), live: true, now, io: yt([]), latest, log }), /boom/);
 });
+test('publish: our own Google app is used for YouTube only when its auth config is set', async () => {
+  const { open } = await import('../lib/publish.js'), real = globalThis.fetch, bodies = []; process.env.COMPOSIO_API_KEY = 'ak';
+  globalThis.fetch = async (url, o) => { bodies.push(JSON.parse(o.body)); return { ok: true, json: async () => ({ session_id: 's' }) }; };
+  try { await open(); process.env.COMPOSIO_YOUTUBE_AUTH_CONFIG = 'ac_1 '; await open(); } finally { globalThis.fetch = real; delete process.env.COMPOSIO_API_KEY; delete process.env.COMPOSIO_YOUTUBE_AUTH_CONFIG; }
+  assert.equal('auth_configs' in bodies[0], false); assert.deepEqual(bodies[1].auth_configs, { youtube: 'ac_1' });
+});
