@@ -34,9 +34,9 @@ export async function accountFrom(request) {
 }
 
 // Two requests can touch the same document; commit() then refuses, and we start over from fresh data.
-async function retry(fn) {
+export async function retry(fn, tries = 3) {
   for (let i = 0; ; i++) {
-    try { return await fn(); } catch (e) { if (!e.conflict || i >= 3) throw e; }
+    try { return await fn(); } catch (e) { if (!e.conflict || i >= tries) throw e; await new Promise((r) => setTimeout(r, Math.random() * 150)); }
   }
 }
 

@@ -9,6 +9,7 @@ import ReceivedFiles from './ReceivedFiles.jsx';
 import MyPage from './MyPage.jsx';
 import Upgrade, { PaymentReturn, BillingButton } from './Upgrade.jsx';
 import InviteCard from './Referral.jsx';
+import { NewYearGift } from './NewYear.jsx';
 import { CARD_CHECKOUT, PAID_PLANS } from '../lib/pay.js';
 import { Qr, fmtBytes } from './ui.jsx';
 
@@ -58,6 +59,7 @@ export default function Dashboard({ query }) {
       </div>
 
       {ready && user && <MyPage drops={drops} />}
+      {ready && user && <NewYearGift />}
       {ready && user && <InviteCard />}
 
       {showNew && <div className="mt-6 max-w-xl"><UploadWidget /></div>}

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Sparkles, ShieldCheck, Check, Lock, Presentation, Briefcase, GraduationCap, Globe, Images, Link2, Quote, FileStack, RefreshCw, Infinity as InfinityIcon, Volume2, Chrome } from 'lucide-react';
 import UploadWidget from './UploadWidget.jsx';
 import { Section, Faq, PricingCards, FinalCta, Qr } from './ui.jsx';
+import { NewYearBar } from './NewYear.jsx';
 import { Link } from '../lib/router.jsx';
 import { track } from '../lib/analytics.js';
 import { useLang } from '../i18n/index.jsx';
@@ -17,6 +18,7 @@ export default function Home() {
   const en = lang === 'en';
   return (
     <>
+      <NewYearBar />
       <Hero />
       <FormatStrip />
       <WhatIsIt />
