@@ -37,6 +37,63 @@ export const STRINGS = {
   'This page dropped off the map.': ['Yeh page mila nahi.', 'Esta página no existe.', 'Esta página não existe.', 'Cette page n’existe pas.'],
   'Back home': ['Home par jao', 'Volver al inicio', 'Voltar ao início', 'Retour à l’accueil'],
 
+  // ---------- New Year gift ----------
+  'New Year gift: the first {n} new accounts get Lifetime free.': [
+    'New Year gift: pehle {n} naye accounts ko Lifetime free.',
+    'Regalo de Año Nuevo: las primeras {n} cuentas nuevas reciben el plan De por vida gratis.',
+    'Presente de Ano Novo: as primeiras {n} contas novas ganham o plano Vitalício grátis.',
+    'Cadeau du Nouvel An : les {n} premiers nouveaux comptes reçoivent l’offre À vie gratuitement.'],
+  'New Year gift: refer one friend who pays and get Lifetime free.': [
+    'New Year gift: ek dost ko refer karo jo plan khareede, aur Lifetime free pao.',
+    'Regalo de Año Nuevo: recomienda a un amigo que pague y recibe el plan De por vida gratis.',
+    'Presente de Ano Novo: indique um amigo que assine e ganhe o plano Vitalício grátis.',
+    'Cadeau du Nouvel An : parrainez un ami qui achète et recevez l’offre À vie gratuitement.'],
+  'Spots left: {n}': [
+    '{n} jagah bachi',
+    'Quedan: {n}',
+    'Restam: {n}',
+    'Places restantes : {n}'],
+  'See the gift': [
+    'Gift dekho',
+    'Ver el regalo',
+    'Ver o presente',
+    'Voir le cadeau'],
+  'New Year gift': [
+    'New Year gift',
+    'Regalo de Año Nuevo',
+    'Presente de Ano Novo',
+    'Cadeau du Nouvel An'],
+  'First {n} new accounts: Lifetime free': [
+    'Pehle {n} naye accounts: Lifetime free',
+    'Primeras {n} cuentas nuevas: plan De por vida gratis',
+    'Primeiras {n} contas novas: plano Vitalício grátis',
+    '{n} premiers nouveaux comptes : l’offre À vie gratuite'],
+  'All {n} are taken. Thank you! The second way is still open.': [
+    'Saari {n} jagah bhar gayi. Shukriya! Doosra tareeka abhi bhi khula hai.',
+    'Las {n} ya están ocupadas. ¡Gracias! La segunda opción sigue abierta.',
+    'As {n} vagas já foram preenchidas. Obrigado! A segunda opção continua aberta.',
+    'Les {n} places sont prises. Merci ! La seconde option reste ouverte.'],
+  'Normally {price}. Make an account and confirm your email. Lifetime switches on by itself, no card needed.': [
+    'Normally {price}. Account banao aur email confirm karo. Lifetime apne aap on ho jaata hai, card nahi chahiye.',
+    'Normalmente {price}. Crea una cuenta y confirma tu correo. El plan De por vida se activa solo, sin tarjeta.',
+    'Normalmente {price}. Crie uma conta e confirme seu e-mail. O plano Vitalício é ativado sozinho, sem cartão.',
+    'Normalement {price}. Créez un compte et confirmez votre e-mail. L’offre À vie s’active toute seule, sans carte.'],
+  'Refer one friend who pays: Lifetime free': [
+    'Ek dost refer karo jo plan khareede: Lifetime free',
+    'Recomienda a un amigo que pague: plan De por vida gratis',
+    'Indique um amigo que assine: plano Vitalício grátis',
+    'Parrainez un ami qui achète : l’offre À vie gratuite'],
+  'Send a friend the invite link from your dashboard. When they buy any paid plan, email {mail} from your account address. We check it and switch your Lifetime on.': [
+    'Apne dashboard se invite link dost ko bhejo. Jab woh koi bhi paid plan khareede, apne account wale email se {mail} par likho. Hum check karke aapka Lifetime on kar denge.',
+    'Envía a un amigo el enlace de invitación de tu panel. Cuando compre cualquier plan de pago, escribe a {mail} desde el correo de tu cuenta. Lo comprobamos y activamos tu plan De por vida.',
+    'Envie a um amigo o link de convite do seu painel. Quando ele comprar qualquer plano pago, escreva para {mail} com o e-mail da sua conta. Nós conferimos e ativamos seu plano Vitalício.',
+    'Envoyez à un ami le lien d’invitation de votre tableau de bord. Quand il achète un forfait payant, écrivez à {mail} depuis l’adresse de votre compte. Nous vérifions et activons votre offre À vie.'],
+  'The first gift is for accounts made from 31 December 2026, one per person. Spots go in the order people confirm their email and open their dashboard.': [
+    'Pehla gift 31 December 2026 se bane accounts ke liye hai, ek insaan ko ek. Jagah usi order mein milti hai jismein log email confirm karke dashboard kholte hain.',
+    'El primer regalo es para cuentas creadas desde el 31 de diciembre de 2026, una por persona. Las plazas se asignan según el orden en que cada persona confirma su correo y abre su panel.',
+    'O primeiro presente vale para contas criadas a partir de 31 de dezembro de 2026, uma por pessoa. As vagas seguem a ordem em que cada pessoa confirma o e-mail e abre o painel.',
+    'Le premier cadeau concerne les comptes créés à partir du 31 décembre 2026, un par personne. Les places suivent l’ordre dans lequel chacun confirme son e-mail et ouvre son tableau de bord.'],
+
   // ---------- Home ----------
   'Sent the wrong file? Fix it. The link stays.': ['Galat file chali gayi? Theek karo. Link wahi rahega.', '¿Enviaste el archivo equivocado? Corrígelo. El enlace no cambia.', 'Enviou o arquivo errado? Corrija. O link continua o mesmo.', 'Mauvais fichier envoyé ? Corrigez-le. Le lien ne change pas.'],
   'Send the link once.': ['Link ek baar bhejo.', 'Envía el enlace una vez.', 'Envie o link uma vez.', 'Envoyez le lien une fois.'],

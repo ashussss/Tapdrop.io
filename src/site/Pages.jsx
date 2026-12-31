@@ -3,6 +3,7 @@ import { Check, ArrowRight, Minus, RefreshCw } from 'lucide-react';
 import UploadWidget from './UploadWidget.jsx';
 import ZipStudio from './ZipStudio.jsx';
 import { HowItWorks } from './Home.jsx';
+import { NewYearOffer } from './NewYear.jsx';
 import { Section, Faq, PricingCards, FinalCta, Qr, nextAfter } from './ui.jsx';
 import RelatedLinks from './RelatedLinks.jsx';
 import { COMPARE, CHECKED } from './compare.js';
@@ -251,6 +252,7 @@ export function Pricing() {
       <Section className="text-center">
         <h1 className="font-display text-5xl md:text-6xl font-extrabold text-white tracking-tight">{t('Every control is free. You pay for space.')}</h1>
         <p className="mt-4 text-lg text-zinc-400">{t('Replace, password, end date, QR and open count are on Free. Pro gives you 10 GB and takes our name off your links.')}</p>
+        <NewYearOffer />
         <div className="mt-12 text-left"><PricingCards /></div>
       </Section>
       <Section title={t('Free vs Pro, line by line')}>
