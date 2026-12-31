@@ -347,3 +347,11 @@ test('linkedin: pages go as a document, and as pictures when that is refused', a
   try { await linkedin(s(true), 'hi', { linkedin: [png, png] }, 'T'); await linkedin(s(false), 'hi', { linkedin: [png, png] }, 'T'); } finally { globalThis.fetch = real; delete process.env.COMPOSIO_API_KEY; }
   assert.deepEqual(made, ['urn:li:document:1', 2]);
 });
+
+test('shorts: when the Buffer plan refuses YouTube, Composio posts it', async () => {
+  const c = { service: 'youtube', name: 'TapDrop' }, latest = async () => [];
+  const buffer = (message) => ({ channels: async () => [c], history: async () => [], send: async () => { throw new Error(message); } });
+  const x = yt([]), r = await short({ buffer: buffer('Buffer post: Automatic publishing to YouTube is not available on the Free plan right now.'), live: true, now, io: x, latest, log });
+  assert.equal(r.via, 'composio'); assert.ok(x.calls.some(([k]) => /UPLOAD/.test(k)));
+  await assert.rejects(short({ buffer: buffer('boom'), live: true, now, io: yt([]), latest, log }), /boom/);
+});

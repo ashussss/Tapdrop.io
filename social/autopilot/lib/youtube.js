@@ -93,7 +93,14 @@ export async function short({ live = false, force = false, now = Date.now(), log
   const result = { via: viaBuffer ? 'buffer' : 'composio', by, title, description, tags, readyLeft: left };
   if (!live) return { ...result, dry: true };
   const after = { ...result, readyLeft: Math.max(0, left - 1) };
-  if (viaBuffer) return { ...after, id: (await buffer.send(viaBuffer, { title, facebook: description, categoryId }, { mp4: await mp4() })).id };
+  if (viaBuffer) {
+    try { return { ...after, id: (await buffer.send(viaBuffer, { title, facebook: description, categoryId }, { mp4: await mp4() })).id }; }
+    catch (e) {
+      // Buffer's free plan can refuse to publish to YouTube by itself. Then the Composio route takes this run.
+      if (!/upgrade your plan|free plan/i.test(e.message)) throw e;
+      log(e.message); return short({ live, force, now, log, io, buffer: { channels: async () => [] }, latest, read, film });
+    }
+  }
   const videoFile = await io.upload(await mp4(), 'tapdrop-short.mp4', 'video/mp4', 'youtube', 'YOUTUBE_MULTIPART_UPLOAD_VIDEO');
   const d = await s.tool('YOUTUBE_MULTIPART_UPLOAD_VIDEO', { title, description, tags, categoryId, privacyStatus: 'public', videoFile });
   const v = d?.video || d?.data?.video || d;
