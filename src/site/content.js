@@ -161,7 +161,7 @@ const PAGE_COPY = [
   { path: '/portfolio-link', kind: 'usecase', nav: 'Portfolio link', title: 'Portfolio URL You Keep Updating', h1: 'A portfolio URL that grows with your work', sub: 'PDF, gallery or a one-page HTML site behind a URL you put in your bio once.', answer: 'Upload your portfolio as a PDF, an album or an HTML page to Tapdrop and put the URL in your bio or emails. Add new work later without changing it.', points: ['PDF, gallery or HTML', 'Readable link name', 'Open count'], later: 'Finished a new project? Add it. The URL in your bio did not move.', faqThing: 'portfolio' },
 
   // ---- Compare ----
-  { path: '/wetransfer-alternative', kind: 'compare', nav: 'vs WeTransfer', rival: 'WeTransfer', title: 'WeTransfer Alternative for Files That Change', h1: 'WeTransfer is for one-off drops. Tapdrop is for files that keep changing.', sub: 'A transfer is frozen and then gone. A Tapdrop URL shows the file in the browser, stays up, and takes a new version without changing.', answer: 'If your file is going to be revised, or the recipient might open it next week, Tapdrop suits better than a transfer: the URL stays up, can serve a newer file, and shows open counts on Free.', points: ['Same URL for every revision', 'Stays up until you pull it', 'Browser view, not just a download'], later: 'On WeTransfer a fix means a fresh transfer and a fresh email. On Tapdrop it is one replace.', faqThing: 'file' },
+  { path: '/wetransfer-alternative', kind: 'compare', nav: 'vs WeTransfer', rival: 'WeTransfer', title: 'WeTransfer Alternative for Files That Change', h1: 'WeTransfer is for one-off drops. Tapdrop is for files that keep changing.', sub: 'A free transfer is gone after 3 days. A Tapdrop URL shows the file in the browser, stays up, and takes a new version without changing.', answer: 'If your file is going to be revised, or the recipient might open it next week, Tapdrop suits better than a transfer: the URL stays up, can serve a newer file, and shows open counts on Free.', points: ['Same URL for every revision', 'Stays up until you pull it', 'Browser view, not just a download'], later: 'On WeTransfer a fix means a fresh transfer and a fresh email. On Tapdrop it is one replace.', faqThing: 'file' },
   { path: '/google-drive-alternative', kind: 'compare', nav: 'vs Google Drive', rival: 'Google Drive', title: 'Google Drive Alternative: No Request Access, No Email Shown', h1: 'Drive sharing without "request access"', sub: 'No Google account for the viewer, no permission settings, and your email is not on display.', answer: 'For sending a file to someone outside your team, Tapdrop is simpler than Drive: no sharing settings, no sign-in for the viewer, your email stays hidden, and you get passwords, end dates and open counts.', points: ['Viewer needs no Google account', 'Your email stays hidden', 'End date and open cap'], faqThing: 'file', later: 'Drive keeps versions for editors. Tapdrop keeps the viewer\'s URL pointing at the newest file.' },
   { path: '/dropbox-alternative', kind: 'compare', nav: 'vs Dropbox', rival: 'Dropbox', title: 'Dropbox Alternative for Sending Files by URL', h1: 'Send a file without installing a sync app', sub: 'If you only need to send something, you do not need a sync folder. Drop it in, send the URL.', answer: 'For sending single files or galleries, Tapdrop is quicker than a sync product: nothing to install, no sign-up prompts for the viewer, and passwords, end dates and open counts on every link.', points: ['Nothing to install', 'No sign-up prompts for viewers', 'QR on every link'], later: 'Replacing a file keeps the URL on purpose, not by luck of matching file names.', faqThing: 'file' },
   { path: '/linkinseconds-alternative', kind: 'compare', nav: 'vs LinkInSeconds', rival: 'LinkInSeconds', title: 'LinkInSeconds Alternative with 1 GB Free and a Lifetime Plan', h1: 'A LinkInSeconds alternative with room to grow', sub: 'Same idea, file in, link out, but with 1 GB free and a Lifetime plan you pay for once.', answer: 'Tapdrop is a good LinkInSeconds alternative if you want more free storage (1 GB on Free) or prefer a one-time $49 Lifetime plan over a subscription. Both give passwords, expiry, QR codes and open tracking.', points: ['1 GB free storage', 'Lifetime plan, $49 once', 'Passwords, expiry and tracking free'], faqThing: 'file' },
@@ -184,7 +184,7 @@ export const TOOL_PAGES = PAGES.filter((p) => p.kind === 'tool' || p.kind === 'h
 export const COMPARE_PAGES = PAGES.filter((p) => p.kind === 'compare');
 export const questionFor = (p) => (p.kind === 'compare' && !p.q ? `Is Tapdrop a good ${p.rival} alternative?` : p.q);
 // Programmatic pages (own) keep to their own questions plus the two that decide a visit.
-export const pageFaq = (p) => p.faq || [...(p.extraFaq || []), ...(p.own ? (p.cta || p.rivals ? [] : STD_FAQ(p.faqThing || 'file').slice(0, 2)) : STD_FAQ(p.faqThing || 'file'))];
+export const pageFaq = (p) => p.faq || [...(p.extraFaq || []), ...(p.own ? (p.cta || p.rivals || p.calc ? [] : STD_FAQ(p.faqThing || 'file').slice(0, 2)) : STD_FAQ(p.faqThing || 'file'))];
 // "How do I share a file?" -> "How to share a file"
 export const howTitle = (p) => p.q.replace(/^How do I /, 'How to ').replace(/\?$/, '').replace(/\bmy\b/g, 'your');
 export const howFor = (p) => (p.kind === 'compare' ? null : p.how || defaultHow(p.faqThing || 'file'));
@@ -196,6 +196,19 @@ export const PRICING_FAQ = HOME_FAQ.filter((f) => /cost|die|private|free/i.test(
   { q: 'What if Pro is not for me?', a: 'Write to us within 14 days of your first payment and we refund all of it.' }
 ]);
 export const FAQ_PAGE = [{ q: 'What is Tapdrop?', a: DEFINITION }, ...HOME_FAQ, ...STD_FAQ('file').slice(3)];
+
+// /facts: the plain answers people and AI assistants look for before trusting a file host.
+export const FACTS_UPDATED = '2027-01-01';
+export const FACTS_QA = [
+  { q: 'What is Tapdrop?', a: DEFINITION },
+  { q: 'How big a file can I share on Tapdrop?', a: 'Up to 100 MB a file with a free or paid account. Without an account a link holds up to 25 MB.' },
+  { q: 'How much does Tapdrop cost?', a: `Free is $0 with ${PLANS.free.storage} of space. Pro is $${PLANS.monthly.price} a month or $${PLANS.yearly.price} a year for ${PLANS.monthly.storage}. Lifetime is $${PLANS.lifetime.price} paid once.` },
+  { q: 'How long do Tapdrop links last?', a: 'Until you delete them. You can also set an end date or a cap on opens or downloads.' },
+  { q: 'Can I change the file after sending the link?', a: 'Yes. Press Replace on the link in your dashboard. The same URL and QR code open the new file, marked as the latest version.' },
+  { q: 'Does the person opening a link need an account?', a: 'No. It opens in any browser, and your name and email are not shown to them.' },
+  { q: 'Who is Tapdrop not for?', a: `It is not the right tool for: ${FIT.bad.map((x) => x.replace(/ \(.*\)$/, '').toLowerCase()).join('; ')}.` },
+  { q: 'What is the official Tapdrop website?', a: `${SITE_URL.replace(/^https?:\/\//, '')}. Other apps and projects use similar names and are not connected with this one. Contact: ${SUPPORT_EMAIL}.` }
+];
 
 export const LEGAL = {
   '/terms': { title: 'Terms of Service', body: [
@@ -250,11 +263,11 @@ export const LEGAL = {
 
 const pick = (paths) => paths.map((x) => PAGES.find((p) => p.path === x)).filter(Boolean).map((p) => [p.nav, p.path]);
 export const FOOTER = [
-  { h: 'Send', links: pick(['/pdf-to-link', '/image-to-link', '/video-to-link', '/large-file-transfer', '/html-hosting', '/menu-qr-code', '/secure-zip']).concat([['Send a secret', '/secret'], ['All formats', '/tools']]) },
+  { h: 'Send', links: pick(['/pdf-to-link', '/image-to-link', '/video-to-link', '/large-file-transfer', '/html-hosting', '/menu-qr-code', '/secure-zip']).concat([['Send a secret', '/secret'], ['Calculators', '/tools#calc'], ['All formats', '/tools']]) },
   { h: 'Features', links: FEATURES.map((f) => [f.nav, featurePath(f)]).concat([['All features', '/features']]) },
   { h: 'Files that change', links: pick(['/proposal-tracking', '/client-photo-proofs', '/wedding-photos', '/resume-link', '/product-catalogue-link']).concat([['All of them', '/use-cases']]) },
   { h: 'Switching from', links: COMPARE_PAGES.filter((p) => !p.own).map((p) => [p.rival, p.path]).concat([['All comparisons', '/compare']]) },
-  { h: 'Tapdrop', links: [['Pricing', '/pricing'], ['Blog', '/blog'], ['FAQ', '/faq'], ['About', '/about'], ['Contact', '/contact'], ['Developers', '/docs/developers'], ['Terms', '/terms'], ['Privacy', '/privacy'], ['Refunds', '/refunds'], ['Acceptable use', '/acceptable-use']] }
+  { h: 'Tapdrop', links: [['Pricing', '/pricing'], ['Blog', '/blog'], ['FAQ', '/faq'], ['About', '/about'], ['Facts', '/facts'], ['Contact', '/contact'], ['Developers', '/docs/developers'], ['Terms', '/terms'], ['Privacy', '/privacy'], ['Refunds', '/refunds'], ['Acceptable use', '/acceptable-use']] }
 ];
 
 // ---------- Send a Secret (/secret) ----------
@@ -307,6 +320,7 @@ export const STATIC_ROUTES = [
   { path: '/pricing', title: 'Tapdrop Pricing: $0, $4 a Month, or $49 Once', desc: 'Free has 1 GB and every link control. Pro holds 10 GB for $4 a month or $29 a year. Lifetime is $49 paid once.' },
   { path: '/faq', title: 'Tapdrop FAQ: Limits, Privacy, Expiry and Price', desc: 'How replacing a shared file works, how long links stay up, what viewers see, size limits and pricing.' },
   { path: '/about', title: 'About Tapdrop', desc: 'Why Tapdrop exists: once a file link is sent you usually cannot fix it. Tapdrop links can be corrected after they go out.' },
+  { path: '/facts', title: 'Tapdrop Facts: File Limits, Prices and Link Life', desc: 'The checked facts about Tapdrop in one place: file size and storage limits, prices, how long links last, what viewers see and when to use something else.' },
   { path: '/contact', title: 'Contact Tapdrop', desc: 'Contact Tapdrop for help with a link, billing, plans and refunds, or to report a link that breaks our rules.' },
   { path: '/use-cases', title: 'Files That Change After You Send Them: Tapdrop Uses', desc: 'Quotes, proofs, decks, CVs, menus, catalogues and galleries: files that get revised after they are shared.' },
   { path: '/tools', title: 'Free File to Link Tools: PDF, Image, Video, Audio, ZIP', desc: 'Turn PDF, MP4, MP3, GIF, PowerPoint and other files into links and QR codes, send big files, and share private ones. Free.' },

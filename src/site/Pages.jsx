@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Check, ArrowRight, Minus, RefreshCw } from 'lucide-react';
 import UploadWidget from './UploadWidget.jsx';
 import ZipStudio from './ZipStudio.jsx';
+import Calculator from './Calculators.jsx';
 import { HowItWorks } from './Home.jsx';
 import { NewYearOffer } from './NewYear.jsx';
 import { Section, Faq, PricingCards, FinalCta, Qr, nextAfter } from './ui.jsx';
@@ -12,7 +13,7 @@ import { Link, navigate } from '../lib/router.jsx';
 import { useAuth, authError } from '../lib/auth.jsx';
 import { useLang } from '../i18n/index.jsx';
 import {
-  PAGES, CONTROLS, FACTS, LEGAL, USE_CASE_PAGES, TOOL_PAGES, COMPARE_PAGES, pageFaq, SUPPORT_EMAIL, UPDATED, PLANS, questionFor, howFor, howTitle, SITE_URL, DEFINITION, FIT, PRICING_FAQ, FAQ_PAGE
+  PAGES, CONTROLS, FACTS, LEGAL, USE_CASE_PAGES, TOOL_PAGES, COMPARE_PAGES, pageFaq, SUPPORT_EMAIL, FACTS_QA, FACTS_UPDATED, UPDATED, PLANS, questionFor, howFor, howTitle, SITE_URL, DEFINITION, FIT, PRICING_FAQ, FAQ_PAGE
 } from './content.js';
 
 // ---------- Landing template (tools, use cases, compare, hosting) ----------
@@ -35,7 +36,7 @@ export function Landing({ page }) {
               {page.points.map((p) => <li key={p} className="flex gap-2 text-zinc-200"><Check className="text-lime shrink-0" size={20} />{p}</li>)}
             </ul>
           </div>
-          {page.zipTool ? <ZipStudio /> : page.qrTool ? <QrTool /> : page.cta ? <CtaCard {...page.cta} /> : <UploadWidget initialTab={page.tab || 'upload'} accept={page.accept} compact />}
+          {page.zipTool ? <ZipStudio /> : page.calc ? <Calculator id={page.calc} /> : page.qrTool ? <QrTool /> : page.cta ? <CtaCard {...page.cta} /> : <UploadWidget initialTab={page.tab || 'upload'} accept={page.accept} compact />}
         </div>
       </section>
 
@@ -304,8 +305,28 @@ export function About() {
           </div>
         ))}
       </div>
-      <p className="mt-8 text-zinc-400">The official site is {SITE_URL.replace(/^https?:\/\//, '')}. Questions: <a className="text-lime" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></p>
+      <p className="mt-8 text-zinc-400">The official site is {SITE_URL.replace(/^https?:\/\//, '')}. The short version is on <Link to="/facts" className="text-lime underline">Tapdrop in facts</Link>. Questions: <a className="text-lime" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></p>
     </Section>
+  );
+}
+
+export function FactsPage() {
+  return (
+    <>
+      <Section className="!pb-0">
+        <h1 className="font-display text-4xl md:text-5xl font-extrabold text-white">Tapdrop in facts</h1>
+        <p className="mt-3 text-zinc-400">Limits, prices and behaviour, checked {FACTS_UPDATED}. The longer story is on <Link to="/about" className="text-lime underline">About</Link>.</p>
+        <dl className="mt-10 max-w-3xl space-y-8">
+          {FACTS_QA.map((f) => <div key={f.q} className="border-t border-line pt-5"><dt><h2 className="font-display text-xl font-bold text-white">{f.q}</h2></dt><dd className="mt-2 text-zinc-300 leading-relaxed">{f.a}</dd></div>)}
+        </dl>
+        <h2 className="mt-14 font-display text-2xl font-bold text-white">More facts</h2>
+        <ul className="mt-4 max-w-3xl space-y-2 text-zinc-300">
+          {FACTS.map((f) => <li key={f} className="flex gap-2"><Check className="text-lime shrink-0 mt-1" size={16} />{f}</li>)}
+        </ul>
+        <p className="mt-8 text-zinc-400">Compare the numbers with other services on <Link to="/free-file-sharing-limits" className="text-lime underline">free file sharing limits</Link>.</p>
+      </Section>
+      <FinalCta />
+    </>
   );
 }
 

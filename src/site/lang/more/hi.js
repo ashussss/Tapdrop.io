@@ -122,7 +122,7 @@ export default {
       audience: ['Restaurants', 'Job dhoondhne wale', 'Catalogue wali dukaanein', 'Teachers', 'Event organisers'],
       cases: [['Restaurant', 'har table par menu QR lagata hai aur daam har mahine badalta hai, dobara print nahi karta.'], ['Job seeker', 'LinkedIn par ek hi resume link rakhta hai aur naya CV daalta rehta hai.'], ['Event organiser', 'schedule ka link ek baar bhejta hai aur subah time badal deta hai.']],
       steps: [['Dashboard kholo', 'Jo link theek karna hai woh dhoondho.'], ['"Replace" dabao', 'Nayi file chuno.'], ['Ho gaya', 'Wahi link, wahi QR, nayi file.']],
-      why: ['Drive mein yeh ho sakta hai, par "Manage versions" menu ke andar chhupa hota hai.', 'WeTransfer mein har baar naya link banta hai, jo sabko dobara bhejna padta hai.', 'Har link par ek button, aur dekhne wale ko "Latest version" badge dikhta hai.'],
+      why: ['Drive mein yeh ho sakta hai, par "Manage versions" menu ke andar chhupa hota hai.', 'WeTransfer mein bheja hua transfer edit ho sakta hai, par free plan mein woh 3 din baad band ho jaata hai.', 'Har link par ek button, aur dekhne wale ko "Latest version" badge dikhta hai.'],
       cta: 'Mere links kholo',
       faq: [['QR code badalta hai?', 'Nahi. QR link ko dikhata hai, aur link wahi rehta hai.'], ['Badalne ki jagah aur files jod sakte hain?', 'Haan, dashboard se usi link mein files jod sakte ho.']]
     },

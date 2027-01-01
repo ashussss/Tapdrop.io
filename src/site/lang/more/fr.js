@@ -110,7 +110,7 @@ export default {
       audience: ['Restaurants', 'Candidats à l’emploi', 'Boutiques avec catalogue', 'Enseignants', 'Organisateurs d’événements'],
       cases: [['Un restaurant', 'imprime le QR code du menu et change les prix chaque mois sans rien réimprimer.'], ['Une candidate', 'garde un seul lien de CV sur LinkedIn et y met la version récente.'], ['Un organisateur', 'partage le programme une fois et corrige un horaire le matin même.']],
       steps: [['Ouvrez votre tableau de bord', 'Trouvez le lien à corriger.'], ['Touchez « Replace »', 'Le tableau de bord est en anglais. Choisissez la nouvelle version.'], ['C’est fait', 'Même lien, même QR code, nouveau fichier.']],
-      why: ['Drive sait le faire, mais « Gérer les versions » est caché dans un menu que peu de gens trouvent.', 'Chez WeTransfer, chaque envoi est un nouveau lien à renvoyer à tout le monde.', 'Un bouton sur chaque lien, et le visiteur voit qu’il s’agit de la dernière version.'],
+      why: ['Drive sait le faire, mais « Gérer les versions » est caché dans un menu que peu de gens trouvent.', 'WeTransfer permet de modifier un envoi, mais il expire quand même : après 3 jours avec l’offre gratuite.', 'Un bouton sur chaque lien, et le visiteur voit qu’il s’agit de la dernière version.'],
       cta: 'Voir mes liens',
       faq: [['Le QR code change-t-il ?', 'Non. Il pointe vers le lien, et le lien ne change pas.'], ['Puis-je ajouter des fichiers au lieu de remplacer ?', 'Oui, depuis le tableau de bord, sur le même lien.']]
     },

@@ -110,7 +110,7 @@ export default {
       audience: ['Restaurantes', 'Quien busca empleo', 'Tiendas con catálogo', 'Docentes', 'Organizadores de eventos'],
       cases: [['Un restaurante', 'imprime el QR del menú y cambia los precios cada mes sin reimprimir nada.'], ['Una candidata', 'mantiene un solo enlace de CV en LinkedIn y sube la versión nueva cuando quiere.'], ['Un organizador', 'comparte el programa una vez y corrige un horario la misma mañana.']],
       steps: [['Abre tu panel', 'Busca el enlace que quieres corregir.'], ['Pulsa "Replace"', 'El panel está en inglés. Elige la versión nueva.'], ['Listo', 'Mismo enlace, mismo QR, archivo nuevo.']],
-      why: ['Drive puede hacerlo, pero "Gestionar versiones" está escondido en un menú que casi nadie encuentra.', 'En WeTransfer cada envío es un enlace nuevo que hay que volver a mandar a todos.', 'Un botón en cada enlace, y quien lo abre ve que es la última versión.'],
+      why: ['Drive puede hacerlo, pero "Gestionar versiones" está escondido en un menú que casi nadie encuentra.', 'En WeTransfer puedes editar un envío, pero caduca igual: a los 3 días en el plan gratis.', 'Un botón en cada enlace, y quien lo abre ve que es la última versión.'],
       cta: 'Ir a mis enlaces',
       faq: [['¿Cambia el código QR?', 'No. El QR apunta al enlace, y el enlace no cambia.'], ['¿Puedo añadir archivos en vez de reemplazar?', 'Sí, desde el panel puedes añadir más archivos al mismo enlace.']]
     },

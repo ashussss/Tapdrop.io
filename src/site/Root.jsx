@@ -4,7 +4,7 @@ import { usePath } from '../lib/router.jsx';
 import { Nav, Footer, CookieBanner } from './ui.jsx';
 import Home from './Home.jsx';
 import BatchQr from './BatchQr.jsx';
-import { Landing, Hub, Pricing, FaqPage, About, Contact, Developers, Legal, AuthPage, NotFound } from './Pages.jsx';
+import { Landing, Hub, Pricing, FaqPage, About, FactsPage, Contact, Developers, Legal, AuthPage, NotFound } from './Pages.jsx';
 import Redeem from './Redeem.jsx';
 import { SecretPage, SecretRead } from './Secret.jsx';
 import { InvitePage } from './Referral.jsx';
@@ -60,6 +60,7 @@ export function Routes({ pathname, query }) {
     case '/pricing': return <Pricing />;
     case '/faq': return <FaqPage />;
     case '/about': return <About />;
+    case '/facts': return <FactsPage />;
     case '/contact': return <Contact />;
     case '/docs/developers': return <Developers />;
     case '/use-cases': return <Hub kind="usecase" />;

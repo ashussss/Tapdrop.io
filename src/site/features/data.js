@@ -320,7 +320,7 @@ export const FEATURES = [
     ],
     why: [
       ['Google Drive', 'Drive can do this, but the "Manage versions" option is hidden in a menu most people never find.'],
-      ['WeTransfer', 'Every WeTransfer is a new link. Fixing one file means sending everyone a new link.'],
+      ['WeTransfer', 'You can edit a transfer you sent, but it still expires, after 3 days on the free plan.'],
       ['Tapdrop', 'One button on every link, and viewers see a "Latest version" badge so they trust what they are reading.']
     ],
     cta: { label: 'Go to my links', to: '/dashboard' },
