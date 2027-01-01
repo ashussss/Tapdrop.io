@@ -8,7 +8,8 @@ import { missing, CODES } from './i18n/index.jsx';
 import { loadPack } from './site/lang/packs.js';
 import * as features from './site/features/data.js';
 
-await Promise.all(CODES.map(loadPack));
+// Text of the pages in other languages; prerender.mjs waits for it.
+export const ready = Promise.all(CODES.map(loadPack));
 
 export function render(path) {
   return renderToString(<Shell pathname={path} query={new URLSearchParams()} />);

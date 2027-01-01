@@ -8,6 +8,7 @@ import { pathToFileURL } from 'url';
 const dist = resolve('dist');
 const ssr = await import(pathToFileURL(resolve('dist-ssr/entry-server.js')).href);
 const { render, headFor, ALL_PATHS, POSTS, LANG_POSTS, content, features, compare } = ssr;
+await ssr.ready;
 const { FEATURES, featurePath } = features;
 const { SITE_URL, BRAND, FACTS, PAGES, LEGAL, STATIC_ROUTES, HOME_FAQ, PLANS, STEPS, UPDATED, SUPPORT_EMAIL, pageFaq, howFor, questionFor, SECRET, DEFINITION, FIT, COMPARE, CHECKED } = { ...content, ...compare };
 
