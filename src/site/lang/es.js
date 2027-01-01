@@ -9,7 +9,7 @@ export default {
     ]
   },
   // Search title and description of the home and pricing pages
-  hub: { title: 'Convierte Archivos en Enlaces y Códigos QR, Gratis', sub: 'Convierte un PDF, foto o vídeo en un enlace con código QR. ¿Archivo equivocado? Cámbialo y el enlace sigue igual. Hasta 25 MB sin cuenta.' },
+  hub: { title: 'Convierte Archivos en Enlaces y Códigos QR, Gratis', sub: 'Convierte un PDF, foto o vídeo en un enlace con código QR. La IA sugiere el título y el nombre. ¿Archivo equivocado? Cámbialo y el enlace sigue igual. Gratis.' },
   price: { title: 'Precios de Tapdrop: Gratis, 4 USD al Mes o 49 USD', sub: 'El plan gratis tiene 1 GB y todos los controles. Pro da 10 GB por 4 USD al mes o 29 USD al año. De por vida: 49 USD una sola vez.' },
   pages: [
     { k: 'pdf', slug: 'convertir-pdf-a-link', nav: 'PDF a link', accept: '.pdf',

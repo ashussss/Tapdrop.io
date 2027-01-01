@@ -177,8 +177,8 @@ function head(path) {
     };
   }
   if (path === '/features') {
-    const title = `${BRAND} Features: Burn Links, Time Locks and More`;
-    const desc = 'Every Tapdrop feature explained simply: burn links, download limits, time locks, file requests, passwords, expiry, secure ZIP, UPI sales and QR codes.';
+    const title = `${BRAND} Features: AI Naming, Burn Links and More`;
+    const desc = 'Every Tapdrop feature explained simply: AI suggestions, burn links, download limits, time locks, file requests, passwords, expiry, secure ZIP and QR codes.';
     return { title, desc, path, ld: [WEBSITE, ORG, webPage(path, title, desc, 'CollectionPage'), itemList(FEATURES.map((f) => [f.h1, featurePath(f)])), crumbs([['Features', '/features']])] };
   }
   if (path === '/blog') {

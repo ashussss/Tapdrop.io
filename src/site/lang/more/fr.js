@@ -102,6 +102,18 @@ export default {
       cta: 'Créer un ZIP sécurisé',
       faq: [['Peut-on l’ouvrir sans Tapdrop ?', 'Oui, avec le ZIP AES-256. Il s’ouvre dans 7-Zip, WinRAR et des logiciels similaires.'], ['Mes fichiers sont-ils envoyés ?', 'Non. Le chiffrement se fait sur votre appareil. Rien ne part sauf si vous choisissez de partager.']]
     },
+    'ai-suggestions': {
+      nav: 'Suggestions par IA', h1: 'Titre, note et nom du lien par IA', q: 'L’IA peut-elle nommer mon fichier et mon lien ?',
+      title: 'IA pour nommer un fichier : titre, note et lien',
+      hero: 'Votre fichier s’appelle scan_0023.pdf. L’IA le regarde et propose un nom que tout le monde comprend.',
+      what: 'Oui. Déposez un fichier sur Tapdrop et touchez le bouton IA. Elle lit une petite partie du fichier et remplit un titre clair, une ligne sur le contenu et un nom de lien court. Vous pouvez modifier les trois avant de créer le lien.',
+      audience: ['Indépendants', 'Étudiants', 'Enseignants', 'Petites boutiques', 'Ceux dont les fichiers ont des noms confus'],
+      cases: [['Une graphiste', 'envoie « final_v7_nouveau.pdf » et le client voit un titre clair et une ligne qui explique ce que c’est.'], ['Un enseignant', 'partage une fiche scannée et la classe sait de quoi il s’agit avant de l’ouvrir.'], ['Une boutique', 'dépose la photo d’un produit et reçoit un nom de lien facile à dicter au téléphone.']],
+      steps: [['Déposez le fichier', 'Les PDF, images et textes marchent le mieux, car l’IA peut regarder dedans.'], ['Touchez le bouton IA', 'Le titre, la note et le nom se remplissent en quelques secondes.'], ['Vérifiez et envoyez', 'Changez ce que vous voulez, puis créez le lien.']],
+      why: ['Sur Drive, le fichier s’ouvre sous son nom d’origine : à vous de le renommer avant.', 'Vous écrivez vous-même le titre et le message.', 'Un geste remplit le titre, la note et le nom, et vous gardez le dernier mot.'],
+      cta: 'Essayer avec un fichier',
+      faq: [['Mon fichier est-il envoyé à une IA ?', 'Seulement si vous touchez le bouton. Les noms et une petite partie du premier fichier vont alors à Claude, l’IA d’Anthropic.'], ['Est-ce payant ?', 'Non. Il faut un compte gratuit, et le nombre d’essais par heure est limité.'], ['Quels fichiers peut-elle lire ?', 'Les PDF avec du texte, les images et les fichiers TXT, CSV ou HTML. Pour une vidéo ou un fichier Word, elle se fie au nom.']]
+    },
     'replace-file': {
       nav: 'Remplacer le fichier', h1: 'Remplacez le fichier, gardez le lien', q: 'Peut-on remplacer un fichier sans changer le lien ?',
       title: 'Remplacer un fichier sans changer le lien ni le QR code',

@@ -6,7 +6,7 @@ import { NewYearBar } from './NewYear.jsx';
 import { Link } from '../lib/router.jsx';
 import { track } from '../lib/analytics.js';
 import { useLang } from '../i18n/index.jsx';
-import { langGuides } from './lang/index.js';
+import { langGuides, LANG_PAGES } from './lang/index.js';
 import { LangCards } from './lang/LangPage.jsx';
 import { SITE_URL, CHROME_STORE_URL, CONTROLS, JOBS, STEPS, HOME_FAQ, PAINS, DEFINITION, PAGES, PLANS } from './content.js';
 
@@ -36,15 +36,18 @@ export default function Home() {
   );
 }
 
+// The AI feature page in this language.
+const aiPath = (lang) => (lang === 'en' ? '/features/ai-suggestions' : LANG_PAGES.find((p) => p.l.code === lang && p.k === 'f:ai-suggestions').path);
+
 function Hero() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   return (
     <section className="relative overflow-hidden">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_70%_0%,rgba(198,255,0,.16),transparent_60%)]" />
       <div className="pointer-events-none absolute inset-0 grid-dots opacity-40" />
       <div className="relative mx-auto max-w-6xl px-4 pt-14 pb-16 md:pt-20 grid gap-12 lg:grid-cols-[1.05fr_1fr] items-center">
         <div>
-          <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs text-zinc-300"><Sparkles size={12} className="text-lime" />{t('Sent the wrong file? Fix it. The link stays.')}</p>
+          <Link to={aiPath(lang)} className="inline-flex items-center gap-2 rounded-full border border-lime/40 bg-surface px-3 py-1 text-xs text-zinc-300 hover:border-lime hover:text-white"><Sparkles size={12} className="shrink-0 text-lime" />{t('New: AI suggests the title, note and link name')}<ArrowRight size={12} className="shrink-0" /></Link>
           <h1 className="mt-5 font-display text-[44px] leading-[1] md:text-7xl font-extrabold tracking-tight text-white">
             {t('Send the link once.')}<br />{t('{fix} any time.', { fix: <span className="text-lime">{t('Fix the file')}</span> })}
           </h1>

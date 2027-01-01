@@ -298,6 +298,39 @@ export const FEATURES = [
     ]
   },
   {
+    slug: 'ai-suggestions',
+    q: 'Can AI name my file and link for me?',
+    status: 'new',
+    nav: 'AI suggestions',
+    icon: 'Sparkles',
+    h1: 'AI title, note and link name',
+    title: 'AI File Namer: Title, Note and Link Name in One Tap',
+    hero: 'Your file is called scan_0023.pdf. AI looks at it and suggests a name people understand.',
+    what: 'Yes. Drop a file on Tapdrop and tap "Suggest a title, note and link name with AI". The AI reads a small part of the file and fills in a clear title, one line about what is inside, and a short link name. You can change all three before you make the link.',
+    audience: ['Freelancers', 'Students', 'Teachers', 'Small shops', 'Anyone with messy file names'],
+    useCases: [
+      { who: 'A freelancer', what: 'sends "final_v7_new.pdf" to a client, and the link opens with a proper title and one line that says what it is.' },
+      { who: 'A teacher', what: 'shares a scanned worksheet, and the class sees what it is about before opening it.' },
+      { who: 'A shop owner', what: 'uploads a product photo and gets a link name that is easy to read out on the phone.' }
+    ],
+    steps: [
+      { t: 'Drop your file', d: 'PDFs, pictures and text files work best, because the AI can look inside.' },
+      { t: 'Tap the AI button', d: 'The title, note and link name fill in after a few seconds.' },
+      { t: 'Check and send', d: 'Change any word you like, then make your link.' }
+    ],
+    why: [
+      ['Google Drive', 'A shared Drive file opens under its file name, so you rename it yourself first.'],
+      ['WeTransfer', 'You type the title and message yourself.'],
+      ['Tapdrop', 'One tap fills in the title, the note and the link name, and you have the last word.']
+    ],
+    cta: { label: 'Try it with a file', to: '/#upload' },
+    faq: [
+      ['Is my file sent to an AI?', 'Only if you tap the button. Then the file names and a small part of the first file (the first words, or a small copy of a picture) go to Claude, an AI by Anthropic.'],
+      ['Does it cost anything?', 'No. You need a free account, and there is a limit on how many times you can use it in an hour.'],
+      ['Which files can it read?', 'PDFs with text, pictures, and text files like TXT, CSV and HTML. For other files, such as videos or Word files, it goes by the file name.']
+    ]
+  },
+  {
     slug: 'replace-file',
     q: 'Can I replace a file and keep the same link?',
     status: 'live',

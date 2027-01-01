@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  ArrowRight, Check, X, Link2, Flame, Users, Hourglass, Inbox, Lock, CalendarClock, FileArchive, IndianRupee, RefreshCw, QrCode, KeyRound, Contact
+  ArrowRight, Check, X, Link2, Flame, Users, Hourglass, Inbox, Lock, CalendarClock, FileArchive, IndianRupee, RefreshCw, QrCode, KeyRound, Contact, Sparkles
 } from 'lucide-react';
 import { Section, Faq, FinalCta, nextAfter } from '../ui.jsx';
 import RelatedLinks from '../RelatedLinks.jsx';
@@ -10,7 +10,7 @@ import { featuresIn, fullPage } from '../lang/packs.js';
 import { hubPath, langPage } from '../lang/index.js';
 import { FEATURES, featurePath, STATUS_LABEL } from './data.js';
 
-const ICONS = { Link2, Flame, Users, Hourglass, Inbox, Lock, CalendarClock, FileArchive, IndianRupee, RefreshCw, QrCode, KeyRound, Contact };
+const ICONS = { Link2, Flame, Users, Hourglass, Inbox, Lock, CalendarClock, FileArchive, IndianRupee, RefreshCw, QrCode, KeyRound, Contact, Sparkles };
 
 // The features and the address of their index page, in the page's language.
 function useFeatures() {

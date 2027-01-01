@@ -102,6 +102,18 @@ export default {
       cta: 'Criar um ZIP seguro',
       faq: [['Dá para abrir sem o Tapdrop?', 'Sim, se você escolher o ZIP AES-256. Ele abre no 7-Zip, WinRAR e programas parecidos.'], ['Meus arquivos são enviados?', 'Não. A criptografia acontece no seu aparelho. Só sobe algo se você decidir compartilhar.']]
     },
+    'ai-suggestions': {
+      nav: 'Sugestões com IA', h1: 'Título, nota e nome do link com IA', q: 'A IA pode dar nome ao meu arquivo e ao meu link?',
+      title: 'IA para Nomear Arquivos: Título, Nota e Link',
+      hero: 'Seu arquivo se chama scan_0023.pdf. A IA dá uma olhada e sugere um nome que todos entendem.',
+      what: 'Sim. Solte um arquivo no Tapdrop e toque no botão de IA. Ela lê uma pequena parte e preenche um título claro, uma linha sobre o conteúdo e um nome curto para o link. Você pode mudar os três antes de criar o link.',
+      audience: ['Freelancers', 'Estudantes', 'Professores', 'Lojas pequenas', 'Quem tem arquivos com nomes confusos'],
+      cases: [['Uma designer', 'envia "final_v7_novo.pdf" e o cliente vê um título claro e uma linha que explica o que é.'], ['Um professor', 'compartilha um exercício escaneado e a turma sabe do que se trata antes de abrir.'], ['Uma loja', 'sobe a foto de um produto e recebe um nome de link fácil de falar ao telefone.']],
+      steps: [['Solte o arquivo', 'Funciona melhor com PDF, imagens e texto, porque a IA consegue olhar dentro.'], ['Toque no botão de IA', 'O título, a nota e o nome aparecem em alguns segundos.'], ['Confira e envie', 'Mude o que quiser e crie o link.']],
+      why: ['No Drive o arquivo abre com o nome original, então você precisa renomear antes.', 'O título e a mensagem são escritos por você.', 'Um toque preenche o título, a nota e o nome, e a decisão final é sua.'],
+      cta: 'Testar com um arquivo',
+      faq: [['Meu arquivo é enviado para uma IA?', 'Só se você tocar no botão. Aí os nomes e uma pequena parte do primeiro arquivo vão para o Claude, a IA da Anthropic.'], ['Tem custo?', 'Não. Você precisa de uma conta grátis, e há um limite de usos por hora.'], ['Quais arquivos ela consegue ler?', 'PDF com texto, imagens e arquivos como TXT, CSV e HTML. Com vídeos ou Word, ela usa só o nome do arquivo.']]
+    },
     'replace-file': {
       nav: 'Trocar o arquivo', h1: 'Troque o arquivo e mantenha o link', q: 'Posso trocar um arquivo sem mudar o link?',
       title: 'Trocar o Arquivo sem Mudar o Link nem o QR Code',

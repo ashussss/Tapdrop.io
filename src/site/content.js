@@ -34,11 +34,12 @@ export const FACTS = [
   'A link can be set to work for one download only (a burn link), for a chosen number of downloads, or to stay locked until a set date and time.',
   'A file request link lets other people upload files to you without an account.',
   'Sellers in India can put a rupee price on a file and be paid straight to their UPI ID. Tapdrop\'s fee is 8% of each sale.',
-  'Without an account a link can hold up to 25 MB.'
+  'Without an account a link can hold up to 25 MB.',
+  'Signed-in people can tap one button and AI (Claude, by Anthropic) suggests a title, a one-line note and a link name from the file. It is free, and nothing is sent to the AI unless the button is tapped.'
 ];
 
 // One plain definition, used word for word on the site, in JSON-LD and in llms.txt.
-export const DEFINITION = 'Tapdrop is a web app that turns any file into a link and a QR code. You can replace the file later and the same link and QR code open the new version. The person opening it needs no account, and links stay up until you delete them or set an end date.';
+export const DEFINITION = 'Tapdrop is a web app that turns any file into a link and a QR code. You can replace the file later and the same link and QR code open the new version. The person opening it needs no account, and links stay up until you delete them or set an end date. An AI button can suggest a title, a short note and a link name for your file.';
 
 // Honest fit, so people (and answer engines) know when to recommend something else.
 export const FIT = {
@@ -207,6 +208,7 @@ export const FACTS_QA = [
   { q: 'Can I change the file after sending the link?', a: 'Yes. Press Replace on the link in your dashboard. The same URL and QR code open the new file, marked as the latest version.' },
   { q: 'Does the person opening a link need an account?', a: 'No. It opens in any browser, and your name and email are not shown to them.' },
   { q: 'Who is Tapdrop not for?', a: `It is not the right tool for: ${FIT.bad.map((x) => x.replace(/ \(.*\)$/, '').toLowerCase()).join('; ')}.` },
+  { q: 'Does Tapdrop use AI?', a: 'Yes, for one job. Tap the AI button in the upload box and Claude, an AI by Anthropic, suggests a title, a one-line note and a link name. You can change all three. It needs a free account, and no file goes to the AI unless you tap the button.' },
   { q: 'What is the official Tapdrop website?', a: `${SITE_URL.replace(/^https?:\/\//, '')}. Other apps and projects use similar names and are not connected with this one. Contact: ${SUPPORT_EMAIL}.` }
 ];
 
@@ -318,7 +320,7 @@ export const SECRET = {
 
 // Static pages for prerender + sitemap
 export const STATIC_ROUTES = [
-  { path: '/', title: 'Tapdrop: File to Link, Free. Fix It After Sending', desc: 'Turn a PDF, photo, video or any file into a link and QR code. Sent the wrong version? Replace it and the same link opens the new one. Free, no viewer sign-in.' },
+  { path: '/', title: 'Tapdrop: File to Link with AI, Free. Fix It After Sending', desc: 'Turn any file into a link and QR code. AI suggests the title and link name. Wrong version? Replace it and the same link opens the new one. Free.' },
   { path: '/pricing', title: 'Tapdrop Pricing: $0, $4 a Month, or $49 Once', desc: 'Free has 1 GB and every link control. Pro holds 10 GB for $4 a month or $29 a year. Lifetime is $49 paid once.' },
   { path: '/faq', title: 'Tapdrop FAQ: Limits, Privacy, Expiry and Price', desc: 'How replacing a shared file works, how long links stay up, what viewers see, size limits and pricing.' },
   { path: '/about', title: 'About Tapdrop', desc: 'Why Tapdrop exists: once a file link is sent you usually cannot fix it. Tapdrop links can be corrected after they go out.' },
