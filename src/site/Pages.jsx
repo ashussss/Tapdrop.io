@@ -197,14 +197,15 @@ function CompareTable({ rival, rivals, data }) {
   );
 }
 
-function QrTool() {
+export function QrTool() {
+  const { t, to } = useLang();
   const [v, setV] = useState(SITE_URL);
   return (
     <div className="rounded-[28px] border border-line bg-surface p-6 text-center">
-      <label className="block text-left text-sm text-zinc-400 mb-2" htmlFor="qr-in">URL or text</label>
+      <label className="block text-left text-sm text-zinc-400 mb-2" htmlFor="qr-in">{t('URL or text')}</label>
       <input id="qr-in" className="inp-box" value={v} onChange={(e) => setV(e.target.value)} placeholder="https://…" />
-      <div className="mt-6 flex justify-center">{v ? <Qr value={v} size={220} download="tapdrop" /> : <p className="text-zinc-500">Type something to get a QR</p>}</div>
-      <p className="mt-4 text-xs text-zinc-500">Need a QR that opens a file? <Link to="/#upload" className="text-lime underline">Upload the file</Link> and grab its QR.</p>
+      <div className="mt-6 flex justify-center">{v ? <Qr value={v} size={220} download="tapdrop" /> : <p className="text-zinc-500">{t('Type something to get a QR')}</p>}</div>
+      <p className="mt-4 text-xs text-zinc-500">{t('Need a QR that opens a file? {link} and grab its QR.', { link: <Link to={to('/#upload')} className="text-lime underline">{t('Upload the file')}</Link> })}</p>
     </div>
   );
 }

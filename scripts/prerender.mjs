@@ -7,7 +7,7 @@ import { pathToFileURL } from 'url';
 
 const dist = resolve('dist');
 const ssr = await import(pathToFileURL(resolve('dist-ssr/entry-server.js')).href);
-const { render, headFor, ALL_PATHS, POSTS, content, features, compare } = ssr;
+const { render, headFor, ALL_PATHS, POSTS, LANG_POSTS, content, features, compare } = ssr;
 const { FEATURES, featurePath } = features;
 const { SITE_URL, BRAND, FACTS, PAGES, LEGAL, STATIC_ROUTES, HOME_FAQ, PLANS, STEPS, UPDATED, SUPPORT_EMAIL, pageFaq, howFor, questionFor, SECRET, DEFINITION, FIT, COMPARE, CHECKED } = { ...content, ...compare };
 
@@ -56,9 +56,9 @@ if (ssr.missing.size) console.warn(`No translation in src/i18n/strings.js, shown
 // ---------- sitemap.xml ----------
 const indexable = ALL_PATHS.filter((p) => !headFor(p).noindex);
 const prio = (p) => (p === '/' ? '1.0' : ['/pricing', '/faq', '/features', '/blog'].includes(p) ? '0.9' : LEGAL[p] ? '0.3' : p.startsWith('/blog/') ? '0.7' : '0.8');
-const postBy = Object.fromEntries(POSTS.map((p) => [p.path, p]));
+const postBy = Object.fromEntries([...POSTS, ...LANG_POSTS].map((p) => [p.path, p]));
 const pageBy = Object.fromEntries(PAGES.map((p) => [p.path, p]));
-const lastmod = (p) => (/^\/(hi|es|pt|fr)(\/|$)/.test(p) ? headFor(p).ld.find((x) => x.dateModified).dateModified : pageBy[p]?.updated ? pageBy[p].updated : postBy[p] ? postBy[p].updated : p === '/blog' && POSTS[0] ? POSTS[0].date : UPDATED);
+const lastmod = (p) => (postBy[p] ? postBy[p].updated : /^\/(hi|es|pt|fr)(\/|$)/.test(p) ? headFor(p).ld.find((x) => x.dateModified).dateModified : pageBy[p]?.updated ? pageBy[p].updated : p === '/blog' && POSTS[0] ? POSTS[0].date : UPDATED);
 const xmlEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 writeFileSync(resolve(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">

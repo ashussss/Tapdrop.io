@@ -1,13 +1,13 @@
 // Feature pages, extra tool pages and hub pages in Hinglish. Shape: see README.md here.
 export default {
   hubs: {
-    features: { slug: 'features', nav: 'Features', title: 'Tapdrop ke Saare Features: Burn Link, Time Lock, QR Code', h1: 'Tapdrop kya kya kar sakta hai', sub: 'Har feature aasaan bhasha mein: kya hai, kiske kaam ka hai, aur teen steps mein kaise use karein.' },
-    tools: { slug: 'tools', nav: 'Tools', title: 'Free File Tools: PDF, Photo, Video ka Link aur QR Code', h1: 'Har file ke liye free tool', sub: 'PDF, photo, video, Word, Excel ya ZIP: file chuno, link aur QR code lo. Baad mein file badal bhi sakte ho.' },
-    blog: { slug: 'blog', nav: 'Blog', title: 'Tapdrop Blog Hinglish Mein: File Bhejne ki Dikkat ka Hal', h1: 'File bhejne ki dikkat, seedha hal', sub: 'File badi hai, link expire ho gaya ya access maang raha hai? Yahan seedhe aur aasaan jawab hain.' }
+    features: { title: 'Tapdrop ke Saare Features: Burn Link, Time Lock, QR Code', h1: 'Tapdrop kya kya kar sakta hai', sub: 'Har feature aasaan bhasha mein: kya hai, kiske kaam ka hai, aur teen steps mein kaise use karein.' },
+    tools: { title: 'Free File Tools: PDF, Photo, Video ka Link aur QR Code', h1: 'Har file ke liye free tool', sub: 'PDF, photo, video, Word, Excel ya ZIP: file chuno, link aur QR code lo. Baad mein file badal bhi sakte ho.' },
+    blog: { title: 'Tapdrop Blog Hinglish Mein: File Bhejne ki Dikkat ka Hal', h1: 'File bhejne ki dikkat, seedha hal', sub: 'File badi hai, link expire ho gaya ya access maang raha hai? Yahan seedhe aur aasaan jawab hain.' }
   },
   features: {
     'file-to-link': {
-      slug: 'file-ka-link', nav: 'File ka link', h1: 'File ka link banao', q: 'File ka link kaise banaye?',
+      nav: 'File ka link', h1: 'File ka link banao', q: 'File ka link kaise banaye?',
       title: 'File ka Link Kaise Banaye: Koi Bhi File, Ek Link',
       hero: 'Aap file do, hum link denge. Jo link dabayega, use file dikh jaayegi.',
       what: 'Koi bhi file (PDF, photo, video, gaana, ZIP) Tapdrop par daalo, aur uska chhota link aur QR code mil jaata hai. Saamne wala bas link dabata hai. Na app, na account, na "request access".',
@@ -19,7 +19,7 @@ export default {
       faq: [['Jise bhejun use account chahiye?', 'Nahi. Link dabate hi file browser mein khul jaati hai.'], ['Kaunsi files chalti hain?', 'Koi bhi. PDF, photo, video aur audio browser mein dikhte hain, baaki files ek tap mein download hoti hain.']]
     },
     'burn-link': {
-      slug: 'ek-baar-khulne-wala-link', nav: 'Burn link', h1: 'Burn link: sirf ek baar chalne wala link', q: 'Burn link kya hota hai?',
+      nav: 'Burn link', h1: 'Burn link: sirf ek baar chalne wala link', q: 'Burn link kya hota hai?',
       title: 'Burn Link: File ka Link Jo Sirf Ek Baar Chalta Hai',
       hero: 'Link ek hi baar kaam karta hai. Uske baad hamesha ke liye gayab.',
       what: 'Burn link se file sirf ek baar download hoti hai. Download hote hi link sabke liye band ho jaata hai, kholne wale ke liye bhi. Koi use forward karke dobara file nahi le sakta.',
@@ -31,7 +31,7 @@ export default {
       faq: [['Galti se galat phone par download ho gaya to?', 'Link phir bhi khatam ho jaata hai. Naya link bhej do, kuch second lagte hain.'], ['Pehle preview dikhega?', 'Nahi. Burn link mein preview band rehta hai, file sirf us ek download se milti hai.']]
     },
     'download-limit': {
-      slug: 'download-limit', nav: 'Download limit', h1: 'Download limit lagao', q: 'File par download limit kaise lagaye?',
+      nav: 'Download limit', h1: 'Download limit lagao', q: 'File par download limit kaise lagaye?',
       title: 'Download Limit: File Sirf Itne Log Download Karein',
       hero: 'Ek number chuno, jaise 10. Das downloads ke baad link band.',
       what: 'Aap tay karte ho ki file kitni baar download ho sakti hai. Tapdrop har download ginta hai, aur number poora hote hi file dena band kar deta hai. "Pehle 50 logon ke liye" offer ya chhote group ke liye badhiya.',
@@ -43,7 +43,7 @@ export default {
       faq: [['Page kholna bhi download gina jaata hai?', 'Nahi, sirf asli download gine jaate hain.'], ['Limit poori hone par kya hota hai?', 'Link file dena band kar deta hai. Aap use delete kar sakte ho ya naya link bana sakte ho.']]
     },
     'time-lock': {
-      slug: 'time-lock-link', nav: 'Time lock link', h1: 'Time lock: file tay samay par khulegi', q: 'Time lock link kya hota hai?',
+      nav: 'Time lock link', h1: 'Time lock: file tay samay par khulegi', q: 'Time lock link kya hota hai?',
       title: 'Time Lock Link: File Jo Aapke Chune Samay Par Khule',
       hero: 'Jaise birthday gift jo dikhta hai par pehle khulta nahi. File aapke chune time par khulti hai.',
       what: 'Link aaj share karo, file tab tak lock rahegi jab tak aapki chuni date aur time na aa jaaye. Tab tak logon ko countdown dikhta hai. Time hote hi file khud khul jaati hai, usse pehle koi nahi dekh sakta.',
@@ -55,7 +55,7 @@ export default {
       faq: [['Kaunsa time zone chalta hai?', 'Aapke device ka time. Sabko usi pal tak ka countdown dikhta hai.'], ['Link pata ho to koi pehle khol sakta hai?', 'Nahi. File ki key sirf unlock time ke baad milti hai.']]
     },
     'file-request': {
-      slug: 'file-mangwane-ka-link', nav: 'File request', h1: 'File request: dusron se files mangwao', q: 'File request link kya hota hai?',
+      nav: 'File request', h1: 'File request: dusron se files mangwao', q: 'File request link kya hota hai?',
       title: 'File Request Link: Dusron se Files Mangwane ka Link',
       hero: 'Aap file nahi, link bhejte ho. Log usmein apni files daal dete hain.',
       what: 'File request ek letterbox jaisa link hai. Aap bhejo, log kholkar files upload karein, aur files aapke Tapdrop dashboard mein aa jaati hain. Unhe account nahi chahiye, aur kisi aur ne kya bheja woh unhe nahi dikhta.',
@@ -67,7 +67,7 @@ export default {
       faq: [['Upload karne wale ek dusre ki files dekh sakte hain?', 'Nahi. Jo aaya hai woh sirf aapko dikhta hai.'], ['Unhe Tapdrop account chahiye?', 'Nahi. Link kholo, files chuno, upload dabao.']]
     },
     'password-protection': {
-      slug: 'link-par-password', nav: 'Link par password', h1: 'File ke link par password lagao', q: 'File ke link par password kaise lagaye?',
+      nav: 'Link par password', h1: 'File ke link par password lagao', q: 'File ke link par password kaise lagaye?',
       title: 'File ke Link Par Password Lagao, Har Plan Mein Free',
       hero: 'Apne link par taala lagao. Jise password pata hai, sirf wahi file khol sakta hai.',
       what: 'Share karte waqt password daalo. Link kholne par pehle lock screen aati hai, aur sahi password se hi file milti hai. Link ek jagah bhejo aur password dusri jagah, to forward hua link kisi kaam ka nahi.',
@@ -79,7 +79,7 @@ export default {
       faq: [['Password bhool gaya to?', 'Dashboard se naya password set karo. Link wahi rehta hai.'], ['Sach mein free hai?', 'Haan. Free plan mein bhi password milta hai.']]
     },
     'expiry-date': {
-      slug: 'expire-hone-wala-link', nav: 'Link ki expiry', h1: 'Link par expiry date lagao', q: 'Expire hone wala link kaise banaye?',
+      nav: 'Link ki expiry', h1: 'Link par expiry date lagao', q: 'Expire hone wala link kaise banaye?',
       title: 'Expire Hone Wala Link: Date Chuno, Link Khud Band Ho',
       hero: 'Link ko batao kab band hona hai. Us din woh khud band ho jaayega.',
       what: 'Chuno link kab tak chale: 1 ghanta, 1 din, 7 din, 30 din ya kabhi band na ho. Time poora hote hi link file dena band kar deta hai. Aapko yaad rakhne ki zaroorat nahi.',
@@ -91,7 +91,7 @@ export default {
       faq: [['Expire hone ke baad kya dikhta hai?', 'Ek simple page ki link expire ho gaya. File na dikhti hai, na download hoti hai.'], ['Kya link apne aap expire hota hai?', 'Nahi. Jab tak aap expiry na lagao ya delete na karo, link chalta hai.']]
     },
     'secure-zip': {
-      slug: 'secure-zip', nav: 'Secure ZIP', h1: 'Password wala secure ZIP banao', q: 'ZIP file par password kaise lagaye?',
+      nav: 'Secure ZIP', h1: 'Password wala secure ZIP banao', q: 'ZIP file par password kaise lagaye?',
       title: 'ZIP File Par Password Kaise Lagaye: Online AES-256, Free',
       hero: 'Files ko aise dabbe mein band karo jo sirf aapke password se khule. Dabba aapke apne device par banta hai.',
       what: 'Files aur password chuno, Tapdrop unhe AES-256 se ek encrypted file mein pack karta hai. Sab kuch browser ke andar hota hai, files aur password device se bahar nahi jaate. Kisi ne ZIP bheja ho to kholne se pehle check bhi kar sakte ho.',
@@ -103,7 +103,7 @@ export default {
       faq: [['Saamne wala bina Tapdrop ke khol sakta hai?', 'Haan, agar aapne AES-256 ZIP chuna. Woh 7-Zip, WinRAR jaise apps mein khulta hai.'], ['Kya files upload hoti hain?', 'Nahi. Lock aapke device par lagta hai. Upload tabhi hota hai jab aap share karna chuno.']]
     },
     'upi-paid-links': {
-      slug: 'upi-se-file-becho', nav: 'UPI se file bechna', h1: 'UPI se file becho, paid link par', q: 'UPI se file online kaise beche?',
+      nav: 'UPI se file bechna', h1: 'UPI se file becho, paid link par', q: 'UPI se file online kaise beche?',
       title: 'UPI Se File Kaise Beche: PDF, Template, Video',
       hero: 'File par daam lagao. Log UPI se pay karein, phir file unhe mil jaaye.',
       what: 'Kisi bhi link par daam set karo aur apni UPI ID daalo. Buyer QR scan karke GPay, PhonePe ya Paytm se pay karta hai, "Maine pay kar diya" dabata hai, aur file khul jaati hai. Paisa seedha aapke bank account mein aata hai.',
@@ -115,7 +115,7 @@ export default {
       faq: [['Tapdrop kitna leta hai?', 'Har sale ka 8%. ₹100 ki file par aapke paas ₹92 bachte hain. Poora payment pehle aapki UPI ID par aata hai, fee ka hisaab alag se hota hai.'], ['Website ya GST number chahiye?', 'Website nahi chahiye, aur Tapdrop GST number nahi maangta. Tax ke rules aapki sale par depend karte hain, woh khud check karo.'], ['India ke bahar wale khareed sakte hain?', 'UPI link se nahi. Card aur foreign buyers ke liye Gumroad ya Payhip jaisa store use karo.'], ['Pata kaise chale ki sach mein pay kiya?', 'File tab khulti hai jab buyer "Maine pay kar diya" dabata hai, yaani bharose par. Har order ka code UPI note mein hota hai, use dashboard ki sales list se milao.']]
     },
     'replace-file': {
-      slug: 'file-badlo-link-wahi', nav: 'File badlo, link wahi', h1: 'File badlo, link wahi rahega', q: 'Kya link badle bina file badal sakte hain?',
+      nav: 'File badlo, link wahi', h1: 'File badlo, link wahi rahega', q: 'Kya link badle bina file badal sakte hain?',
       title: 'Link Badle Bina File Kaise Badle (QR Bhi Wahi)',
       hero: 'Galti ho gayi? Sahi file daal do. Link aur QR code bilkul wahi rahenge.',
       what: 'Haan. Link bhejne ke baad galti dikhi to usi link par nayi file daal do. Jo bhi kholega use sahi file milegi, "Latest version" badge ke saath, aur chhapa hua QR bhi chalta rahega.',
@@ -127,7 +127,7 @@ export default {
       faq: [['QR code badalta hai?', 'Nahi. QR link ko dikhata hai, aur link wahi rehta hai.'], ['Badalne ki jagah aur files jod sakte hain?', 'Haan, dashboard se usi link mein files jod sakte ho.']]
     },
     'qr-code': {
-      slug: 'file-ka-qr-code', nav: 'File ka QR code', h1: 'Har link ke saath QR code', q: 'File ka QR code kaise banaye?',
+      nav: 'File ka QR code', h1: 'Har link ke saath QR code', q: 'File ka QR code kaise banaye?',
       title: 'File ka QR Code: Har Tapdrop Link ke Saath Free',
       hero: 'Har link ek chaukor tasveer bhi hai. Phone camera dikhao, file khul jaayegi.',
       what: 'Har Tapdrop link ka apna QR code hota hai, download karke print kar lo. Poster, visiting card, table, slide ya board par lagao. Log normal camera se scan karte hain, alag app nahi chahiye.',
@@ -139,7 +139,7 @@ export default {
       faq: [['Watermark hota hai?', 'Nahi. QR saaf aur free hai.'], ['File ki jagah website ka QR ban sakta hai?', 'Haan. Hamare free QR generator mein koi bhi link paste karo.']]
     },
     'my-page': {
-      slug: 'digital-business-card', nav: 'Digital business card', h1: 'Aapka page aur digital business card', q: 'Digital business card kaise banaye jismein latest resume ho?',
+      nav: 'Digital business card', h1: 'Aapka page aur digital business card', q: 'Digital business card kaise banaye jismein latest resume ho?',
       title: 'Digital Business Card aur Link in Bio, QR ke Saath',
       hero: 'Ek link mein aapka naam, resume aur files. Uska QR card par ek hi baar chhapwao.',
       what: 'Free account banao, page ka naam chuno aur jo files dikhani hain unpar tick karo. Ek page milta hai jismein contact buttons, upar resume ya portfolio, aur QR code hota hai. File baad mein badlo, chhapa hua QR nayi file dikhayega.',
@@ -151,7 +151,7 @@ export default {
       faq: [['Page ka address baad mein badal sakte hain?', 'Nahi. Woh fix rehta hai taaki chhape QR chalte rahein. Page delete karke naya bana sakte ho.'], ['NFC tag kaise likhein?', 'Android phone par Chrome mein dashboard kholo aur "Write NFC tag" dabao. Baaki devices par link ko kisi NFC app mein copy karo.']]
     },
     'batch-qr': {
-      slug: 'ek-saath-kai-qr-code', nav: 'Ek saath kai QR code', h1: 'Ek saath kai files ke QR code', q: 'Bahut saari files ke QR code ek saath kaise banaye?',
+      nav: 'Ek saath kai QR code', h1: 'Ek saath kai files ke QR code', q: 'Bahut saari files ke QR code ek saath kaise banaye?',
       title: 'Ek Saath Kai QR Code Banao: 50 Files Tak (Batch QR)',
       hero: 'Files ka poora dher daalo. Har ek ka QR code milega, sab ek ZIP mein.',
       what: 'Batch page par 50 files tak chuno. Tapdrop har file ka apna link aur QR code banata hai, phir saare QR ek ZIP mein deta hai, links.csv list ke saath.',
@@ -163,7 +163,7 @@ export default {
       faq: [['Account chahiye?', 'Kul 25 MB tak ke chhote batch ke liye nahi. Zyada ke liye ya baad mein file badalne ke liye sign in karo.'], ['ZIP mein kya hota hai?', 'Har file ka ek PNG, aur links.csv jismein file ka naam aur link hai.']]
     },
     'send-a-secret': {
-      slug: 'password-kaise-bheje', nav: 'Secret message', h1: 'Secret bhejo jo padhte hi mit jaaye', q: 'Password safe tareeke se kaise bheje?',
+      nav: 'Secret message', h1: 'Secret bhejo jo padhte hi mit jaaye', q: 'Password safe tareeke se kaise bheje?',
       title: 'Password Safe Kaise Bheje: Ek Baar Padhne Wala Link',
       hero: 'Secret likho, jaise password. Link milega. Ek baar padha, phir gayab.',
       what: 'Wi-Fi password, PIN ya kisi login ko chat mein likho to woh hamesha wahin pada rehta hai. Send a Secret mein aap use likhte ho, ek baar wala link milta hai, aur padhte hi secret mit jaata hai.',
@@ -176,7 +176,7 @@ export default {
     }
   },
   tools: [
-    { k: 'voice', slug: 'voice-recording-ka-link', nav: 'Voice recording ka link', tab: 'voice',
+    { k: 'voice', nav: 'Voice recording ka link', tab: 'voice',
       title: 'Voice Recording ka Link Kaise Banaye (Bina App)', h1: 'Voice recording ka link banao',
       sub: 'Browser mein hi record karo aur link bhejo. WhatsApp na ho tab bhi chalega.',
       a: 'Tapdrop par "Voice note" tab kholo, mic allow karo, bolo aur stop dabao. Link milega jo kisi bhi browser mein recording chala deta hai.',
@@ -184,7 +184,7 @@ export default {
       th: 'Recording bhejne ke teen tareeke', head: ['Tareeka', 'Saamne wale ko kya chahiye'],
       rows: [['WhatsApp voice note', 'WhatsApp account'], ['Email attachment', 'File 25 MB se chhoti (Gmail)'], ['Link', 'Sirf browser']],
       f: [['Recording par password laga sakte hain?', 'Haan, link banane se pehle password daal do.'], ['Phone par bhi record hota hai?', 'Haan, phone ya computer, dono ke browser mein.']] },
-    { k: 'zip', slug: 'folder-ka-link-kaise-banaye', nav: 'Folder ya ZIP ka link', accept: '.zip,.rar,.7z',
+    { k: 'zip', nav: 'Folder ya ZIP ka link', accept: '.zip,.rar,.7z',
       title: 'Folder ka Link Kaise Banaye: ZIP Karke Bhejo', h1: 'Folder ka link kaise banaye',
       sub: 'Folder ko ZIP karo, upload karo, aur poora folder ek link mein bhejo.',
       a: 'Folder ko pehle ZIP banao, phir ZIP ko Tapdrop par upload karke link copy karo. Saamne wala ek tap mein poora folder download kar leta hai, account nahi chahiye.',
@@ -192,7 +192,7 @@ export default {
       th: 'ZIP kaise banta hai', head: ['Device', 'Kya dabayein'],
       rows: [['Windows', 'Right click, Send to, Compressed (zipped) folder'], ['Mac', 'Right click, Compress'], ['iPhone', 'Files app mein folder ko daba kar rakho, Compress']],
       f: [['ZIP par password kaise lage?', 'Tapdrop Secure ZIP browser mein hi AES-256 password wala ZIP banata hai. Phir use link se bhejo.'], ['Ek file chhoot gayi to?', 'Naya ZIP banao aur account se Replace kar do. Link wahi rahega.']] },
-    { k: 'word', slug: 'word-file-ka-link', nav: 'Word file ka link', accept: '.doc,.docx',
+    { k: 'word', nav: 'Word file ka link', accept: '.doc,.docx',
       title: 'Word File ka Link Kaise Banaye (DOCX to Link)', h1: 'Word file ka link kaise banaye',
       sub: 'draft_v7.docx baar baar email mat karo. Ek link bhejo aur file badalte raho.',
       a: 'DOCX file Tapdrop par upload karo aur link copy karo. Saamne wala ek tap mein download karke Word ya Google Docs mein khol leta hai. Browser mein seedha padhwana ho to PDF banakar daalo.',
@@ -200,7 +200,7 @@ export default {
       th: 'Word bhejein ya PDF?', head: ['Baat', 'DOCX', 'PDF'],
       rows: [['Browser mein khulta hai', false, true], ['Aasaani se edit hota hai', true, false], ['Har device par ek jaisa dikhta hai', 'Same fonts hon to', true]],
       f: [['Browser mein Word file kyun nahi dikhti?', 'DOCX seedha download hoti hai. Sirf padhwani ho to Word se PDF save karke upload karo.'], ['Kitni baar khula, pata chalega?', 'Haan, dashboard mein har link ka open count hota hai.']] },
-    { k: 'excel', slug: 'excel-file-ka-link', nav: 'Excel ka link', accept: '.xls,.xlsx,.csv',
+    { k: 'excel', nav: 'Excel ka link', accept: '.xls,.xlsx,.csv',
       title: 'Excel File ka Link Kaise Banaye (XLSX aur CSV)', h1: 'Excel file ka link kaise banaye',
       sub: 'Har hafte nayi sheet, par link ek hi. CSV browser mein table ki tarah dikhti hai.',
       a: 'XLSX ya CSV file Tapdrop par upload karke link bhejo. CSV browser mein table ban kar dikhti hai, XLSX ek tap mein download hoti hai. Agle hafte file Replace karo, link wahi rahega.',
@@ -208,7 +208,7 @@ export default {
       th: 'Kaunsa format bhejein', head: ['Baat', 'XLSX', 'CSV', 'PDF'],
       rows: [['Browser mein dikhta hai', false, 'Pehli 500 rows', true], ['Formulas rehte hain', true, false, false], ['Kai sheets', true, false, true]],
       f: [['CSV mein Hindi text kharab dikhta hai?', 'Excel mein "CSV UTF-8" format chun kar save karo.'], ['Log file edit kar sakte hain?', 'Apni copy mein haan, aapki link wali file mein nahi. Saath mein edit karna ho to Google Sheets use karo.']] },
-    { k: 'share', slug: 'online-file-share-kaise-kare', nav: 'Online file share',
+    { k: 'share', nav: 'Online file share',
       title: 'Online File Share Kaise Kare: Free aur Bina App', h1: 'Online file share kaise kare',
       sub: 'Koi bhi file ek link ban jaati hai. Jo khul sakti hai woh browser mein, baaki ek tap mein download.',
       a: 'File Tapdrop par daalo, link copy karo aur bhej do. Saamne wale ko account ya app nahi chahiye. 25 MB tak aapko bhi account nahi chahiye.',
@@ -216,7 +216,7 @@ export default {
       th: 'Kaunsi file browser mein khulti hai', head: ['File', 'Link kholne par'],
       rows: [['PDF, photo', 'Seedha dikhti hai'], ['Video, audio', 'Player mein chalti hai'], ['CSV, text, code', 'Browser mein padh sakte ho'], ['Word, Excel, PowerPoint, ZIP', 'Ek tap mein download']],
       f: [['File kitne din rehti hai?', 'Jab tak aap delete na karo ya expiry na lagao.'], ['Google par meri file aa jaayegi?', 'Nahi. Link lamba random code hota hai aur search mein list nahi hota. Private file par password bhi lagao.']] },
-    { k: 'view', slug: 'private-file-share', nav: 'Private file share',
+    { k: 'view', nav: 'Private file share',
       title: 'Private File Share: Password, Expiry, Open Limit', h1: 'File private tareeke se share karo',
       sub: 'Kaun khole, kab tak khule, kitni baar khule: teeno aap tay karo.',
       a: 'File upload karte waqt password, expiry ya open limit lagao aur phir link bhejo. Date nikalte hi ya limit poori hote hi link file dena band kar deta hai.',
@@ -224,7 +224,7 @@ export default {
       th: 'Kaunsi rok kya karti hai', head: ['Rok', 'Kya hota hai'],
       rows: [['Password', 'Bina password file nahi khulti'], ['Expiry', '1 ghante se 30 din ke baad link band'], ['Open limit', 'Itni baar khulne par link band'], ['Sirf ek baar', 'Ek download ke baad link khatam']],
       f: [['Kya isse screenshot rukta hai?', 'Nahi. Jo file dekh sakta hai woh copy ya screenshot le sakta hai. Yeh sirf kaun aur kab tak, yeh control karta hai.'], ['Link turant band karna ho to?', 'Dashboard se delete kar do, usi waqt band.']] },
-    { k: 'qr', slug: 'pdf-ka-qr-code-kaise-banaye', nav: 'PDF ka QR code', accept: '.pdf',
+    { k: 'qr', nav: 'PDF ka QR code', accept: '.pdf',
       title: 'PDF ka QR Code Kaise Banaye (Free, Bina Watermark)', h1: 'PDF ka QR code kaise banaye',
       sub: 'PDF upload karo, QR download karo. Scan karte hi PDF phone mein khulta hai.',
       a: 'PDF ko Tapdrop par upload karke link banao, phir link ke page se QR code PNG mein download karo. Account se banaya ho to PDF badalne par bhi wahi QR nayi file kholta hai.',
@@ -232,7 +232,7 @@ export default {
       th: 'PDF QR kahan kaam aata hai', head: ['Jagah', 'Kaunsa PDF'],
       rows: [['Classroom', 'Notes ya worksheet'], ['Product ka dabba', 'User manual'], ['Office reception', 'Form ya brochure'], ['Visiting card', 'Resume ya price list']],
       f: [['PDF badla to QR dobara chhapna padega?', 'Nahi, agar file account se daali thi. Replace karo, QR wahi chalega.'], ['Kitne logon ne scan kiya?', 'Dashboard mein link kitni baar khula, yeh dikhta hai.']] },
-    { k: 'menuqr', slug: 'restaurant-menu-qr-code', nav: 'Menu QR code', accept: '.pdf,image/*',
+    { k: 'menuqr', nav: 'Menu QR code', accept: '.pdf,image/*',
       title: 'Restaurant Menu ka QR Code: Ek Baar Chhapo, Free', h1: 'Restaurant menu ka QR code banao',
       sub: 'Daam badle to sirf file badlo. Table par laga QR wahi rahega.',
       a: 'Menu ka PDF ya saaf photo Tapdrop par upload karo, QR download karke table par lagao. Daam badalne par dashboard se file Replace karo, chhapa hua QR naya menu kholega.',
@@ -241,7 +241,7 @@ export default {
       rows: [['Ek page', 'Photo ya PDF, dono theek'], ['Kai pages', 'Ek PDF'], ['Roz badalne wala special', 'Alag file, alag QR']],
       note: 'Phone par padhna aasaan ho isliye lambi (portrait) design rakho aur chhota font mat lo.',
       f: [['Customer ko app chahiye?', 'Nahi. Phone ka normal camera QR padh leta hai.'], ['Kya isse order ya payment hota hai?', 'Nahi. Yeh sirf menu dikhata hai.']] },
-    { k: 'html', slug: 'html-file-ka-link', nav: 'HTML file ka link', accept: '.html,.htm',
+    { k: 'html', nav: 'HTML file ka link', accept: '.html,.htm',
       title: 'HTML File ka Link Kaise Banaye (Free, Bina Hosting)', h1: 'HTML file ka link kaise banaye',
       sub: 'Khud banaya ya AI se banwaya page: .html daalo, live link lo.',
       a: 'Page ko ek .html file mein save karo, CSS aur JavaScript usi ke andar. Tapdrop par upload karo aur link kholo, page browser mein chal jaata hai. Naya version aaye to file Replace karo.',

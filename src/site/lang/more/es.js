@@ -1,13 +1,13 @@
 // Feature pages, extra tool pages and hub pages in Spanish. Shape: see README.md here.
 export default {
   hubs: {
-    features: { slug: 'funciones', nav: 'Funciones', title: 'Funciones de Tapdrop: Enlaces de Un Uso, Bloqueo y QR', h1: 'Todo lo que puede hacer Tapdrop', sub: 'Cada función con palabras sencillas: qué es, para quién sirve y cómo usarla en tres pasos.' },
-    tools: { slug: 'herramientas', nav: 'Herramientas', title: 'Herramientas Gratis para Convertir Archivos en Enlaces', h1: 'Una herramienta gratis para cada archivo', sub: 'PDF, fotos, video, Word, Excel o ZIP: sube el archivo y recibe un enlace con su código QR. Después puedes cambiarlo.' },
-    blog: { slug: 'blog', nav: 'Blog', title: 'Blog de Tapdrop en Español: Soluciones para Enviar Archivos', h1: 'Envía archivos sin dolores de cabeza', sub: 'El archivo pesa demasiado, el enlace venció o te pide acceso: respuestas claras y pasos que funcionan.' }
+    features: { title: 'Funciones de Tapdrop: Enlaces de Un Uso, Bloqueo y QR', h1: 'Todo lo que puede hacer Tapdrop', sub: 'Cada función con palabras sencillas: qué es, para quién sirve y cómo usarla en tres pasos.' },
+    tools: { title: 'Herramientas Gratis para Convertir Archivos en Enlaces', h1: 'Una herramienta gratis para cada archivo', sub: 'PDF, fotos, video, Word, Excel o ZIP: sube el archivo y recibe un enlace con su código QR. Después puedes cambiarlo.' },
+    blog: { title: 'Blog de Tapdrop en Español: Soluciones para Enviar Archivos', h1: 'Envía archivos sin dolores de cabeza', sub: 'El archivo pesa demasiado, el enlace venció o te pide acceso: respuestas claras y pasos que funcionan.' }
   },
   features: {
     'file-to-link': {
-      slug: 'archivo-a-enlace', nav: 'Archivo a enlace', h1: 'Convierte un archivo en un enlace', q: '¿Cómo convierto un archivo en un enlace?',
+      nav: 'Archivo a enlace', h1: 'Convierte un archivo en un enlace', q: '¿Cómo convierto un archivo en un enlace?',
       title: 'Convertir un Archivo en Enlace para Compartir, Gratis',
       hero: 'Tú nos das un archivo y te damos un enlace. Quien lo toca ve tu archivo.',
       what: 'Suelta cualquier archivo (un PDF, una foto, un video, una canción, un ZIP) y Tapdrop lo convierte en un enlace corto con código QR. La otra persona solo toca el enlace: sin app, sin cuenta y sin "solicitar acceso".',
@@ -19,7 +19,7 @@ export default {
       faq: [['¿Quien lo recibe necesita una cuenta?', 'No. Toca el enlace y ve el archivo en su navegador.'], ['¿Qué archivos funcionan?', 'Todos. Los PDF, imágenes, videos y audios se ven en el navegador; el resto se descarga con un toque.']]
     },
     'burn-link': {
-      slug: 'enlace-de-un-solo-uso', nav: 'Enlace de un solo uso', h1: 'Enlace de un solo uso', q: '¿Qué es un enlace de un solo uso?',
+      nav: 'Enlace de un solo uso', h1: 'Enlace de un solo uso', q: '¿Qué es un enlace de un solo uso?',
       title: 'Enlace de Un Solo Uso: se Descarga Una Vez y Desaparece',
       hero: 'El enlace funciona una vez. Después desaparece para siempre.',
       what: 'Un enlace de un solo uso permite exactamente una descarga. En cuanto alguien descarga el archivo, el enlace deja de funcionar para todos, incluida esa persona. Nadie puede reenviarlo y obtener el archivo otra vez.',
@@ -31,7 +31,7 @@ export default {
       faq: [['¿Y si lo descargan por error en otro teléfono?', 'El enlace se gasta igualmente. Crea otro, tarda unos segundos.'], ['¿Se ve una vista previa antes?', 'No. Estos enlaces no muestran vista previa: el archivo solo sale con esa única descarga.']]
     },
     'download-limit': {
-      slug: 'limite-de-descargas', nav: 'Límite de descargas', h1: 'Límite de descargas', q: '¿Cómo limito cuántas veces se descarga un archivo?',
+      nav: 'Límite de descargas', h1: 'Límite de descargas', q: '¿Cómo limito cuántas veces se descarga un archivo?',
       title: 'Límite de Descargas: Decide Cuántas Veces se Baja',
       hero: 'Eliges un número, por ejemplo 10. Tras 10 descargas, el enlace se cierra.',
       what: 'Indica cuántas veces se puede descargar tu archivo. Tapdrop cuenta cada descarga y, al llegar a tu número, deja de entregarlo. Sirve para promociones de "primeras 50 personas" y para mantener un archivo dentro de un grupo.',
@@ -43,7 +43,7 @@ export default {
       faq: [['¿Abrir la página cuenta como descarga?', 'No, solo cuentan las descargas reales.'], ['¿Qué pasa al llegar al límite?', 'El enlace deja de entregar el archivo. Puedes borrarlo o compartir uno nuevo.']]
     },
     'time-lock': {
-      slug: 'enlace-con-fecha-de-apertura', nav: 'Apertura programada', h1: 'Archivos que se abren a la hora que elijas', q: '¿Cómo programo un archivo para que se abra en una fecha?',
+      nav: 'Apertura programada', h1: 'Archivos que se abren a la hora que elijas', q: '¿Cómo programo un archivo para que se abra en una fecha?',
       title: 'Programar un Archivo: Enlace que se Abre a una Hora',
       hero: 'Como un regalo que se ve pero no se abre hasta el cumpleaños.',
       what: 'Comparte el enlace hoy y el archivo queda cerrado hasta la fecha y hora que elijas. Antes, la gente ve una cuenta atrás. Cuando llega a cero, el archivo se abre solo, y nadie puede verlo antes aunque tenga el enlace.',
@@ -55,7 +55,7 @@ export default {
       faq: [['¿Qué zona horaria se usa?', 'La de tu dispositivo. Todos ven la cuenta atrás hacia ese mismo momento.'], ['¿Alguien puede abrirlo antes si conoce el enlace?', 'No. La clave del archivo solo se entrega después de la hora elegida.']]
     },
     'file-request': {
-      slug: 'solicitud-de-archivos', nav: 'Solicitud de archivos', h1: 'Pide archivos con un enlace', q: '¿Cómo puedo recibir archivos de otras personas con un enlace?',
+      nav: 'Solicitud de archivos', h1: 'Pide archivos con un enlace', q: '¿Cómo puedo recibir archivos de otras personas con un enlace?',
       title: 'Recibir Archivos con un Enlace, Sin Cuenta ni Registro',
       hero: 'En vez de enviar un archivo, envías un enlace y la gente deja ahí los suyos.',
       what: 'Una solicitud de archivos es un enlace que funciona como un buzón. Lo envías, la gente lo abre y sube sus archivos, y estos llegan a tu panel de Tapdrop. No necesitan cuenta y no ven lo que enviaron los demás.',
@@ -67,7 +67,7 @@ export default {
       faq: [['¿Quienes suben ven los archivos de otros?', 'No. Solo tú ves lo recibido.'], ['¿Necesitan una cuenta de Tapdrop?', 'No. Abren el enlace, eligen los archivos y los suben.']]
     },
     'password-protection': {
-      slug: 'enlace-con-contrasena', nav: 'Enlace con contraseña', h1: 'Pon contraseña a un enlace', q: '¿Cómo pongo contraseña a un enlace de archivo?',
+      nav: 'Enlace con contraseña', h1: 'Pon contraseña a un enlace', q: '¿Cómo pongo contraseña a un enlace de archivo?',
       title: 'Enlace con Contraseña para tus Archivos, Gratis',
       hero: 'Ponle candado a tu enlace. Solo quien conoce la contraseña abre el archivo.',
       what: 'Añade una contraseña al compartir. Quien abre el enlace ve primero una pantalla de bloqueo y solo entra con la contraseña correcta. Envía el enlace por un lado y la contraseña por otro, y un enlace reenviado no servirá de nada.',
@@ -79,7 +79,7 @@ export default {
       faq: [['¿Y si olvido la contraseña?', 'Pon una nueva desde tu panel. El enlace no cambia.'], ['¿De verdad es gratis?', 'Sí. Todos los planes la incluyen, también el gratuito.']]
     },
     'expiry-date': {
-      slug: 'enlace-que-caduca', nav: 'Enlace que caduca', h1: 'Pon fecha de caducidad a un enlace', q: '¿Cómo creo un enlace que caduca?',
+      nav: 'Enlace que caduca', h1: 'Pon fecha de caducidad a un enlace', q: '¿Cómo creo un enlace que caduca?',
       title: 'Crear un Enlace que Caduca: Elige Cuándo se Apaga',
       hero: 'Dile al enlace cuándo debe dejar de funcionar y se apaga solo.',
       what: 'Elige cuánto dura tu enlace: 1 hora, 1 día, 7 días, 30 días o siempre. Pasado ese tiempo, el enlace avisa de que caducó y ya no entrega el archivo. No tienes que acordarte de apagarlo.',
@@ -91,7 +91,7 @@ export default {
       faq: [['¿Qué se ve cuando caduca?', 'Una página sencilla que lo indica. El archivo no se muestra ni se descarga.'], ['¿Mi enlace caduca por defecto?', 'No. Sigue activo hasta que pongas una caducidad o lo borres.']]
     },
     'secure-zip': {
-      slug: 'zip-con-contrasena', nav: 'ZIP con contraseña', h1: 'Crea un ZIP con contraseña', q: '¿Cómo pongo contraseña a un archivo ZIP?',
+      nav: 'ZIP con contraseña', h1: 'Crea un ZIP con contraseña', q: '¿Cómo pongo contraseña a un archivo ZIP?',
       title: 'Poner Contraseña a un ZIP Online con AES-256, Gratis',
       hero: 'Guarda tus archivos en una caja que solo abre tu contraseña. La caja se hace en tu propio equipo.',
       what: 'Elige los archivos y una contraseña, y Tapdrop los empaqueta en un solo archivo cifrado con AES-256. Todo ocurre en tu navegador: ni los archivos ni la contraseña salen de tu dispositivo. También puedes revisar un ZIP ajeno antes de abrirlo.',
@@ -103,7 +103,7 @@ export default {
       faq: [['¿Se puede abrir sin Tapdrop?', 'Sí, si eliges el ZIP AES-256. Se abre en 7-Zip, WinRAR y programas similares.'], ['¿Se suben mis archivos?', 'No. El cifrado ocurre en tu dispositivo. Solo se sube algo si decides compartirlo.']]
     },
     'replace-file': {
-      slug: 'cambiar-archivo-mismo-enlace', nav: 'Cambiar el archivo', h1: 'Cambia el archivo y conserva el enlace', q: '¿Puedo reemplazar un archivo sin cambiar el enlace?',
+      nav: 'Cambiar el archivo', h1: 'Cambia el archivo y conserva el enlace', q: '¿Puedo reemplazar un archivo sin cambiar el enlace?',
       title: 'Reemplazar un Archivo sin Cambiar el Enlace ni el QR',
       hero: '¿Te equivocaste? Sube el archivo corregido. El enlace y el QR siguen iguales.',
       what: 'Sí. Si ya enviaste el enlace y ves un error, sube el archivo nuevo sobre el mismo enlace. Quien lo abra verá la versión corregida, con el aviso "Última versión", y los QR ya impresos seguirán funcionando.',
@@ -115,7 +115,7 @@ export default {
       faq: [['¿Cambia el código QR?', 'No. El QR apunta al enlace, y el enlace no cambia.'], ['¿Puedo añadir archivos en vez de reemplazar?', 'Sí, desde el panel puedes añadir más archivos al mismo enlace.']]
     },
     'qr-code': {
-      slug: 'codigo-qr-para-archivos', nav: 'Código QR', h1: 'Un código QR en cada enlace', q: '¿Cómo consigo un código QR para un archivo?',
+      nav: 'Código QR', h1: 'Un código QR en cada enlace', q: '¿Cómo consigo un código QR para un archivo?',
       title: 'Código QR para Archivos: Gratis en Cada Enlace',
       hero: 'Cada enlace también es una imagen cuadrada. Apunta la cámara y se abre el archivo.',
       what: 'Cada enlace de Tapdrop tiene su propio código QR, listo para descargar e imprimir. Ponlo en un cartel, una tarjeta, una mesa o una diapositiva. Se escanea con la cámara normal del teléfono, sin app especial.',
@@ -127,7 +127,7 @@ export default {
       faq: [['¿Lleva marca de agua?', 'No. El QR es limpio y gratis.'], ['¿Puedo hacer un QR de una web y no de un archivo?', 'Sí. Usa el generador gratis y pega cualquier dirección.']]
     },
     'my-page': {
-      slug: 'tarjeta-digital-con-qr', nav: 'Tarjeta digital', h1: 'Tu página y tarjeta de presentación digital', q: '¿Cómo hago una tarjeta digital con mi CV actualizado?',
+      nav: 'Tarjeta digital', h1: 'Tu página y tarjeta de presentación digital', q: '¿Cómo hago una tarjeta digital con mi CV actualizado?',
       title: 'Tarjeta de Presentación Digital con QR y tus Archivos',
       hero: 'Un enlace con tu nombre, tu CV y tus archivos. Imprime su QR una sola vez.',
       what: 'Crea una cuenta gratis, elige un nombre de página y marca los archivos que quieres mostrar. Obtienes una página con botones de contacto, tu CV o portafolio arriba y un código QR. Si cambias un archivo, el mismo QR impreso muestra el nuevo.',
@@ -139,7 +139,7 @@ export default {
       faq: [['¿Puedo cambiar después la dirección de la página?', 'No. Queda fija para que los QR impresos sigan funcionando. Puedes borrar la página y crear otra.'], ['¿Cómo grabo una etiqueta NFC?', 'Abre tu panel en Chrome en un Android y pulsa "Write NFC tag". En otros dispositivos, copia el enlace en una app de NFC.']]
     },
     'batch-qr': {
-      slug: 'generar-varios-codigos-qr', nav: 'Varios QR a la vez', h1: 'Genera muchos códigos QR a la vez', q: '¿Cómo creo códigos QR para muchos archivos a la vez?',
+      nav: 'Varios QR a la vez', h1: 'Genera muchos códigos QR a la vez', q: '¿Cómo creo códigos QR para muchos archivos a la vez?',
       title: 'Generar Varios Códigos QR a la Vez, Hasta 50 Archivos',
       hero: 'Suelta un montón de archivos y recibe un QR para cada uno, todos en un ZIP.',
       what: 'Elige hasta 50 archivos en la página de lotes. Tapdrop da a cada uno su propio enlace y código QR, y reúne todas las imágenes en un ZIP con una lista links.csv, lista para imprimir.',
@@ -151,7 +151,7 @@ export default {
       faq: [['¿Necesito una cuenta?', 'No para un lote pequeño de hasta 25 MB en total. Regístrate para subir más o para cambiar archivos después.'], ['¿Qué trae el ZIP?', 'Un PNG por archivo y links.csv con cada nombre y enlace.']]
     },
     'send-a-secret': {
-      slug: 'enviar-contrasena-segura', nav: 'Mensaje secreto', h1: 'Envía un secreto que se borra al leerlo', q: '¿Cómo envío una contraseña de forma segura?',
+      nav: 'Mensaje secreto', h1: 'Envía un secreto que se borra al leerlo', q: '¿Cómo envío una contraseña de forma segura?',
       title: 'Enviar una Contraseña de Forma Segura: se Lee Una Vez',
       hero: 'Escribe un secreto y recibe un enlace. Se lee una vez y desaparece.',
       what: 'Si pegas en un chat la clave del wifi, un PIN o un acceso, se queda ahí para siempre. Con Send a Secret lo escribes, obtienes un enlace de una sola lectura y, en cuanto se lee, el secreto se borra.',
@@ -164,7 +164,7 @@ export default {
     }
   },
   tools: [
-    { k: 'voice', slug: 'grabar-nota-de-voz-online', nav: 'Nota de voz a link', tab: 'voice',
+    { k: 'voice', nav: 'Nota de voz a link', tab: 'voice',
       title: 'Grabar una Nota de Voz Online y Enviarla por Link', h1: 'Graba una nota de voz y envía el enlace',
       sub: 'Graba en el navegador, sin app. La otra persona toca y escucha.',
       a: 'Abre la pestaña "Nota de voz" en Tapdrop, permite el micrófono, habla y pulsa parar. Obtienes un enlace que reproduce la grabación en cualquier navegador, tenga o no WhatsApp quien la recibe.',
@@ -172,7 +172,7 @@ export default {
       th: 'Tres formas de enviar una grabación', head: ['Forma', 'Qué necesita la otra persona'],
       rows: [['Nota de voz de WhatsApp', 'Una cuenta de WhatsApp'], ['Adjunto de correo', 'Que pese menos de 25 MB (Gmail)'], ['Enlace', 'Solo un navegador']],
       f: [['¿Puedo proteger la grabación?', 'Sí, añade una contraseña antes de crear el enlace.'], ['¿Funciona en el móvil?', 'Sí, en el navegador del teléfono o del ordenador.']] },
-    { k: 'zip', slug: 'compartir-carpeta-con-link', nav: 'Carpeta o ZIP a link', accept: '.zip,.rar,.7z',
+    { k: 'zip', nav: 'Carpeta o ZIP a link', accept: '.zip,.rar,.7z',
       title: 'Compartir una Carpeta con un Link (ZIP a Enlace)', h1: 'Comparte una carpeta con un enlace',
       sub: 'Comprime la carpeta, súbela y envía una sola dirección.',
       a: 'Comprime la carpeta en un ZIP, súbelo a Tapdrop y copia el enlace. La otra persona descarga toda la carpeta con un toque y sin cuenta.',
@@ -180,7 +180,7 @@ export default {
       th: 'Cómo crear el ZIP', head: ['Sistema', 'Qué pulsar'],
       rows: [['Windows', 'Clic derecho, Enviar a, Carpeta comprimida (en zip)'], ['Mac', 'Clic derecho, Comprimir'], ['iPhone', 'En Archivos, mantén pulsada la carpeta y toca Comprimir']],
       f: [['¿Puedo poner contraseña al ZIP?', 'Sí. Tapdrop Secure ZIP crea en tu navegador un ZIP cifrado con AES-256 que luego puedes compartir.'], ['¿Y si olvidé un archivo?', 'Crea un ZIP nuevo y reemplaza el anterior desde tu cuenta. El enlace no cambia.']] },
-    { k: 'word', slug: 'word-a-link', nav: 'Word a link', accept: '.doc,.docx',
+    { k: 'word', nav: 'Word a link', accept: '.doc,.docx',
       title: 'Word a Link: Comparte un DOCX sin Adjuntarlo', h1: 'Convierte un documento de Word en un enlace',
       sub: 'Deja de enviar borrador_v7.docx. Manda un enlace y ve cambiando el archivo.',
       a: 'Sube el .docx a Tapdrop y copia el enlace. Quien lo recibe lo descarga con un toque y lo abre en Word o Google Docs. Si solo debe leerlo, guárdalo como PDF y sube el PDF: se abre en el navegador.',
@@ -188,7 +188,7 @@ export default {
       th: '¿Enviar Word o PDF?', head: ['Lo que importa', 'DOCX', 'PDF'],
       rows: [['Se abre en el navegador', false, true], ['Se puede editar fácilmente', true, false], ['Se ve igual en todos los equipos', 'Si tienen las mismas fuentes', true]],
       f: [['¿Se puede leer el Word sin descargarlo?', 'No directamente. Guárdalo como PDF si quieres que se lea en el navegador.'], ['¿Sé si lo abrieron?', 'El panel muestra cuántas veces se abrió el enlace y cuándo fue la última.']] },
-    { k: 'excel', slug: 'excel-a-link', nav: 'Excel a link', accept: '.xls,.xlsx,.csv',
+    { k: 'excel', nav: 'Excel a link', accept: '.xls,.xlsx,.csv',
       title: 'Excel a Link: Comparte una Hoja de Cálculo por URL', h1: 'Convierte un Excel en un enlace',
       sub: 'Un enlace fijo para el informe semanal. Cambia la hoja y todos ven la nueva.',
       a: 'Sube el XLSX o CSV a Tapdrop y envía el enlace. El CSV se ve como tabla en el navegador y el XLSX se descarga con un toque. Cada semana reemplazas el archivo y el enlace es el mismo.',
@@ -196,7 +196,7 @@ export default {
       th: 'Qué formato enviar', head: ['Lo que importa', 'XLSX', 'CSV', 'PDF'],
       rows: [['Se ve en el navegador', false, 'Las primeras 500 filas', true], ['Conserva las fórmulas', true, false, false], ['Varias hojas', true, false, true]],
       f: [['¿Por qué salen mal los acentos en el CSV?', 'Guárdalo en Excel como "CSV UTF-8" y se verán bien.'], ['¿Pueden editar mi hoja?', 'Solo su propia copia. Para editar entre varios usa Google Sheets.']] },
-    { k: 'share', slug: 'compartir-archivos-online', nav: 'Compartir archivos',
+    { k: 'share', nav: 'Compartir archivos',
       title: 'Compartir Archivos Online Gratis y Sin Registro', h1: 'Comparte archivos online con un enlace',
       sub: 'Cualquier formato. Se ve en el navegador cuando es posible y, si no, se descarga con un toque.',
       a: 'Sube el archivo a Tapdrop, copia el enlace y envíalo. Quien lo recibe no necesita cuenta ni app. Hasta 25 MB, tú tampoco necesitas registrarte.',
@@ -204,7 +204,7 @@ export default {
       th: 'Qué archivos se abren en el navegador', head: ['Archivo', 'Al abrir el enlace'],
       rows: [['PDF e imágenes', 'Se ven al momento'], ['Video y audio', 'Se reproducen'], ['CSV, texto y código', 'Se leen en pantalla'], ['Word, Excel, PowerPoint y ZIP', 'Se descargan con un toque']],
       f: [['¿Cuánto tiempo sigue disponible?', 'Hasta que lo borres o llegue la caducidad que elegiste.'], ['¿Puede aparecer mi archivo en Google?', 'Los enlaces usan códigos largos al azar y no se indexan. Para algo privado, añade además una contraseña.']] },
-    { k: 'view', slug: 'compartir-archivos-de-forma-segura', nav: 'Compartir en privado',
+    { k: 'view', nav: 'Compartir en privado',
       title: 'Compartir Archivos de Forma Segura: Clave y Caducidad', h1: 'Comparte un archivo de forma privada',
       sub: 'Tú decides quién entra, hasta cuándo y cuántas veces.',
       a: 'Al subir el archivo añade una contraseña, una caducidad o un máximo de aperturas, y envía el enlace. Cuando pasa la fecha o se alcanza el límite, el enlace deja de mostrar el archivo.',
@@ -212,7 +212,7 @@ export default {
       th: 'Qué hace cada control', head: ['Control', 'Efecto'],
       rows: [['Contraseña', 'Sin ella no se abre'], ['Caducidad', 'Se apaga entre 1 hora y 30 días después'], ['Máximo de aperturas', 'Se apaga al llegar al número'], ['Solo una vez', 'Una descarga y se termina']],
       f: [['¿Impide las capturas de pantalla?', 'No. Quien puede ver un archivo puede copiarlo. Estos controles deciden quién entra y hasta cuándo.'], ['¿Cómo corto el acceso ya?', 'Borra el enlace en tu panel y deja de funcionar al instante.']] },
-    { k: 'qrgen', slug: 'generador-de-codigos-qr', nav: 'Generador de QR', qr: true,
+    { k: 'qrgen', nav: 'Generador de QR', qr: true,
       title: 'Generador de Códigos QR Gratis, Sin Registro ni Marca', h1: 'Generador de códigos QR gratis',
       sub: 'Escribe una dirección o un texto y descarga el QR en PNG.',
       a: 'Escribe o pega una dirección web o un texto en el cuadro y el código QR aparece al instante. Descárgalo en PNG, sin marca de agua ni cuenta. Si quieres un QR que abra un archivo, sube el archivo a Tapdrop y usa el de su enlace.',
@@ -220,7 +220,7 @@ export default {
       th: 'QR fijo o QR de archivo', head: ['Lo que importa', 'QR de texto o web', 'QR de un archivo en Tapdrop'],
       rows: [['Se puede cambiar lo que abre', false, 'Sí, con cuenta'], ['Cuenta las aperturas', false, true], ['Caduca', false, 'Solo si lo eliges']],
       f: [['¿Estos códigos caducan?', 'No. El QR contiene el propio texto o dirección, así que funciona mientras exista esa dirección.'], ['¿Puedo cambiar el destino después de imprimirlo?', 'No en un QR fijo. Con el QR de un archivo de Tapdrop, sí: reemplazas el archivo y el código es el mismo.']] },
-    { k: 'menuqr', slug: 'codigo-qr-para-menu', nav: 'QR para menú', accept: '.pdf,image/*',
+    { k: 'menuqr', nav: 'QR para menú', accept: '.pdf,image/*',
       title: 'Código QR para Menú de Restaurante, Gratis', h1: 'Crea el código QR de tu menú',
       sub: 'Imprime el QR una vez. Cuando cambien los precios, cambia solo el archivo.',
       a: 'Sube el menú en PDF o una foto nítida a Tapdrop, descarga el código QR y ponlo en las mesas. Para cambiar precios, reemplaza el archivo en tu panel: el QR impreso abre el menú nuevo.',
@@ -229,7 +229,7 @@ export default {
       rows: [['Una página', 'Foto o PDF'], ['Varias páginas', 'Un solo PDF'], ['Menú del día', 'Un archivo y un QR aparte']],
       note: 'Diseña en vertical y con letra grande: casi todos lo leerán en un teléfono.',
       f: [['¿Los clientes necesitan una app?', 'No. La cámara normal del teléfono lee el código.'], ['¿Sirve para pedir o pagar?', 'No. Solo muestra el menú.']] },
-    { k: 'html', slug: 'subir-archivo-html-online', nav: 'HTML a link', accept: '.html,.htm',
+    { k: 'html', nav: 'HTML a link', accept: '.html,.htm',
       title: 'Subir un Archivo HTML Online y Obtener un Link', h1: 'Publica un archivo HTML con un enlace',
       sub: 'Una página hecha a mano o con IA: sube el .html y recibe una dirección.',
       a: 'Guarda la página en un solo archivo .html, con el CSS y el JavaScript dentro, súbelo a Tapdrop y abre el enlace. La página funciona en el navegador, y cada versión nueva puede reemplazar a la anterior.',
@@ -237,7 +237,7 @@ export default {
       th: 'Qué necesitas según tu página', head: ['Tu página', 'Dónde ponerla'],
       rows: [['Un solo archivo HTML', 'Un enlace de Tapdrop'], ['Una web de varias páginas', 'GitHub Pages o Netlify'], ['Una app con usuarios o base de datos', 'Un hosting completo']],
       f: [['¿Puedo alojar una web entera?', 'No. Es para páginas de un archivo: maquetas, informes o páginas creadas con IA.'], ['¿Por qué no se ven mis imágenes?', 'Si el HTML apunta a fotos de tu equipo, no se cargarán. Incrústalas en el archivo o usa direcciones web.']] },
-    { k: 'password', slug: 'poner-contrasena-a-pdf', nav: 'PDF con contraseña', accept: '.pdf',
+    { k: 'password', nav: 'PDF con contraseña', accept: '.pdf',
       title: 'Poner Contraseña a un PDF: en el Archivo o el Link', h1: 'Cómo poner contraseña a un PDF',
       sub: 'Hay dos formas: cifrar el PDF o proteger el enlace. Elige según lo que necesites.',
       a: 'Para que el PDF quede bloqueado incluso después de descargarlo, cífralo con Word o con Vista Previa en Mac. Si solo quieres controlar quién lo abre, súbelo a Tapdrop y pon contraseña al enlace. La contraseña del enlace no cifra el PDF.',

@@ -6,6 +6,9 @@
 // each day (see .github/workflows/daily-publish.yml). Future posts are left out
 // of the bundle, the sitemap and the RSS feed entirely.
 //
+// Posts in other languages are in content/blog/<language>/, with the English slug in `of:`.
+// They are exported apart (LANG_POSTS), so the English blog, RSS feed and llms.txt don't mix.
+//
 // Set PUBLISH_DATE=YYYY-MM-DD to build "as of" another day, or BLOG_DRAFTS=1 to
 // include every post (handy when writing).
 import { readFileSync, readdirSync, existsSync } from 'fs';
@@ -13,6 +16,7 @@ import { resolve } from 'path';
 import { Marked } from 'marked';
 
 const DIR = resolve('content/blog');
+const LANG_DIRS = ['hi', 'es', 'pt', 'fr'];
 const VIRTUAL = 'virtual:blog';
 const POST_PREFIX = 'virtual:blog-post:';
 
@@ -34,7 +38,7 @@ function frontMatter(raw, file) {
   return { data, body: m[2] };
 }
 
-const slugify = (s) => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slugify = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 function toHtml(body) {
   const toc = [];
@@ -63,30 +67,34 @@ function toHtml(body) {
   return { html, toc };
 }
 
-// Every post ends with "## Quick answers": **Question?** then the answer. Read them
+// Every post ends with "## Quick answers" (or the same in its language): **Question?** then the answer. Read them
 // as plain text so the FAQ schema says exactly what the page shows.
 const plain = (s) => new Marked({ gfm: true }).parseInline(s).replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 function quickAnswers(body) {
-  const part = body.split(/^## Quick answers\s*$/m)[1]?.split(/^#{1,2} /m)[0];
+  const part = body.split(/^## (?:Quick answers|Seedhe jawab|Respuestas rápidas|Respostas rápidas|Réponses rapides)\s*$/m)[1]?.split(/^#{1,2} /m)[0];
   if (!part) return [];
   return [...part.matchAll(/^\*\*(.+?\?)\*\*[ \t]*\n+([\s\S]*?)(?=\n\s*\n|$(?![\s\S]))/gm)].map(([, q, a]) => ({ q: plain(q), a: plain(a) }));
 }
 
-export function loadPosts({ all = false, asOf = process.env.PUBLISH_DATE || today() } = {}) {
-  if (!existsSync(DIR)) return [];
+export function loadPosts({ all = false, lang = '', asOf = process.env.PUBLISH_DATE || today() } = {}) {
+  const dir = resolve(DIR, lang);
+  if (!existsSync(dir)) return [];
   const showAll = all || process.env.BLOG_DRAFTS === '1';
-  return readdirSync(DIR)
+  return readdirSync(dir)
     .filter((f) => f.endsWith('.md'))
     .map((f) => {
-      const raw = readFileSync(resolve(DIR, f), 'utf8');
+      const raw = readFileSync(resolve(dir, f), 'utf8');
       const { data, body } = frontMatter(raw, f);
       const slug = data.slug || f.replace(/\.md$/, '');
-      for (const k of ['title', 'description', 'date', 'category']) if (!data[k]) throw new Error(`${f}: missing ${k}`);
+      for (const k of ['title', 'description', 'date', 'category', ...(lang ? ['of'] : [])]) if (!data[k]) throw new Error(`${f}: missing ${k}`);
       const { html, toc } = toHtml(body);
       const words = body.split(/\s+/).filter(Boolean).length;
+      const id = lang ? `${lang}/${slug}` : slug;
       return {
+        id,
         slug,
-        path: `/blog/${slug}`,
+        ...(lang ? { lang, of: data.of } : {}),
+        path: lang ? `/${lang}/blog/${slug}` : `/blog/${slug}`,
         title: data.title,
         h1: data.h1 || data.title,
         description: data.description,
@@ -95,7 +103,7 @@ export function loadPosts({ all = false, asOf = process.env.PUBLISH_DATE || toda
         category: data.category,
         keyword: data.keyword || '',
         author: data.author || 'Ashu',
-        cover: data.cover || `/blog/${slug}/cover.webp`,
+        cover: data.cover || `/blog/${id}/cover.webp`,
         coverAlt: data.coverAlt || data.title,
         minutes: Math.max(2, Math.round(words / 230)),
         words,
@@ -108,12 +116,15 @@ export function loadPosts({ all = false, asOf = process.env.PUBLISH_DATE || toda
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.slug.localeCompare(b.slug)));
 }
 
+// Every language, English first.
+const loadAll = (opts) => ['', ...LANG_DIRS].flatMap((lang) => loadPosts({ ...opts, lang }));
+
 export default function blogPlugin() {
   let posts = [];
   return {
     name: 'tapdrop-blog',
     buildStart() {
-      posts = loadPosts();
+      posts = loadAll();
       if (existsSync(DIR)) this.addWatchFile(DIR);
     },
     resolveId(id) {
@@ -121,19 +132,19 @@ export default function blogPlugin() {
     },
     load(id, opts) {
       if (id === '\0' + VIRTUAL) {
-        posts = loadPosts();
+        posts = loadAll();
         const meta = posts.map(({ html, ...rest }) => rest);
         const asOf = process.env.PUBLISH_DATE || today();
         // Server build: every post's HTML inline (used for prerendering).
         // Client build: one lazy chunk per post, loaded on client-side navigation.
         const htmlPart = opts?.ssr
-          ? `export const HTML = ${JSON.stringify(Object.fromEntries(posts.map((p) => [p.slug, p.html])))};\nexport const loaders = {};`
-          : `export const HTML = {};\nexport const loaders = {${posts.map((p) => `${JSON.stringify(p.slug)}: () => import(${JSON.stringify(POST_PREFIX + p.slug)})`).join(',')}};`;
-        return `export const POSTS = ${JSON.stringify(meta)};\nexport const AS_OF = ${JSON.stringify(asOf)};\n${htmlPart}`;
+          ? `export const HTML = ${JSON.stringify(Object.fromEntries(posts.map((p) => [p.id, p.html])))};\nexport const loaders = {};`
+          : `export const HTML = {};\nexport const loaders = {${posts.map((p) => `${JSON.stringify(p.id)}: () => import(${JSON.stringify(POST_PREFIX + p.id)})`).join(',')}};`;
+        return `export const POSTS = ${JSON.stringify(meta.filter((p) => !p.lang))};\nexport const LANG_POSTS = ${JSON.stringify(meta.filter((p) => p.lang))};\nexport const AS_OF = ${JSON.stringify(asOf)};\n${htmlPart}`;
       }
       if (id.startsWith('\0' + POST_PREFIX)) {
-        const slug = id.slice(POST_PREFIX.length + 1);
-        const p = posts.find((x) => x.slug === slug) || loadPosts({ all: true }).find((x) => x.slug === slug);
+        const key = id.slice(POST_PREFIX.length + 1);
+        const p = posts.find((x) => x.id === key) || loadAll({ all: true }).find((x) => x.id === key);
         return `export default ${JSON.stringify(p ? p.html : '')};`;
       }
     },
