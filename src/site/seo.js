@@ -4,9 +4,10 @@ import {
   SITE_URL, BRAND, PAGES, STATIC_ROUTES, LEGAL, HOME_FAQ, STEPS, PLANS, FACTS, DEFINITION, pageFaq, PRICING_FAQ, FAQ_PAGE, howFor, howTitle, UPDATED, SUPPORT_EMAIL, questionFor, SECRET
 } from './content.js';
 import { FEATURES, FEATURE_PATHS, featureFor, featurePath } from './features/data.js';
-import { LANG_PAGES, LANG_UPDATED, langPage, alternates } from './lang/index.js';
+import { LANG_PAGES, LANG_UPDATED, langPage, alternates, hubPath } from './lang/index.js';
+import { fullPage, featuresIn, toolsIn } from './lang/packs.js';
 import { isAppScreen, preferred, textFor, LANG_TAGS } from '../i18n/index.jsx';
-import { POSTS } from 'virtual:blog';
+import { POSTS, LANG_POSTS } from 'virtual:blog';
 
 const ref = (id) => ({ '@id': `${SITE_URL}/#${id}` });
 
@@ -69,6 +70,26 @@ const howTo = (name, steps) => ({
   name,
   step: steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.t, text: s.d }))
 });
+// An article in the blog, in any language.
+const postHead = (post, path, { lang = 'en', blog = '/blog', trail }) => ({
+  title: withBrand(post.title),
+  desc: fit(post.description, 160),
+  path,
+  image: SITE_URL + post.cover,
+  type: 'article',
+  published: post.date,
+  modified: post.updated,
+  ld: [WEBSITE, ORG, AUTHOR, {
+    '@type': 'BlogPosting', '@id': `${SITE_URL}${path}#post`, mainEntityOfPage: SITE_URL + path, headline: post.title, description: post.description,
+    image: { '@type': 'ImageObject', url: SITE_URL + post.cover, width: 1200, height: 630 }, datePublished: post.date, dateModified: post.updated,
+    author: ref('ashu'), publisher: ref('org'), articleSection: post.category, keywords: post.keyword,
+    wordCount: post.words, inLanguage: lang, isPartOf: { '@id': `${SITE_URL}${blog}#blog` }
+  }, ...(post.faq.length ? [faqLd(post.faq)] : []), crumbs(trail)]
+});
+const blogLd = (path, name, desc, posts, lang = 'en') => ({
+  '@type': 'Blog', '@id': `${SITE_URL}${path}#blog`, url: SITE_URL + path, name, description: desc, publisher: ref('org'), inLanguage: lang,
+  blogPost: posts.slice(0, 30).map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: SITE_URL + p.path, datePublished: p.date, image: SITE_URL + p.cover }))
+});
 const crumbs = (list) => ({
   '@type': 'BreadcrumbList',
   itemListElement: [['Home', '/'], ...list].map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE_URL + path }))
@@ -108,22 +129,33 @@ export function headFor(path) {
   return { ...h, lang: local?.l.lang || 'en', locale: local?.l.og || 'en_US', alternates: alternates(path).map(([lang, p]) => [lang, SITE_URL + p]) };
 }
 
+// Pages in other languages (lang/). `page` has the text, `view` says which template draws it.
+function localHead(page, { view, post, path, l, updated = LANG_UPDATED }) {
+  const { t, faqs } = textFor(l.code);
+  const home = [l.name, `/${l.code}`];
+  const hubCrumb = (hub) => [t({ features: 'Features', tools: 'Tools', blog: 'Blog' }[hub]), hubPath(l.code, hub)];
+  const qa = (list) => list.map(([q, a]) => ({ q, a }));
+  if (view === 'post') return postHead(post, path, { lang: l.lang, blog: hubPath(l.code, 'blog'), trail: [home, hubCrumb('blog'), [post.h1, path]] });
+
+  const desc = fit(view === 'feature' ? `${page.hero} ${page.what}` : page.sub);
+  const make = (type, body, trail) => ({
+    title: withBrand(page.title), desc, path,
+    ld: [WEBSITE, ORG, webPage(path, page.title, desc, type, updated, l.lang), ...body, crumbs([home, ...trail])]
+  });
+  switch (view) {
+    case 'home': return make('WebPage', [APP, howTo(t('The flow'), STEPS.map((s) => ({ t: t(s.t), d: t(s.d) }))), faqLd([{ q: t('What is Tapdrop?'), a: t(DEFINITION) }, ...faqs(HOME_FAQ)]), itemList(l.pages.map((p) => [p.nav, `/${l.code}/${p.slug}`]))], []);
+    case 'pricing': return make('WebPage', [APP, faqLd(faqs(PRICING_FAQ))], [[t('Pricing'), path]]);
+    case 'features': return make('CollectionPage', [itemList(featuresIn(l.code).map((f) => [f.h1, f.path]))], [hubCrumb('features')]);
+    case 'tools': return make('CollectionPage', [itemList(toolsIn(l.code).map((p) => [p.nav, p.path]))], [hubCrumb('tools')]);
+    case 'blog': return make('CollectionPage', [blogLd(path, page.h1, desc, LANG_POSTS.filter((p) => p.lang === l.code), l.lang)], [hubCrumb('blog')]);
+    case 'feature': return make('WebPage', [APP, howTo(page.h1, page.steps), faqLd([{ q: page.q, a: page.what }, ...qa(page.faq)])], [hubCrumb('features'), [page.nav, path]]);
+    default: return make('WebPage', [APP, howTo(page.h1, page.s.map(([name, d]) => ({ t: name, d }))), faqLd(qa([...page.f, ...l.ui.common]))], [hubCrumb('tools'), [page.nav, path]]);
+  }
+}
+
 function head(path) {
   const local = langPage(path);
-  if (local) {
-    const desc = fit(local.sub);
-    const { l } = local;
-    const { t, faqs } = textFor(l.code);
-    const home = local.k === 'hub', pricing = local.k === 'pricing';
-    const trail = home ? [[l.name, path]] : [[l.name, `/${l.code}`], [pricing ? t('Pricing') : local.nav, path]];
-    const body = home
-      ? [howTo(t('The flow'), STEPS.map((s) => ({ t: t(s.t), d: t(s.d) }))), faqLd([{ q: t('What is Tapdrop?'), a: t(DEFINITION) }, ...faqs(HOME_FAQ)]), itemList(l.pages.map((p) => [p.nav, `/${l.code}/${p.slug}`]))]
-      : pricing ? [faqLd(faqs(PRICING_FAQ))] : [howTo(local.h1, local.s.map(([t, d]) => ({ t, d }))), faqLd([...local.f, ...l.ui.common].map(([q, a]) => ({ q, a })))];
-    return {
-      title: withBrand(local.title), desc, path,
-      ld: [WEBSITE, ORG, webPage(path, local.title, desc, 'WebPage', LANG_UPDATED, l.lang), APP, ...body, crumbs(trail)]
-    };
-  }
+  if (local) return localHead(fullPage(local), local);
   const feature = featureFor(path);
   if (feature) {
     const desc = fit(`${feature.hero} ${feature.what}`);
@@ -147,28 +179,13 @@ function head(path) {
     const desc = 'Fixes for files that are too big, links that expired and access requests, plus practical guides to selling notes, PDFs and photos online.';
     return {
       title, desc, path,
-      ld: [WEBSITE, ORG, { '@type': 'Blog', '@id': `${SITE_URL}/blog#blog`, url: `${SITE_URL}/blog`, name: `${BRAND} Blog`, description: desc, publisher: ref('org'),
-        blogPost: POSTS.slice(0, 30).map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: SITE_URL + p.path, datePublished: p.date, image: SITE_URL + p.cover })) },
+      ld: [WEBSITE, ORG, blogLd('/blog', `${BRAND} Blog`, desc, POSTS),
         crumbs([['Blog', '/blog']])]
     };
   }
   const post = POSTS.find((p) => p.path === path);
   if (post) {
-    return {
-      title: withBrand(post.title),
-      desc: fit(post.description, 160),
-      path,
-      image: SITE_URL + post.cover,
-      type: 'article',
-      published: post.date,
-      modified: post.updated,
-      ld: [WEBSITE, ORG, AUTHOR, {
-        '@type': 'BlogPosting', '@id': `${SITE_URL}${path}#post`, mainEntityOfPage: SITE_URL + path, headline: post.title, description: post.description,
-        image: { '@type': 'ImageObject', url: SITE_URL + post.cover, width: 1200, height: 630 }, datePublished: post.date, dateModified: post.updated,
-        author: ref('ashu'), publisher: ref('org'), articleSection: post.category, keywords: post.keyword,
-        wordCount: post.words, inLanguage: 'en', isPartOf: { '@id': `${SITE_URL}/blog#blog` }
-      }, ...(post.faq.length ? [faqLd(post.faq)] : []), crumbs([['Blog', '/blog'], [post.h1, path]])]
-    };
+    return postHead(post, path, { trail: [['Blog', '/blog'], [post.h1, path]] });
   }
 
   const page = PAGES.find((p) => p.path === path);
@@ -252,4 +269,4 @@ export const ALL_PATHS = [
   '/blog',
   ...POSTS.map((p) => p.path)
 ];
-export { POSTS };
+export { POSTS, LANG_POSTS };

@@ -22,7 +22,7 @@ export default function Home() {
       <Hero />
       <FormatStrip />
       <WhatIsIt />
-      {en && <Problems />}
+      <Problems />
       <HowItWorks />
       <Controls />
       <Tracking />
@@ -253,14 +253,15 @@ export function HowItWorks({ title, steps = STEPS }) {
 }
 
 function Problems() {
+  const { t } = useLang();
   return (
-    <Section id="why" eyebrow="Why Tapdrop" title="Four things that go wrong after you hit send" sub="Pulled from what people complain about on Reddit, Dropbox and Adobe forums and review sites. Each one is fixed by default here.">
+    <Section id="why" eyebrow={t('Why Tapdrop')} title={t('Four things that go wrong after you hit send')} sub={t('Pulled from what people complain about on Reddit, Dropbox and Adobe forums and review sites. Each one is fixed by default here.')}>
       <div className="grid gap-4 md:grid-cols-2">
         {PAINS.map((p) => (
           <article key={p.pain} className="rounded-3xl border border-line bg-surface p-7">
-            <p className="font-display text-xl font-bold leading-snug text-zinc-200"><Quote size={16} className="mb-2 text-zinc-600" />{p.pain}</p>
-            <p className="mt-4 flex gap-2 text-zinc-300"><Check size={18} className="mt-0.5 shrink-0 text-lime" />{p.fix}</p>
-            <p className="mt-4 text-xs text-zinc-600">{p.src}</p>
+            <p className="font-display text-xl font-bold leading-snug text-zinc-200"><Quote size={16} className="mb-2 text-zinc-600" />{t(p.pain)}</p>
+            <p className="mt-4 flex gap-2 text-zinc-300"><Check size={18} className="mt-0.5 shrink-0 text-lime" />{t(p.fix)}</p>
+            <p className="mt-4 text-xs text-zinc-600">{t(p.src)}</p>
           </article>
         ))}
       </div>

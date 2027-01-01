@@ -7,7 +7,7 @@ import Newsletter from './Newsletter.jsx';
 import { useAuth } from '../lib/auth.jsx';
 import { useLang } from '../i18n/index.jsx';
 import { LangMenu, LangRow } from './LangSwitch.jsx';
-import { langGuides } from './lang/index.js';
+import { langGuides, hubPath } from './lang/index.js';
 import { startCheckout, CARD_CHECKOUT } from '../lib/pay.js';
 import { FOOTER, PLANS, BRAND, SUPPORT_EMAIL, TOOL_PAGES, USE_CASE_PAGES, SITE_URL } from './content.js';
 
@@ -45,14 +45,14 @@ export function Nav() {
   const { user } = useAuth();
   const { lang, t, to } = useLang();
   const [open, setOpen] = useState(false);
-  // The tool and feature pages are in English, so other languages get their own guides instead.
-  const menus = lang === 'en' ? MENUS : [{ label: t('Guides'), items: langGuides(lang) }];
-  const links = [...(lang === 'en' ? [['Features', '/features'], ['Why Tapdrop', '/#why'], ['Blog', '/blog']] : []), [t('Pricing'), to('/pricing')]];
+  const en = lang === 'en';
+  const menus = en ? MENUS : [{ label: t('Guides'), items: [...langGuides(lang), [t('All tools'), hubPath(lang, 'tools')]] }];
+  const links = [[t('Features'), en ? '/features' : hubPath(lang, 'features')], [t('Why Tapdrop'), to('/#why')], [t('Blog'), en ? '/blog' : hubPath(lang, 'blog')], [t('Pricing'), to('/pricing')]];
   return (
     <header className="sticky top-0 z-40 border-b border-line/70 bg-ink/80 backdrop-blur-xl">
       <nav className="mx-auto max-w-6xl px-4 h-16 flex items-center justify-between gap-4" aria-label="Main">
         <Logo />
-        <div className="hidden md:flex items-center gap-1 text-sm text-zinc-300">
+        <div className="hidden lg:flex items-center gap-1 text-sm text-zinc-300">
           {menus.map((m) => (
             <div key={m.label} className="relative group">
               <button className="px-3 py-2 rounded-lg hover:text-white inline-flex items-center gap-1">{m.label}<ChevronDown size={14} /></button>
@@ -67,7 +67,7 @@ export function Nav() {
           ))}
           {links.map(([l, href]) => <Link key={href} to={href} className="px-3 py-2 rounded-lg hover:text-white">{l}</Link>)}
         </div>
-        <div className="hidden md:flex items-center gap-2">
+        <div className="hidden lg:flex items-center gap-2">
           <LangMenu />
           {user ? (
             <Link to="/dashboard" className="btn-lime">{t('My links')}</Link>
@@ -78,10 +78,10 @@ export function Nav() {
             </>
           )}
         </div>
-        <button className="md:hidden p-2 text-white" onClick={() => setOpen(!open)} aria-label={t('Menu')}>{open ? <X /> : <Menu />}</button>
+        <button className="lg:hidden p-2 text-white" onClick={() => setOpen(!open)} aria-label={t('Menu')}>{open ? <X /> : <Menu />}</button>
       </nav>
       {open && (
-        <div className="md:hidden border-t border-line bg-ink px-4 py-4 space-y-4" onClick={() => setOpen(false)}>
+        <div className="lg:hidden border-t border-line bg-ink px-4 py-4 space-y-4" onClick={() => setOpen(false)}>
           {menus.map((m) => (
             <div key={m.label}>
               <p className="text-xs uppercase tracking-widest text-zinc-500 mb-1">{m.label}</p>
@@ -105,7 +105,7 @@ export function Footer() {
   const local = lang !== 'en';
   const columns = local ? [
     { h: t('Guides'), links: langGuides(lang) },
-    { h: 'Tapdrop', links: [[t('Pricing'), to('/pricing')], [t('Create a free account'), '/signup'], [t('Log in'), '/login'], [t('Refunds'), '/refunds'], [t('Contact'), '/contact']] }
+    { h: 'Tapdrop', links: [[t('Features'), hubPath(lang, 'features')], [t('All tools'), hubPath(lang, 'tools')], [t('Why Tapdrop'), to('/#why')], [t('Blog'), hubPath(lang, 'blog')], [t('Pricing'), to('/pricing')], [t('Create a free account'), '/signup'], [t('Log in'), '/login'], [t('Refunds'), '/refunds'], [t('Contact'), '/contact']] }
   ] : FOOTER;
   return (
     <footer className="border-t border-line bg-[#070708] mt-24">

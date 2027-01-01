@@ -3,10 +3,11 @@
 //     (public/blog/<slug>/cover.webp), styled from the post's front matter:
 //     coverStyle, coverBig, coverNote
 //   - the shared illustrations in public/blog/img/ (diagrams and mock UI)
+//   - both again for the posts in content/blog/<language>, with the words in TEXT below
 //
 // Usage:  node scripts/blog-images.mjs            (only missing images)
 //         node scripts/blog-images.mjs --force    (redo everything)
-//         node scripts/blog-images.mjs <slug>     (one post's cover)
+//         node scripts/blog-images.mjs <slug>     (one post's cover; <language>/<slug> for a translation)
 // Needs Playwright with Chromium available (dev machines only, not on Vercel).
 import { createRequire } from 'module';
 import { existsSync, mkdirSync, readFileSync, readdirSync } from 'fs';
@@ -39,6 +40,36 @@ const LOGO = `<svg width="38" height="38" viewBox="0 0 32 32"><path d="M16 1.5C1
 const brand = `<div style="display:flex;align-items:center;gap:10px">${LOGO}<span class="d" style="font-weight:800;font-size:28px;letter-spacing:-1px">tap<span class="lime">drop</span></span></div>`;
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+// Words drawn inside the images, per language. `limits` and `versus` are the two illustrations the
+// translated posts use; the others exist only in English.
+const TEXT = {
+  en: {
+    stays: 'Send a link that stays up', max: 'max file size', mb: 'MB', gb: 'GB',
+    limits: ['Max size per file, late 2026', 'How big a file each app lets you send', ['Discord (free)', 'Tapdrop (free, per file)', 'WhatsApp (document)', 'Telegram (free)'], 'Bars use a log scale. WhatsApp and Telegram compress photos and videos sent as media.'],
+    versus: ['Attachment vs link', 'Why a link travels better than a file', 'Attachment', ['Bounces above 20–25 MB', 'Compressed in chat apps', 'Stuck forever in their inbox', 'No idea if it was opened'], 'Link', ['Any size your host allows', 'Original quality', 'Password, expiry, open limits', 'See when it was opened']]
+  },
+  hi: {
+    stays: 'Aisa link bhejo jo bana rahe', max: 'file ki limit', mb: 'MB', gb: 'GB',
+    limits: ['Ek file ki limit, 2026 ke ant mein', 'Kaunsa app kitni badi file bhejne deta hai', ['Discord (free)', 'Tapdrop (free, ek file)', 'WhatsApp (document)', 'Telegram (free)'], 'Bars log scale par hain. WhatsApp aur Telegram photo aur video ko compress karte hain.'],
+    versus: ['Attachment ya link', 'File se behtar link kyun hai', 'Attachment', ['20–25 MB ke upar wapas aata hai', 'Chat apps quality gira dete hain', 'Unke inbox mein pada rehta hai', 'Khula ya nahi, pata nahi'], 'Link', ['Site jitna allow kare, utna bada', 'Original quality', 'Password, expiry, limit', 'Kab khula, dikhta hai']]
+  },
+  es: {
+    stays: 'Envía un enlace que dura', max: 'tamaño máximo', mb: 'MB', gb: 'GB',
+    limits: ['Máximo por archivo, finales de 2026', 'Qué tamaño de archivo permite cada aplicación', ['Discord (gratis)', 'Tapdrop (gratis, por archivo)', 'WhatsApp (documento)', 'Telegram (gratis)'], 'Barras en escala logarítmica. WhatsApp y Telegram comprimen fotos y videos.'],
+    versus: ['Adjunto o enlace', 'Por qué un enlace viaja mejor que un archivo', 'Adjunto', ['Rebota a partir de 20–25 MB', 'Los chats lo comprimen', 'Se queda en su buzón para siempre', 'No sabes si lo abrieron'], 'Enlace', ['El tamaño que permita el servicio', 'Calidad original', 'Contraseña, caducidad y límites', 'Ves cuándo se abrió']]
+  },
+  pt: {
+    stays: 'Envie um link que dura', max: 'tamanho máximo', mb: 'MB', gb: 'GB',
+    limits: ['Máximo por arquivo, fim de 2026', 'Que tamanho de arquivo cada app aceita', ['Discord (grátis)', 'Tapdrop (grátis, por arquivo)', 'WhatsApp (documento)', 'Telegram (grátis)'], 'Barras em escala logarítmica. WhatsApp e Telegram comprimem fotos e vídeos.'],
+    versus: ['Anexo ou link', 'Por que um link viaja melhor que um arquivo', 'Anexo', ['Volta acima de 20–25 MB', 'Os chats comprimem', 'Fica para sempre na caixa de entrada', 'Você não sabe se abriram'], 'Link', ['O tamanho que o serviço aceitar', 'Qualidade original', 'Senha, validade e limites', 'Você vê quando foi aberto']]
+  },
+  fr: {
+    stays: 'Envoyez un lien qui dure', max: 'taille maximale', mb: 'Mo', gb: 'Go',
+    limits: ['Maximum par fichier, fin 2026', 'La taille de fichier acceptée par chaque appli', ['Discord (gratuit)', 'Tapdrop (gratuit, par fichier)', 'WhatsApp (document)', 'Telegram (gratuit)'], 'Barres en échelle logarithmique. WhatsApp et Telegram compressent photos et vidéos.'],
+    versus: ['Pièce jointe ou lien', 'Pourquoi un lien voyage mieux qu’un fichier', 'Pièce jointe', ['Refusée au-delà de 20–25 Mo', 'Compressée par les messageries', 'Coincée dans leur boîte', 'Ouverte ou non, mystère'], 'Lien', ['La taille acceptée par le service', 'Qualité d’origine', 'Mot de passe, expiration, limites', 'Vous voyez quand il est ouvert']]
+  }
+};
+
 function hash(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
 
 // ---------- right-hand visuals per cover style ----------
@@ -50,6 +81,7 @@ const icon = {
 };
 
 function visual(p, qrSvg) {
+  const words = TEXT[p.lang || 'en'];
   const big = esc(p.coverBig || '');
   switch (p.coverStyle) {
     case 'error':
@@ -59,7 +91,7 @@ function visual(p, qrSvg) {
         <p class="d" style="margin-top:18px;font-size:34px;font-weight:800;line-height:1.1">${big}</p>
         <div style="margin-top:18px;height:12px;width:85%;border-radius:6px;background:#26262c"></div>
         <div style="margin-top:10px;height:12px;width:60%;border-radius:6px;background:#26262c"></div>
-        <div style="margin-top:26px;display:inline-block;border-radius:999px;background:#C6FF00;color:#0A0A0C;font-weight:800;padding:12px 22px;font-size:18px">Send a link that stays up</div>
+        <div style="margin-top:26px;display:inline-block;border-radius:999px;background:#C6FF00;color:#0A0A0C;font-weight:800;padding:12px 22px;font-size:18px">${words.stays}</div>
       </div>`;
     case 'money':
       return `<div style="position:relative;width:460px;height:400px">
@@ -74,7 +106,7 @@ function visual(p, qrSvg) {
     case 'stat':
       return `<div style="width:420px;height:420px;border-radius:50%;border:2px dashed #2f2f36;display:grid;place-items:center;position:relative">
         <div style="width:330px;height:330px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#1d1d22,#121215);border:1px solid #26262c;display:grid;place-items:center;text-align:center">
-          <div><p class="d lime" style="font-size:${big.length > 6 ? 70 : 104}px;font-weight:800;line-height:1">${big}</p><p style="color:#a1a1aa;font-size:19px;margin-top:10px;font-weight:600">max file size</p></div>
+          <div><p class="d lime" style="font-size:${big.length > 6 ? 70 : 104}px;font-weight:800;line-height:1">${big}</p><p style="color:#a1a1aa;font-size:19px;margin-top:10px;font-weight:600">${words.max}</p></div>
         </div></div>`;
     case 'steps':
       return `<div style="display:flex;align-items:center;gap:22px">
@@ -158,13 +190,13 @@ function coverHtml(p, qrSvg) {
 const panel = (inner, w = 1200, h = 750) => `<!doctype html><html><head>${FONTS}<style>${BASE_CSS}.wrap{position:relative;width:${w}px;height:${h}px;overflow:hidden;background:radial-gradient(60% 60% at 85% 0%,rgba(198,255,0,.10),transparent 60%),#0A0A0C;padding:60px}</style></head><body><div class="wrap"><div class="grid-dots" style="mask-image:linear-gradient(180deg,#000,transparent 80%)"></div><div style="position:relative;height:100%">${inner}</div></div></body></html>`;
 
 const ILLUSTRATIONS = {
-  'app-size-limits': () => {
-    const rows = [['Outlook.com', '20 MB', 20], ['Discord (free)', '20 MB', 20], ['Gmail', '25 MB', 25], ['Tapdrop (free, per file)', '100 MB', 100], ['WhatsApp (document)', '2 GB', 2048], ['Telegram (free)', '2 GB', 2048]];
+  'app-size-limits': (_, { limits: [chip, title, [discord, tapdrop, whatsapp, telegram], note], mb, gb }) => {
+    const rows = [['Outlook.com', `20 ${mb}`, 20], [discord, `20 ${mb}`, 20], ['Gmail', `25 ${mb}`, 25], [tapdrop, `100 ${mb}`, 100], [whatsapp, `2 ${gb}`, 2048], [telegram, `2 ${gb}`, 2048]];
     const scale = (v) => Math.max(2.5, (Math.log10(v) / Math.log10(2048)) * 100);
-    return panel(`<p class="chip"><span class="dot"></span>Max size per file, late 2026</p>
-      <h2 class="d" style="font-size:46px;font-weight:800;margin-top:20px">How big a file each app lets you send</h2>
+    return panel(`<p class="chip"><span class="dot"></span>${chip}</p>
+      <h2 class="d" style="font-size:46px;font-weight:800;margin-top:20px">${title}</h2>
       <div style="margin-top:34px">${rows.map(([n, l, v]) => `<div style="display:grid;grid-template-columns:330px 1fr 110px;align-items:center;gap:20px;margin-top:20px"><span style="font-size:22px;font-weight:700;color:${n.startsWith('Tapdrop') ? '#C6FF00' : '#e4e4e7'}">${n}</span><div style="height:30px;border-radius:15px;background:#18181c"><i style="display:block;height:100%;width:${scale(v)}%;border-radius:15px;background:${n.startsWith('Tapdrop') ? '#C6FF00' : '#3f3f48'}"></i></div><span class="d" style="font-size:26px;font-weight:800;text-align:right">${l}</span></div>`).join('')}</div>
-      <p style="position:absolute;bottom:0;color:#71717a;font-size:17px">Bars use a log scale. WhatsApp and Telegram compress photos and videos sent as media.</p>`);
+      <p style="position:absolute;bottom:0;color:#71717a;font-size:17px">${note}</p>`);
   },
   'sell-file-flow': () => {
     const steps = [['1', 'Buyer pays', 'UPI, PayPal, Stripe or a payment link'], ['2', 'You get notified', 'Check the payment came through'], ['3', 'Send a locked link', 'Password + 5 opens max'], ['4', 'Link retires itself', 'Expires after the opens or date you set']];
@@ -181,11 +213,11 @@ const ILLUSTRATIONS = {
       ${rows.map(([a, b, c, d], i) => `<div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;padding:22px 30px;border-top:1px solid #26262c;font-size:24px;font-weight:700"><span>${a}</span><span style="color:#a1a1aa">${b}</span><span style="color:#a1a1aa">× ${c}</span><span class="d" style="color:${i === 3 ? '#C6FF00' : '#fff'};font-weight:800">${d}</span></div>`).join('')}</div>
       <p style="position:absolute;bottom:0;color:#71717a;font-size:17px">Illustrative numbers, before payment fees. Your audience decides the sales column.</p>`);
   },
-  'link-vs-attachment': () => panel(`<p class="chip"><span class="dot"></span>Attachment vs link</p>
-      <h2 class="d" style="font-size:46px;font-weight:800;margin-top:20px">Why a link travels better than a file</h2>
+  'link-vs-attachment': (_, { versus: [chip, title, file, bad, link, good] }) => panel(`<p class="chip"><span class="dot"></span>${chip}</p>
+      <h2 class="d" style="font-size:46px;font-weight:800;margin-top:20px">${title}</h2>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:40px">
-        <div class="card" style="padding:32px"><p style="font-size:26px;font-weight:800;color:#a1a1aa">📎 Attachment</p>${['Bounces above 20–25 MB', 'Compressed in chat apps', 'Stuck forever in their inbox', 'No idea if it was opened'].map((t) => `<p style="margin-top:20px;font-size:22px;color:#a1a1aa;display:flex;gap:12px"><span style="color:#ff6b5b;font-weight:800">✕</span>${t}</p>`).join('')}</div>
-        <div class="card" style="padding:32px;border-color:#C6FF00"><p style="font-size:26px;font-weight:800">🔗 Link</p>${['Any size your host allows', 'Original quality', 'Password, expiry, open limits', 'See when it was opened'].map((t) => `<p style="margin-top:20px;font-size:22px;display:flex;gap:12px"><span class="lime" style="font-weight:800">✓</span>${t}</p>`).join('')}</div>
+        <div class="card" style="padding:32px"><p style="font-size:26px;font-weight:800;color:#a1a1aa">📎 ${file}</p>${bad.map((t) => `<p style="margin-top:20px;font-size:22px;color:#a1a1aa;display:flex;gap:12px"><span style="color:#ff6b5b;font-weight:800">✕</span>${t}</p>`).join('')}</div>
+        <div class="card" style="padding:32px;border-color:#C6FF00"><p style="font-size:26px;font-weight:800">🔗 ${link}</p>${good.map((t) => `<p style="margin-top:20px;font-size:22px;display:flex;gap:12px"><span class="lime" style="font-weight:800">✓</span>${t}</p>`).join('')}</div>
       </div>`),
   'open-tracking': () => panel(`<p class="chip"><span class="dot"></span>Your dashboard</p>
       <h2 class="d" style="font-size:46px;font-weight:800;margin-top:20px">Know when it's opened</h2>
@@ -213,14 +245,17 @@ async function shot(page, html, file, w, h) {
   console.log('wrote', file.replace(resolve('.') + '/', ''));
 }
 
-function readPosts() {
-  return readdirSync(DIR).filter((f) => f.endsWith('.md')).map((f) => {
-    const raw = readFileSync(resolve(DIR, f), 'utf8');
+function readPosts(lang) {
+  const dir = lang === 'en' ? DIR : resolve(DIR, lang);
+  return readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => {
+    const raw = readFileSync(resolve(dir, f), 'utf8');
     const fm = raw.match(/^---\n([\s\S]*?)\n---/)[1];
     const d = {};
     for (const line of fm.split('\n')) { const i = line.indexOf(':'); if (i > 0) { let v = line.slice(i + 1).trim(); if (/^".*"$/.test(v)) v = v.slice(1, -1).replace(/\\"/g, '"'); d[line.slice(0, i).trim()] = v; } }
     d.slug = d.slug || f.replace(/\.md$/, '');
     d.h1 = d.h1 || d.title;
+    d.lang = lang;
+    d.id = lang === 'en' ? d.slug : `${lang}/${d.slug}`;
     return d;
   });
 }
@@ -234,12 +269,18 @@ if (!only) {
   for (const [name, fn] of Object.entries(ILLUSTRATIONS)) {
     const file = resolve(OUT, 'img', `${name}.webp`);
     if (!force && existsSync(file)) continue;
-    await shot(page, fn(qrSvg), file, 1200, 750);
+    await shot(page, fn(qrSvg, TEXT.en), file, 1200, 750);
+  }
+  for (const lang of Object.keys(TEXT).filter((l) => l !== 'en')) for (const name of ['app-size-limits', 'link-vs-attachment']) {
+    const file = resolve(OUT, 'img', lang, `${name}.webp`);
+    if (!force && existsSync(file)) continue;
+    mkdirSync(resolve(OUT, 'img', lang), { recursive: true });
+    await shot(page, ILLUSTRATIONS[name](qrSvg, TEXT[lang]), file, 1200, 750);
   }
 }
-for (const p of readPosts()) {
-  if (only && p.slug !== only) continue;
-  const dir = resolve(OUT, p.slug);
+for (const p of Object.keys(TEXT).flatMap(readPosts)) {
+  if (only && p.id !== only) continue;
+  const dir = resolve(OUT, p.id);
   const file = resolve(dir, 'cover.webp');
   if (!force && !only && existsSync(file)) continue;
   mkdirSync(dir, { recursive: true });

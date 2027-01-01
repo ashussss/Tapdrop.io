@@ -47,7 +47,7 @@ export default {
       th: 'Kitni lambi recording aayegi', head: ['MP3 quality', '25 MB (bina account)', '100 MB (free account)'],
       rows: [['128 kbps, bolna', '27 minute', '109 minute'], ['192 kbps, gaana', '18 minute', '72 minute'], ['320 kbps, best', '11 minute', '43 minute']],
       f: [['Kya main kisi bhi gaane ka link bana sakta hun?', 'Sirf wahi jiska haq aapke paas ho. Dusron ka copyright wala gaana share karna allowed nahi hai.'], ['Call recording bhejna theek hai?', 'Doosre insaan ki ijazat ke bina recording share mat karo, aur aise link par password lagao.']] },
-    { k: 'qr', slug: 'qr-code-kaise-banaye', nav: 'QR code banana', accept: undefined,
+    { k: 'qrgen', slug: 'qr-code-kaise-banaye', nav: 'QR code banana', accept: undefined,
       title: 'QR Code Kaise Banaye: File, PDF ya Menu ka (Free)', h1: 'QR code kaise banaye',
       sub: 'File upload karo, link ke saath QR code bhi mil jaata hai. Print karo aur laga do.',
       a: 'Tapdrop par file upload karke link banao, phir uska QR code PNG mein download karo. Scan karte hi file khulti hai. Account se banaya ho to file badalne par bhi chhapa hua QR chalta rehta hai.',
