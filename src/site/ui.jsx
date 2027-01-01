@@ -45,17 +45,21 @@ export function Nav() {
   const { user } = useAuth();
   const { lang, t, to } = useLang();
   const [open, setOpen] = useState(false);
-  // The tool and feature pages are in English, so other languages get their own guides instead.
-  const menus = lang === 'en' ? MENUS : [{ label: t('Guides'), items: langGuides(lang) }];
-  const links = [...(lang === 'en' ? [['Features', '/features'], ['Why Tapdrop', '/#why'], ['Blog', '/blog']] : []), [t('Pricing'), to('/pricing')]];
+  // The same menu in every language. The tool and feature pages behind it are in English,
+  // so other languages also get their own guides.
+  const menus = [
+    ...MENUS.map((m) => ({ label: t(m.label), items: m.items.map(([l, href]) => [t(l), href]) })),
+    ...(lang === 'en' ? [] : [{ label: t('Guides'), items: langGuides(lang) }])
+  ];
+  const links = [[t('Features'), '/features'], [t('Why Tapdrop'), '/#why'], [t('Blog'), '/blog'], [t('Pricing'), to('/pricing')]];
   return (
     <header className="sticky top-0 z-40 border-b border-line/70 bg-ink/80 backdrop-blur-xl">
-      <nav className="mx-auto max-w-6xl px-4 h-16 flex items-center justify-between gap-4" aria-label="Main">
+      <nav className="mx-auto max-w-6xl px-4 h-16 flex items-center justify-between gap-2 xl:gap-4" aria-label="Main">
         <Logo />
-        <div className="hidden md:flex items-center gap-1 text-sm text-zinc-300">
+        <div className="hidden lg:flex items-center gap-1 text-sm text-zinc-300">
           {menus.map((m) => (
             <div key={m.label} className="relative group">
-              <button className="px-3 py-2 rounded-lg hover:text-white inline-flex items-center gap-1">{m.label}<ChevronDown size={14} /></button>
+              <button className="px-1.5 xl:px-3 py-2 rounded-lg whitespace-nowrap hover:text-white inline-flex items-center gap-1">{m.label}<ChevronDown size={14} /></button>
               <div className="absolute left-0 top-full pt-2 hidden group-hover:block group-focus-within:block">
                 <div className="w-56 rounded-2xl border border-line bg-surface p-2 shadow-2xl">
                   {m.items.map(([l, to]) => (
@@ -65,23 +69,23 @@ export function Nav() {
               </div>
             </div>
           ))}
-          {links.map(([l, href]) => <Link key={href} to={href} className="px-3 py-2 rounded-lg hover:text-white">{l}</Link>)}
+          {links.map(([l, href]) => <Link key={href} to={href} className="px-1.5 xl:px-3 py-2 rounded-lg whitespace-nowrap hover:text-white">{l}</Link>)}
         </div>
-        <div className="hidden md:flex items-center gap-2">
+        <div className="hidden lg:flex items-center gap-2">
           <LangMenu />
           {user ? (
             <Link to="/dashboard" className="btn-lime">{t('My links')}</Link>
           ) : (
             <>
-              <Link to="/login" className="px-3 py-2 text-sm text-zinc-300 hover:text-white">{t('Log in')}</Link>
-              <Link to={to('/#upload')} className="btn-lime">{t('Send a file')}</Link>
+              <Link to="/login" className="px-2 py-2 text-sm whitespace-nowrap text-zinc-300 hover:text-white">{t('Log in')}</Link>
+              <Link to={to('/#upload')} className="btn-lime whitespace-nowrap">{t('Send a file')}</Link>
             </>
           )}
         </div>
-        <button className="md:hidden p-2 text-white" onClick={() => setOpen(!open)} aria-label={t('Menu')}>{open ? <X /> : <Menu />}</button>
+        <button className="lg:hidden p-2 text-white" onClick={() => setOpen(!open)} aria-label={t('Menu')}>{open ? <X /> : <Menu />}</button>
       </nav>
       {open && (
-        <div className="md:hidden border-t border-line bg-ink px-4 py-4 space-y-4" onClick={() => setOpen(false)}>
+        <div className="lg:hidden border-t border-line bg-ink px-4 py-4 space-y-4" onClick={() => setOpen(false)}>
           {menus.map((m) => (
             <div key={m.label}>
               <p className="text-xs uppercase tracking-widest text-zinc-500 mb-1">{m.label}</p>
@@ -236,13 +240,15 @@ export function Qr({ value, size = 180, download }) {
 }
 
 // Signed in with checkout on: straight to Dodo. Otherwise sign up first, or see the plan on the dashboard.
+// Nothing to buy when this plan, or a better one, is already on.
 function BuyButton({ plan, className, children }) {
   const { t } = useLang();
   const { user, plan: current } = useAuth();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const canBuy = current === 'free' || current === 'trial' || (plan === 'lifetime' && current !== 'lifetime');
-  if (!CARD_CHECKOUT || !user || !canBuy) {
+  if (user && !canBuy) return <span aria-disabled="true" className={`${className} pointer-events-none opacity-60`}>{t('Your plan is already on')}</span>;
+  if (!CARD_CHECKOUT || !user) {
     return <Link to={user ? `/dashboard?plan=${plan}` : `/signup?plan=${plan}`} className={className}>{children}</Link>;
   }
   return (

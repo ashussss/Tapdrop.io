@@ -55,6 +55,17 @@ export default function Upgrade({ wanted, user }) {
   );
 }
 
+/** Instead of the pay button, for someone who came to buy but has the plan already (a New Year gift, for example). */
+export function AlreadyPaid({ wanted, plan }) {
+  if (!PAID_PLANS.includes(wanted)) return null;
+  return (
+    <div className={box}>
+      <p className="font-display text-xl font-bold text-white flex items-center gap-2"><Crown size={18} className="text-lime" />{plan === 'lifetime' ? 'You already have Lifetime' : 'You already have Pro'}</p>
+      <p className="mt-2 text-sm text-zinc-300">{plan === 'lifetime' ? 'There is nothing to pay. It is on for this account and never renews.' : 'There is nothing to pay now. To change or cancel it, use Manage billing above.'}</p>
+    </div>
+  );
+}
+
 /** Where Dodo sends people back to. The webhook can land a few seconds after they do. */
 export function PaymentReturn({ paid, status }) {
   const { plan, isPaid, refreshPlan } = useAuth();

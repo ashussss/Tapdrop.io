@@ -399,7 +399,7 @@ export function AuthPage({ mode, query }) {
         {note && <p className="mt-3 text-sm text-lime">{note}</p>}
       </div>
       <p className="mt-6 text-center text-sm text-zinc-400">
-        {mode === 'signup' ? <>{t('Have an account?')} <Link to={`/login${plan ? `?plan=${plan}` : ''}`} className="text-lime">{t('Log in')}</Link></> : <>{t('New to Tapdrop?')} <Link to="/signup" className="text-lime">{t('Create a free account')}</Link></>}
+        {mode === 'signup' ? <>{t('Have an account?')} <Link to={`/login${plan ? `?plan=${plan}` : ''}`} className="text-lime">{t('Log in')}</Link></> : <>{t('New to Tapdrop?')} <Link to={`/signup${plan ? `?plan=${plan}` : ''}`} className="text-lime">{t('Create a free account')}</Link></>}
       </p>
       <p className="mt-2 text-center text-xs text-zinc-500">{t('By continuing you agree to our {terms} and {privacy}.', { terms: <Link to="/terms" className="underline">{t('Terms')}</Link>, privacy: <Link to="/privacy" className="underline">{t('Privacy Policy')}</Link> })}</p>
     </section>
