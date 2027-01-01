@@ -79,7 +79,7 @@ test('buffer: each network gets its own caption and fields', async () => {
   const post = { ...good, title: 'T' }, pics = { linkedin: [1, 2, 3, 4, 5, 6] };
   assert.equal((await compose({ service: 'linkedin' }, post, pics)).pictures.length, 6);
   const asked = [], p = await compose({ service: 'pinterest' }, post, pics, async (c, want) => { asked.push(want); return '9'; });
-  assert.deepEqual(p.metadata.pinterest, { boardServiceId: '9', title: 'T | File sharing made easy', url: 'https://tapdrop.me/large-file-transfer' });
+  assert.deepEqual(p.metadata.pinterest, { boardServiceId: '9', title: 'T | File sharing made easy', url: 'https://tapdrop.me/large-file-transfer?utm_source=pinterest&utm_medium=social' });
   assert.deepEqual(asked, ['TapDrop']); assert.equal(p.pictures.length, 1); assert.doesNotMatch(p.text, /https?:/);
   assert.equal((await compose({ service: 'instagram' }, post, { mp4: 1 })).metadata.instagram.type, 'reel');
   assert.ok((await compose({ service: 'twitter' }, post, pics)).text.length <= 280);
@@ -174,16 +174,16 @@ test('pinterest: every post gets a board, a title and a description it can be fo
   assert.equal(pickBoard([{ name: 'abc' }, { name: 'TapDrop' }], 'Digital Organization Ideas').name, 'TapDrop'); assert.equal(pickBoard([{ name: 'abc' }], 'x'), null);
 });
 test('pinterest: targeted pins fit their pictures, one per board first, then two a day, never twice', async () => {
-  for (const p of PINS) assert.deepEqual(check({ ...p, topic: 'product', linkedin: p.description, facebook: 'See https://tapdrop.me for more on this.' }, { fixed: true }).filter((x) => !/tapdrop.me link/.test(x)), [], p.id);
-  const out = [], io = { channels: async () => [{ service: 'pinterest' }], sent: async () => [...out], send: async (c, p, m) => { assert.ok(m.linkedin[0].length > 1000); out.push(pin(p).text); } };
+  for (const p of PINS) assert.deepEqual(check({ ...p, format: p.format === 'sign' ? 'card' : p.format, topic: 'product', linkedin: p.description, facebook: 'See https://tapdrop.me for more on this.' }, { fixed: true }).filter((x) => !/tapdrop.me link/.test(x)), [], p.id);
+  const out = [], io = { channels: async () => [{ service: 'pinterest' }], history: async () => out.map((text) => ({ text })), send: async (c, p, m) => { assert.ok(m.linkedin[0].length > 1000); out.push(pin(p).text); } };
   assert.equal(Object.keys((await pins({ now, io })).posted).length, 8); assert.equal(out.length, 0);
   await pins({ now, io, live: true }); assert.equal(out.length, 8); assert.equal(new Set(PINS.slice(0, 8).map((p) => lane(p).board)).size, 8);
   await pins({ now, io, live: true }); assert.equal(out.length, 10);
-  for (let i = 0; i < 5; i++) await pins({ now, io, live: true }); assert.equal(out.length, PINS.length); assert.equal(new Set(out).size, PINS.length);
+  for (let i = 0; i < PINS.length / 2; i++) await pins({ now, io, live: true }); assert.equal(out.length, PINS.length); assert.equal(new Set(out).size, PINS.length);
   assert.ok((await pins({ now: now + 90 * 864e5, io })).done);
 });
 test('pinterest: every targeted pin goes through the real composer to its own board', async () => {
-  for (const p of PINS) { const o = await compose({ service: 'pinterest' }, p, { linkedin: [1] }, async (c, want) => want); assert.equal(o.text, pin(p).text, p.id); assert.deepEqual(o.metadata.pinterest, { boardServiceId: lane(p).board, title: p.pinTitle, url: p.link }, p.id); }
+  for (const p of PINS) { const o = await compose({ service: 'pinterest' }, p, { linkedin: [1] }, async (c, want) => want); assert.equal(o.text, pin(p).text, p.id); assert.deepEqual(o.metadata.pinterest, { boardServiceId: lane(p).board, title: p.pinTitle, url: `${new URL(p.link).href}?utm_source=pinterest&utm_medium=social` }, p.id); }
 });
 
 test('tiktok: next unused video, once a day, only on our channel, short links, the intro first', async () => {

@@ -56,7 +56,7 @@ To stop sharing Composio's quota, use our own Google app: in Google Cloud enable
 
 `/api/shorts?key=SETUP_KEY` shows what is next and by which route, `&live=1` posts it now.
 
-Pinterest is search, so it does not get the Facebook caption as is. `lib/pinterest.js` picks the board by topic (eight boards, fun posts go to the humor one), adds the search phrase to the title, a keyword line to the caption and three hashtags. A new or renamed board must first be fetched in Buffer (composer, Pinterest, Refresh boards); until then the pin goes to TapDrop. `data/pins.json` holds 16 pins written for Pinterest searches: `/api/pins` posts one per board on its first run, then two a day at 3:30 PM IST until they run out. `/api/pins?key=SETUP_KEY` shows what is next.
+Pinterest is search, so it does not get the Facebook caption as is. `lib/pinterest.js` picks the board by topic (eight boards, fun posts go to the humor one), adds the search phrase to the title, a keyword line to the caption and three hashtags. A new or renamed board must first be fetched in Buffer (composer, Pinterest, Refresh boards); until then the pin goes to TapDrop. `data/pins.json` holds 42 pins written for Pinterest searches: `/api/pins` posts one per board on its first run, then two a day at 3:30 PM IST until they run out (about 14 January 2027). Pin links carry utm_source=pinterest, so Google Analytics can count the visits. The `sign` format draws a table sign with a working QR code. `/api/pins?key=SETUP_KEY` shows what is next.
 
 ## TikTok
 

@@ -1,5 +1,5 @@
 // Stills: card, list, steps and carousel at 1080x1350. Returns PNG buffers.
-import { createCanvas, THEMES, W, H, INK, WHITE, RED, fit, put, box, footer, font } from './kit.js';
+import { createCanvas, THEMES, W, H, INK, WHITE, RED, fit, put, box, footer, font, qr } from './kit.js';
 
 const L = 84, IN = W - 2 * L;
 const page = (theme) => { const cv = createCanvas(W, H), c = cv.getContext('2d'), t = THEMES[theme]; c.fillStyle = t.bg; c.fillRect(0, 0, W, H); return { cv, c, t }; };
@@ -77,6 +77,19 @@ function carousel(p, theme) {
   return out;
 }
 
+// A table sign to copy: people save these for weddings and parties. The code on it opens the page the pin links to.
+function sign(p, theme) {
+  const { cv, c, t } = page(theme), y = 20, h = 1130, mid = W / 2;
+  c.save(); if (t.bg !== INK) { c.shadowColor = 'rgba(0,0,0,.22)'; c.shadowBlur = 50; c.shadowOffsetY = 24; } box(c, L, y, IN, h, 44, WHITE); c.restore();
+  box(c, L + 28, y + 28, IN - 56, h - 56, 26, null, INK, 3);
+  const a = fit(c, p.title, 'Brico800', { max: 120, w: IN - 160, lines: 2, h: 250 }), b = fit(c, p.sign.line, 'Manro700', { max: 46, w: IN - 160, lines: 1 }), f = fit(c, p.sign.foot, 'Manro600', { max: 36, w: IN - 160, lines: 1 });
+  let top = put(c, a.lines, mid, y + 92, a.size, { color: INK, align: 'center' }) + 26;
+  top = put(c, b.lines, mid, top, b.size, { face: 'Manro700', color: INK, align: 'center' }) + 44;
+  const s = Math.min(600, y + h - 150 - top); qr(c, mid - s / 2, top + (y + h - 150 - top - s) / 2, s, p.link);
+  put(c, f.lines, mid, y + h - 106, f.size, { face: 'Manro600', color: '#4A4A50', align: 'center' });
+  footer(c, t, 'Example. Make yours free.'); return cv;
+}
+
 // Facebook gets one picture per post, so a carousel becomes a single page there.
 const asSteps = (p) => ({ title: p.title, steps: p.slides.slice(0, 4).map((s) => ({ title: s.title, text: s.text })) });
 
@@ -91,7 +104,7 @@ function tall(cv, label, theme) {
 
 export async function draw(p, seed = 0, label = null) {
   const theme = ['ink', 'lime', 'paper'][seed % 3];
-  const one = { card, list, steps }[p.format];
+  const one = { card, list, steps, sign }[p.format];
   if (label) return { tall: await png(tall(one(p, theme), label, theme)) };
   if (one) { const a = await png(one(p, theme)); return { linkedin: [a], facebook: [a] }; }
   return { linkedin: await Promise.all(carousel(p, theme).map(png)), facebook: [await png(steps(asSteps(p), theme === 'lime' ? 'paper' : theme))] };

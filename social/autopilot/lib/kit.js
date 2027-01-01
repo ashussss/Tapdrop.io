@@ -74,8 +74,8 @@ export function footer(c, t, right = 'tapdrop.me') {
   font(c, 'Manro700', 34); c.fillStyle = t.fg; c.textAlign = 'right'; c.fillText(right, 996, 1260); c.textAlign = 'left';
 }
 
-const matrix = QRCode.create('https://tapdrop.me', { errorCorrectionLevel: 'M' }).modules;
-export function qr(c, x, y, s) {
-  const n = matrix.size, k = s / n; c.fillStyle = INK;
+const home = QRCode.create('https://tapdrop.me', { errorCorrectionLevel: 'M' }).modules;
+export function qr(c, x, y, s, url) {
+  const matrix = url ? QRCode.create(url, { errorCorrectionLevel: 'M' }).modules : home, n = matrix.size, k = s / n; c.fillStyle = INK;
   for (let r = 0; r < n; r++) for (let q = 0; q < n; q++) if (matrix.get(r, q)) c.fillRect(x + q * k, y + r * k, k + 0.4, k + 0.4);
 }

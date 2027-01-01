@@ -407,5 +407,835 @@
   "pinTitle": "Office Humor: Please Find Attached (It Was Not Attached)",
   "description": "Funny office humor about the email we have all sent: please find attached, with nothing attached. Relatable work humor for coworkers, remote workers and everyone who has ever pressed send too early. Tag the coworker who does this every week, and check your last email while you are here.",
   "link": "https://tapdrop.me"
+ },
+ {
+  "id": "pin-wedding-sign",
+  "lane": "photos",
+  "format": "sign",
+  "label": "Wedding QR code sign",
+  "title": "Took a photo tonight?",
+  "sub": null,
+  "pinTitle": "Wedding QR Code Sign for Photos: Wording Guests Really Scan",
+  "description": "Wedding QR code sign idea for the guest tables. Guests scan the code, choose their photos and press upload, with no app and no account. Only the couple sees what they send. Use the same wedding photo sharing QR code on the welcome sign, the bar and the thank-you card. Make your own free on Tapdrop.",
+  "link": "https://tapdrop.me/wedding-photo-upload",
+  "sign": {
+   "line": "Scan and send it to us here",
+   "foot": "No app. No account."
+  },
+  "tags": [
+   "weddingqrcode",
+   "weddingsigns",
+   "weddingphotosharing"
+  ]
+ },
+ {
+  "id": "pin-digital-products",
+  "lane": "creators",
+  "format": "list",
+  "label": "Digital products to sell",
+  "title": "6 digital products to sell",
+  "sub": null,
+  "pinTitle": "Digital Products to Sell in 2027: 6 Ideas with Typical Prices",
+  "description": "Digital products to sell online in 2027, with typical prices: study notes, short ebooks, checklists, recipe books, workout plans and resume templates. Each one is a file you make once. Save this list of digital product ideas and open the full guide to see 21 of them and who buys each.",
+  "link": "https://tapdrop.me/blog/digital-products-to-sell",
+  "rows": [
+   {
+    "left": "Study notes",
+    "right": "$1 to $15"
+   },
+   {
+    "left": "Short ebook",
+    "right": "$7 to $29"
+   },
+   {
+    "left": "Checklist",
+    "right": "$3 to $9"
+   },
+   {
+    "left": "Recipe book",
+    "right": "$5 to $19"
+   },
+   {
+    "left": "Workout plan",
+    "right": "$9 to $49"
+   },
+   {
+    "left": "Resume template",
+    "right": "$5 to $15"
+   }
+  ],
+  "tags": [
+   "digitalproducts",
+   "sidehustleideas",
+   "sellonline"
+  ]
+ },
+ {
+  "id": "pin-indian-wedding",
+  "lane": "photos",
+  "format": "list",
+  "label": "Indian wedding ideas",
+  "title": "Photos to ask your guests for",
+  "sub": null,
+  "pinTitle": "Indian Wedding Photo Ideas: What to Ask Guests for at Each Function",
+  "description": "Indian wedding photo sharing for every function: mehendi, haldi, sangeet, the wedding and the reception. Make one request link for each day and put its QR code at the entrance. Guests send the photos they took in full quality, with no app. An Indian wedding idea the whole family can use.",
+  "link": "https://tapdrop.me/wedding-photo-upload",
+  "rows": [
+   {
+    "left": "Mehendi",
+    "right": "Hands"
+   },
+   {
+    "left": "Haldi",
+    "right": "Candids"
+   },
+   {
+    "left": "Sangeet",
+    "right": "Dance photos"
+   },
+   {
+    "left": "Wedding",
+    "right": "Family groups"
+   },
+   {
+    "left": "Reception",
+    "right": "Every table"
+   }
+  ],
+  "tags": [
+   "indianwedding",
+   "weddingphotosharing",
+   "shaadi"
+  ]
+ },
+ {
+  "id": "pin-packaging-qr",
+  "lane": "qr",
+  "format": "list",
+  "label": "QR code packaging ideas",
+  "title": "QR codes for your packaging",
+  "sub": null,
+  "pinTitle": "QR Code Packaging Ideas for Small Business: What to Link To",
+  "description": "QR code packaging ideas for small business owners: put a how-to guide on the box, care steps on a tag, a thank-you video on the insert card and your new catalogue on the sticker. Replace the file later and every box you already sent opens the new one. Small business packaging ideas worth saving.",
+  "link": "https://tapdrop.me/instruction-manual-qr-code",
+  "rows": [
+   {
+    "left": "Box",
+    "right": "How-to guide"
+   },
+   {
+    "left": "Clothing tag",
+    "right": "Care steps"
+   },
+   {
+    "left": "Insert card",
+    "right": "Thank-you video"
+   },
+   {
+    "left": "Sticker",
+    "right": "New catalogue"
+   },
+   {
+    "left": "Jar or packet",
+    "right": "Recipes"
+   }
+  ],
+  "tags": [
+   "packagingideas",
+   "smallbusinesstips",
+   "qrcode"
+  ]
+ },
+ {
+  "id": "pin-sign-wording",
+  "lane": "photos",
+  "format": "steps",
+  "label": "Wedding sign wording",
+  "title": "What to write on a photo sign",
+  "sub": null,
+  "pinTitle": "Wedding Photo Sharing Sign Wording: 4 Lines for Your QR Code",
+  "description": "Wedding photo sharing sign wording you can copy for the tables, the bar, the photo booth and the thank-you card. Place each line above a QR code that lets guests upload their photos without an app. Save these wedding sign ideas with your wedding stationery and reception plans.",
+  "link": "https://tapdrop.me/wedding-photo-upload",
+  "steps": [
+   {
+    "title": "On every table",
+    "text": "Took a photo tonight? Send it to us here."
+   },
+   {
+    "title": "At the bar",
+    "text": "Waiting for a drink? Upload your best shot."
+   },
+   {
+    "title": "By the photo booth",
+    "text": "Send us the silly ones too."
+   },
+   {
+    "title": "On the thank-you card",
+    "text": "Still have photos from our day? There is time."
+   }
+  ],
+  "tags": [
+   "weddingsigns",
+   "weddingideas",
+   "weddingqrcode"
+  ]
+ },
+ {
+  "id": "pin-business-card-qr",
+  "lane": "qr",
+  "format": "steps",
+  "label": "QR code business card",
+  "title": "A business card that never ages",
+  "sub": null,
+  "pinTitle": "QR Code Business Card Ideas: Print Once, Update It Any Time",
+  "description": "QR code business card idea: let the code open your own page with contact buttons, a portfolio, a price list or a catalogue. Change the files later and the cards you already handed out open the new ones. A digital business card for freelancers, photographers and small business owners. Free to make.",
+  "link": "https://tapdrop.me/business-card-qr-code",
+  "steps": [
+   {
+    "title": "Upload your files",
+    "text": "Portfolio, price list, catalogue or CV."
+   },
+   {
+    "title": "Make your page",
+    "text": "Pick a name and tick the files to show."
+   },
+   {
+    "title": "Add the QR to the card",
+    "text": "At least 2 cm wide, dark on light, with a blank edge."
+   }
+  ],
+  "tags": [
+   "qrcode",
+   "businesscarddesign",
+   "digitalbusinesscard"
+  ]
+ },
+ {
+  "id": "pin-airbnb-manual",
+  "lane": "qr",
+  "format": "list",
+  "label": "Airbnb house manual",
+  "title": "What to put in a house manual",
+  "sub": null,
+  "pinTitle": "Airbnb House Manual Ideas: What to Include for Your Guests",
+  "description": "Airbnb house manual ideas: what guests ask about arrival, Wi-Fi, heating, kitchen, leaving and emergencies. Put the manual behind one QR code on the fridge, and replace the PDF when the bin day changes. Works as an Airbnb welcome book for any holiday rental. Save it for your next guest.",
+  "link": "https://tapdrop.me/airbnb-house-manual",
+  "rows": [
+   {
+    "left": "Arrival",
+    "right": "Parking, lock"
+   },
+   {
+    "left": "Wi-Fi",
+    "right": "Name, password"
+   },
+   {
+    "left": "Heating",
+    "right": "Which switch"
+   },
+   {
+    "left": "Kitchen",
+    "right": "Coffee, bins"
+   },
+   {
+    "left": "Leaving",
+    "right": "Time, keys"
+   },
+   {
+    "left": "Emergency",
+    "right": "Your number"
+   }
+  ],
+  "tags": [
+   "airbnbhost",
+   "airbnbwelcomebook",
+   "vacationrental"
+  ]
+ },
+ {
+  "id": "pin-declutter-list",
+  "lane": "tidy",
+  "format": "list",
+  "label": "Digital declutter checklist",
+  "title": "Digital declutter checklist",
+  "sub": null,
+  "pinTitle": "Digital Declutter Checklist: 6 Small Jobs for a Fresh Start",
+  "description": "Digital declutter checklist for the new year: clear the downloads folder, delete blurry photos, empty the desktop, remove old apps, leave quiet group chats and back up what matters. Do one small job a day and you are done in a week. Digital organization made simple for your phone and laptop.",
+  "link": "https://tapdrop.me/share-files-online",
+  "rows": [
+   {
+    "left": "Downloads folder",
+    "right": "Empty it"
+   },
+   {
+    "left": "Blurry photos",
+    "right": "Delete"
+   },
+   {
+    "left": "Desktop",
+    "right": "Four folders"
+   },
+   {
+    "left": "Unused apps",
+    "right": "Remove"
+   },
+   {
+    "left": "Quiet groups",
+    "right": "Leave"
+   },
+   {
+    "left": "What matters",
+    "right": "Back up"
+   }
+  ],
+  "tags": [
+   "digitaldeclutter",
+   "digitalorganization",
+   "newyearreset"
+  ]
+ },
+ {
+  "id": "pin-itinerary-sign",
+  "lane": "photos",
+  "format": "sign",
+  "label": "Wedding itinerary",
+  "title": "Today's plan",
+  "sub": null,
+  "pinTitle": "Wedding Itinerary QR Code Sign: One Sign for Every Guest",
+  "description": "Wedding itinerary idea: one QR code sign at the entrance in place of a printed program for every guest. Save the itinerary as a PDF, print its QR code, and replace the PDF if the timings move on the day. Guests who open or refresh it see the new plan. Also good for a sangeet, a concert or a conference.",
+  "link": "https://tapdrop.me/event-program-qr-code",
+  "sign": {
+   "line": "Scan for the timings",
+   "foot": "Running late? It is already updated."
+  },
+  "tags": [
+   "weddingitinerary",
+   "weddingsigns",
+   "weddingplanning"
+  ]
+ },
+ {
+  "id": "pin-qr-size",
+  "lane": "qr",
+  "format": "list",
+  "label": "QR code poster tips",
+  "title": "How big to print a QR code",
+  "sub": null,
+  "pinTitle": "QR Code Size Guide: How Big to Print It on a Flyer or Poster",
+  "description": "QR code size guide for flyers, posters and shop windows. The rule of thumb: divide the scanning distance by ten. A flyer in the hand needs 2 cm, a counter 5 cm, a wall poster 15 cm and a shop window 30 cm. Keep a blank margin and test one print first. Save it for your next QR code poster design.",
+  "link": "https://tapdrop.me/flyer-qr-code",
+  "rows": [
+   {
+    "left": "Flyer in the hand",
+    "right": "2 cm"
+   },
+   {
+    "left": "Shop counter",
+    "right": "5 cm"
+   },
+   {
+    "left": "Poster on a wall",
+    "right": "15 cm"
+   },
+   {
+    "left": "Shop window",
+    "right": "30 cm"
+   }
+  ],
+  "tags": [
+   "qrcode",
+   "posterdesign",
+   "flyerdesign"
+  ]
+ },
+ {
+  "id": "pin-client-onboarding",
+  "lane": "freelance",
+  "format": "steps",
+  "label": "Client onboarding",
+  "title": "New client checklist",
+  "sub": null,
+  "pinTitle": "Client Onboarding Checklist for Freelancers: 4 Simple Steps",
+  "description": "Client onboarding checklist for freelancers: send the proposal, get the contract signed, ask for their files and share one link for the drafts. You can see how many times each link was opened, so you know when to follow up. A client onboarding process for designers, writers and digital marketers.",
+  "link": "https://tapdrop.me/proposal-tracking",
+  "steps": [
+   {
+    "title": "Send the proposal",
+    "text": "As a link, so you can fix a typo later."
+   },
+   {
+    "title": "Get the contract signed",
+    "text": "Put a password on it before you send it."
+   },
+   {
+    "title": "Ask for their files",
+    "text": "One request link for the logo, texts and photos."
+   },
+   {
+    "title": "Share one draft link",
+    "text": "Replace the file. The client keeps the same link."
+   }
+  ],
+  "tags": [
+   "clientonboarding",
+   "freelancertips",
+   "freelancebusiness"
+  ]
+ },
+ {
+  "id": "pin-birthday-photos",
+  "lane": "photos",
+  "format": "steps",
+  "label": "Birthday party ideas",
+  "title": "Every photo from the party",
+  "sub": null,
+  "pinTitle": "Birthday Party Photo Sharing QR Code: Get Every Guest's Photos",
+  "description": "Birthday party photo sharing with a QR code. Make one request link, print the code for the cake table, and guests send you the photos they took from their own phone. Nobody needs an app or an account. An easy party idea for a first birthday, a milestone birthday or a family get-together.",
+  "link": "https://tapdrop.me/features/file-request",
+  "steps": [
+   {
+    "title": "Make a request link",
+    "text": "Name it after the party."
+   },
+   {
+    "title": "Print the QR code",
+    "text": "Put it by the cake, where people wait."
+   },
+   {
+    "title": "Share the best ones",
+    "text": "Put them in one album and send the link back."
+   }
+  ],
+  "tags": [
+   "birthdayparty",
+   "partyideas",
+   "photosharing"
+  ]
+ },
+ {
+  "id": "pin-resume-qr",
+  "lane": "jobs",
+  "format": "list",
+  "label": "Resume with QR code",
+  "title": "Should you add a QR code?",
+  "sub": null,
+  "pinTitle": "Resume with QR Code: When to Use One and When to Skip It",
+  "description": "Resume with a QR code: use one on paper at job fairs, walk-ins and interviews, and point it to your portfolio or a short intro video. Skip it in online applications, where a clickable link works better. Creative resume tips for students and job seekers, with a free way to make the code.",
+  "link": "https://tapdrop.me/resume-qr-code",
+  "rows": [
+   {
+    "left": "Job fair",
+    "right": "Yes"
+   },
+   {
+    "left": "Printed CV",
+    "right": "Yes"
+   },
+   {
+    "left": "Interview folder",
+    "right": "Yes"
+   },
+   {
+    "left": "Online application",
+    "right": "Use a link"
+   }
+  ],
+  "tags": [
+   "resumetips",
+   "resumedesign",
+   "jobsearchtips"
+  ]
+ },
+ {
+  "id": "pin-not-in-chat",
+  "lane": "privacy",
+  "format": "list",
+  "label": "Online safety tips",
+  "title": "Never leave these in a chat",
+  "sub": null,
+  "pinTitle": "Online Safety Tips: 5 Things Not to Leave in a Chat",
+  "description": "Online safety tips for families: a Wi-Fi password, a door code, an ID photo, a bank form or a login can sit in a chat for years. Send it as a link that opens one time and is then deleted. Online safety and security in plain words, with a free tool that needs no sign-up. Save it and send it to your parents.",
+  "link": "https://tapdrop.me/secret",
+  "rows": [
+   {
+    "left": "Wi-Fi password",
+    "right": "Opens once"
+   },
+   {
+    "left": "Door code",
+    "right": "Opens once"
+   },
+   {
+    "left": "ID photo",
+    "right": "One download"
+   },
+   {
+    "left": "Bank form",
+    "right": "Password"
+   },
+   {
+    "left": "Any login",
+    "right": "Opens once"
+   }
+  ],
+  "tags": [
+   "onlinesafety",
+   "onlineprivacy",
+   "techtips"
+  ]
+ },
+ {
+  "id": "pin-baby-shower-sign",
+  "lane": "photos",
+  "format": "sign",
+  "label": "Baby shower QR code",
+  "title": "Share your photos with us",
+  "sub": null,
+  "pinTitle": "Baby Shower QR Code Sign for Photos: An Easy Party Idea",
+  "description": "Baby shower QR code sign for guest photos. Place it beside the cake or the gift table, and guests upload their pictures from their own phone without an app. Only you see what they send. A sweet baby shower idea that also works for a godh bharai, a gender reveal or a first birthday.",
+  "link": "https://tapdrop.me/features/file-request",
+  "sign": {
+   "line": "Scan to add yours",
+   "foot": "Only the parents will see them."
+  },
+  "tags": [
+   "babyshowerideas",
+   "babyshowersigns",
+   "qrcode"
+  ]
+ },
+ {
+  "id": "pin-sell-upi",
+  "lane": "creators",
+  "format": "steps",
+  "label": "Sell digital products",
+  "title": "Sell a PDF with UPI",
+  "sub": null,
+  "pinTitle": "How to Sell Digital Products in India with UPI, No Website",
+  "description": "How to sell digital products in India without a website: upload your notes, template or ebook, set a price in rupees, add your UPI ID and share one link. Buyers pay by UPI and get the file. Tapdrop keeps 8% of each sale. A small business idea for students, teachers, designers and coaches.",
+  "link": "https://tapdrop.me/features/upi-paid-links",
+  "steps": [
+   {
+    "title": "Upload the file",
+    "text": "Notes, a template, an ebook or a video."
+   },
+   {
+    "title": "Set a price",
+    "text": "Add your UPI ID. Buyers pay you directly."
+   },
+   {
+    "title": "Share the link",
+    "text": "Instagram bio, Telegram or WhatsApp."
+   }
+  ],
+  "tags": [
+   "selldigitalproducts",
+   "sidehustleindia",
+   "smallbusinessindia"
+  ]
+ },
+ {
+  "id": "pin-family-photos",
+  "lane": "tidy",
+  "format": "steps",
+  "label": "Family photo organization",
+  "title": "Sort family photos in 4 steps",
+  "sub": null,
+  "pinTitle": "Family Photo Organization Ideas: 4 Steps to One Shared Album",
+  "description": "Family photo organization ideas for thousands of pictures on five different phones. Collect them in one place, sort by year, keep the best of each moment and share one album link with the whole family. Keep a second copy on a drive. Digital photo organization tips for a slow weekend.",
+  "link": "https://tapdrop.me/family-photos",
+  "steps": [
+   {
+    "title": "Collect",
+    "text": "Ask everyone to send their photos to one place."
+   },
+   {
+    "title": "Sort by year",
+    "text": "One folder a year. Events go inside."
+   },
+   {
+    "title": "Keep the best",
+    "text": "One good shot of each moment is enough."
+   },
+   {
+    "title": "Share one album",
+    "text": "Add more later. The link stays the same."
+   }
+  ],
+  "tags": [
+   "photoorganization",
+   "familyphotos",
+   "digitalorganization"
+  ]
+ },
+ {
+  "id": "pin-catalog-ideas",
+  "lane": "qr",
+  "format": "list",
+  "label": "Product catalog ideas",
+  "title": "What goes in a catalog",
+  "sub": null,
+  "pinTitle": "Product Catalog Ideas for Small Business: What to Include",
+  "description": "Product catalog ideas for small business: a cover with your best seller, clear photos, sizes, prices, how to order and a contact page. Share the catalog as one link or a QR code, and replace the PDF each season. Customers with the old link see the new edition. Save it for your next product catalogue design.",
+  "link": "https://tapdrop.me/product-catalogue-link",
+  "rows": [
+   {
+    "left": "Cover",
+    "right": "Best seller"
+   },
+   {
+    "left": "Each product",
+    "right": "Clear photo"
+   },
+   {
+    "left": "Below it",
+    "right": "Size and price"
+   },
+   {
+    "left": "Last page",
+    "right": "How to order"
+   },
+   {
+    "left": "Back cover",
+    "right": "QR code"
+   }
+  ],
+  "tags": [
+   "productcatalog",
+   "smallbusinesstips",
+   "catalogdesign"
+  ]
+ },
+ {
+  "id": "pin-media-kit-list",
+  "lane": "creators",
+  "format": "list",
+  "label": "Media kit ideas",
+  "title": "What goes in a media kit",
+  "sub": null,
+  "pinTitle": "Media Kit Ideas for Content Creators: What to Include",
+  "description": "Media kit ideas for content creators: a short bio, your numbers, who follows you, past brand work, your rates and how to reach you. Keep it to two pages and share it as one link, so you can update the numbers without sending it again. Save it before you design your influencer media kit.",
+  "link": "https://tapdrop.me/portfolio-link",
+  "rows": [
+   {
+    "left": "Who you are",
+    "right": "Short bio"
+   },
+   {
+    "left": "Your numbers",
+    "right": "Last 30 days"
+   },
+   {
+    "left": "Your audience",
+    "right": "Age, country"
+   },
+   {
+    "left": "Past work",
+    "right": "Best 3 posts"
+   },
+   {
+    "left": "Rates",
+    "right": "Per format"
+   },
+   {
+    "left": "Contact",
+    "right": "One email"
+   }
+  ],
+  "tags": [
+   "mediakit",
+   "contentcreatortips",
+   "influencertips"
+  ]
+ },
+ {
+  "id": "pin-trip-album",
+  "lane": "photos",
+  "format": "steps",
+  "label": "Travel photo ideas",
+  "title": "One album for the whole trip",
+  "sub": null,
+  "pinTitle": "Travel Photo Album Ideas: Collect Everyone's Trip Photos",
+  "description": "Travel photo album idea for a group trip: five people, five phones, one album. Post a request link in the group chat on the last evening, pick the best photos and send one album link back to everyone. Works on iPhone and Android, and nobody else needs an account. Save it for your next trip.",
+  "link": "https://tapdrop.me/trip-photo-album",
+  "steps": [
+   {
+    "title": "Ask on the last evening",
+    "text": "A week later, everyone forgets."
+   },
+   {
+    "title": "Pick fifty",
+    "text": "Fifty good photos beat five hundred."
+   },
+   {
+    "title": "Send one link",
+    "text": "The whole group opens the same album."
+   }
+  ],
+  "tags": [
+   "travelphotos",
+   "photoalbumideas",
+   "grouptrip"
+  ]
+ },
+ {
+  "id": "pin-photographer-files",
+  "lane": "freelance",
+  "format": "list",
+  "label": "Photographer client guide",
+  "title": "What to send photo clients",
+  "sub": null,
+  "pinTitle": "Photographer Client Guide: What to Send and When",
+  "description": "Photographer client guide: send the price list first, the contract before the shoot, a what to wear guide the week before, then the proofs and the final gallery. Add a password and an end date to the proofs, and add retouched photos to the same link later. Photography business tips to save.",
+  "link": "https://tapdrop.me/client-photo-proofs",
+  "rows": [
+   {
+    "left": "First message",
+    "right": "Price list"
+   },
+   {
+    "left": "Before you book",
+    "right": "Contract"
+   },
+   {
+    "left": "A week before",
+    "right": "What to wear"
+   },
+   {
+    "left": "After the shoot",
+    "right": "Proofs"
+   },
+   {
+    "left": "At the end",
+    "right": "Final gallery"
+   }
+  ],
+  "tags": [
+   "photographybusiness",
+   "photographertips",
+   "clientgallery"
+  ]
+ },
+ {
+  "id": "pin-birthday-video",
+  "lane": "qr",
+  "format": "steps",
+  "label": "QR code gift ideas",
+  "title": "A birthday card that plays",
+  "sub": null,
+  "pinTitle": "QR Code Birthday Card Idea: Add a Video Message Inside",
+  "description": "QR code birthday card idea: record a short video from the whole family, turn it into a QR code and stick it inside the card. One scan plays it in the phone browser, with no ads before it. A personal birthday gift idea for parents, grandparents and friends who live far away. Free to make.",
+  "link": "https://tapdrop.me/video-to-qr-code",
+  "steps": [
+   {
+    "title": "Record a short video",
+    "text": "Under a minute. Hold the phone upright."
+   },
+   {
+    "title": "Make the QR code",
+    "text": "Upload the video and download its code."
+   },
+   {
+    "title": "Stick it in the card",
+    "text": "Write: scan me when you are alone."
+   }
+  ],
+  "tags": [
+   "birthdaycardideas",
+   "qrcode",
+   "diygifts"
+  ]
+ },
+ {
+  "id": "pin-memorial-qr",
+  "lane": "photos",
+  "format": "steps",
+  "label": "Memorial QR code",
+  "title": "Their photos, one scan away",
+  "sub": null,
+  "pinTitle": "Memorial QR Code Ideas: Share Photos at a Celebration of Life",
+  "description": "Memorial QR code ideas for an order of service, a memorial card or a keepsake. Family and friends scan it and see the photos and videos you chose. You can keep adding pictures later and the same code opens them. Add a password if it is only for family, and keep a second copy of the originals.",
+  "link": "https://tapdrop.me/memorial-qr-code",
+  "steps": [
+   {
+    "title": "Gather the photos",
+    "text": "Ask close family first if they are happy to share."
+   },
+   {
+    "title": "Put them in one album",
+    "text": "Add more when relatives send them."
+   },
+   {
+    "title": "Print the code on paper",
+    "text": "A card or an order of service."
+   }
+  ],
+  "tags": [
+   "memorialideas",
+   "celebrationoflife",
+   "familyphotos"
+  ]
+ },
+ {
+  "id": "pin-final-final",
+  "lane": "humor",
+  "format": "card",
+  "label": "Office humor",
+  "title": "Final. Final v7. Really final.",
+  "sub": "There will be a v8.",
+  "pinTitle": "Office Humor: The File Name That Was Not Final",
+  "description": "Office humor for designers, writers and anyone with a boss: the file is called final, and it is not final. Relatable work humor about version names, one more small change and a folder nobody dares to open. Send it to the coworker who is on version seven. There is a cure, and it is one link.",
+  "link": "https://tapdrop.me/features/replace-file",
+  "tags": [
+   "officehumor",
+   "workhumor",
+   "designerhumor"
+  ]
+ },
+ {
+  "id": "pin-workout-plan",
+  "lane": "creators",
+  "format": "steps",
+  "label": "Workout plan PDF",
+  "title": "Make a plan clients follow",
+  "sub": null,
+  "pinTitle": "Workout Plan PDF Tips for Trainers: Easy to Read at the Gym",
+  "description": "Workout plan PDF tips for trainers and coaches: one day per page, only the exercise, sets, reps and rest, and the week number on top. Give each client one link and replace the file every week, so the same bookmark opens the new workout plan. Online coaching made a little easier.",
+  "link": "https://tapdrop.me/workout-plan-link",
+  "steps": [
+   {
+    "title": "One day per page",
+    "text": "Big text that reads well on a phone."
+   },
+   {
+    "title": "Only what they need",
+    "text": "Exercise, sets, reps and rest."
+   },
+   {
+    "title": "Same link every week",
+    "text": "Replace the file. Week 2 opens where week 1 was."
+   }
+  ],
+  "tags": [
+   "workoutplan",
+   "personaltrainer",
+   "fitnesscoach"
+  ]
+ },
+ {
+  "id": "pin-clean-desktop",
+  "lane": "humor",
+  "format": "card",
+  "label": "Work from home humor",
+  "title": "This year I will clean my desktop.",
+  "sub": "I made a folder called \"Old desktop\". Done.",
+  "pinTitle": "Funny Work from Home Humor: My New Year Desktop Resolution",
+  "description": "Work from home humor for the new year: this year I will clean my desktop, and by that I mean one folder called old desktop. Funny office humor for remote workers with two hundred screenshots and no plan. Send it to the coworker who shares their screen and says please ignore the mess.",
+  "link": "https://tapdrop.me/share-files-online",
+  "tags": [
+   "officehumor",
+   "workfromhome",
+   "newyearhumor"
+  ]
  }
 ]

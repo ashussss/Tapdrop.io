@@ -1,5 +1,5 @@
 // Pinterest works like a search engine: the board, title and description decide who finds a pin.
-// The phrases below come from Pinterest's own search suggestions, read on 2026-12-29.
+// The phrases come from Pinterest's own search suggestions, read on 2026-12-29 and 2027-01-01.
 import { readFileSync } from 'node:fs';
 import { PAGES } from './facts.js';
 import { draw } from './draw.js';
@@ -55,6 +55,9 @@ export function lane(post) {
 const MOST = 500, hash = (s) => [...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
 const cut = (s, n) => (s.length <= n ? s : `${s.slice(0, n - 3).replace(/\s+\S*$/, '')}...`);
 
+// Pinterest's app often hides where a visitor came from, so the link says it. Google Analytics reads these.
+const tagged = (url) => { const u = new URL(url); u.searchParams.set('utm_source', 'pinterest'); u.searchParams.set('utm_medium', 'social'); return u.href; };
+
 // Search phrase and caption first, hashtags last and only three: Pinterest reads the words, not a wall of tags.
 export function pin(post) {
   const l = lane(post), tags = (post.tags || l.tags).map((t) => `#${t}`).join(' ');
@@ -64,7 +67,7 @@ export function pin(post) {
   const line = l.lines[hash(name) % l.lines.length];
   const words = (post.description || post.facebook || '').replace(/https?:\/\/\S+/g, '').replace(/\s*\n\s*/g, ' ').replace(/\s*:\s*$/, '.').trim();
   const room = MOST - tags.length - 2 - (post.description ? 0 : line.length + 1);
-  return { board: l.board, title, url, text: `${cut(words, room)}${post.description ? '' : ` ${line}`}\n\n${tags}` };
+  return { board: l.board, title, url: tagged(url), text: `${cut(words, room)}${post.description ? '' : ` ${line}`}\n\n${tags}` };
 }
 
 // A board that was renamed or is not in Buffer's list yet falls back to the TapDrop board.
@@ -73,12 +76,12 @@ export function pickBoard(boards, wanted) {
   return same(wanted) || same(HOME) || boards.find((b) => /^tap ?drop$/i.test(b.name)) || null;
 }
 
-const LAST = Date.parse('2027-01-15T00:00:00Z'); // Buffer's list of sent posts is our memory and may be shortened, so stop for good after this
+const LAST = Date.parse('2027-01-27T00:00:00Z'); // Buffer's list of sent posts is our memory and its free plan may keep only 30 days, so stop for good after this
 // The targeted pins: one on every board the first time, then two a day until they run out.
 export async function pins({ live = false, now = Date.now(), io, log = () => {} }) {
   if (now > LAST) return { done: true };
   const c = (await io.channels()).find((x) => x.service === 'pinterest'); if (!c) throw new Error('no Pinterest channel in Buffer');
-  const sent = (await io.sent(c)).map((t) => t.slice(0, 60)), left = PINS.filter((p) => !sent.includes(pin(p).text.slice(0, 60)));
+  const sent = (await io.history(c)).map((t) => t.text.slice(0, 60)), left = PINS.filter((p) => !sent.includes(pin(p).text.slice(0, 60)));
   const next = left.slice(0, left.length === PINS.length ? new Set(PINS.map((p) => lane(p).board)).size : 2), posted = {};
   for (const p of next) {
     if (!live) { posted[p.id] = `next, on ${lane(p).board}`; continue; }
