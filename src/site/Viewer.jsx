@@ -81,7 +81,8 @@ function Opened({ slug }) {
     <div className="mx-auto max-w-5xl px-4 py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl md:text-3xl font-extrabold text-white break-all">{drop.title}</h1>
+          <h1 className="font-display text-2xl md:text-3xl font-extrabold text-white [overflow-wrap:anywhere]">{drop.title}</h1>
+          {drop.note && <p className="mt-1 max-w-2xl text-zinc-300 [overflow-wrap:anywhere]">{drop.note}</p>}
           <p className="text-sm text-zinc-500">{files(drop.files.length)} · {size(total)} · {t('shared {date}', { date: new Date(drop.createdAt).toLocaleDateString(locale) })}</p>
           {drop.version > 1 && drop.updatedAt && (
             <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-lime/40 bg-lime/10 px-2.5 py-0.5 text-xs font-semibold text-lime">
@@ -143,7 +144,8 @@ function LimitedDrop({ drop }) {
       ) : (
         <span className="inline-flex items-center gap-1.5 rounded-full bg-lime/10 px-3 py-1 text-sm font-semibold text-lime"><Download size={15} />{left === 1 ? t('1 download left') : t('{n} downloads left', { n: left })}</span>
       )}
-      <h1 className="mt-4 font-display text-2xl md:text-3xl font-extrabold text-white break-all">{drop.title}</h1>
+      <h1 className="mt-4 font-display text-2xl md:text-3xl font-extrabold text-white [overflow-wrap:anywhere]">{drop.title}</h1>
+      {drop.note && <p className="mt-1 text-zinc-300 [overflow-wrap:anywhere]">{drop.note}</p>}
       <p className="text-sm text-zinc-500">{files(drop.files.length)} · {size(total)}</p>
 
       <ul className="mt-5 space-y-1.5 text-left">
