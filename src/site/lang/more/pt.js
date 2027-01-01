@@ -110,7 +110,7 @@ export default {
       audience: ['Restaurantes', 'Quem procura emprego', 'Lojas com catálogo', 'Professores', 'Organizadores de eventos'],
       cases: [['Um restaurante', 'imprime o QR do cardápio e muda os preços todo mês sem reimprimir nada.'], ['Uma candidata', 'mantém um só link de currículo no LinkedIn e sobe a versão nova quando quer.'], ['Um organizador', 'compartilha a programação uma vez e corrige um horário na manhã do evento.']],
       steps: [['Abra seu painel', 'Ache o link que quer corrigir.'], ['Toque em "Replace"', 'O painel está em inglês. Escolha a versão nova.'], ['Pronto', 'Mesmo link, mesmo QR, arquivo novo.']],
-      why: ['O Drive faz isso, mas "Gerenciar versões" fica escondido em um menu que quase ninguém acha.', 'No WeTransfer cada envio é um link novo, que precisa ser mandado de novo a todos.', 'Um botão em cada link, e quem abre vê que é a versão mais recente.'],
+      why: ['O Drive faz isso, mas "Gerenciar versões" fica escondido em um menu que quase ninguém acha.', 'No WeTransfer dá para editar um envio, mas ele expira do mesmo jeito: em 3 dias no plano grátis.', 'Um botão em cada link, e quem abre vê que é a versão mais recente.'],
       cta: 'Ir para meus links',
       faq: [['O QR code muda?', 'Não. O QR aponta para o link, e o link não muda.'], ['Posso adicionar arquivos em vez de trocar?', 'Sim, pelo painel você adiciona mais arquivos ao mesmo link.']]
     },

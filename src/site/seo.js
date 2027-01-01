@@ -1,7 +1,7 @@
 // Per-route <head> data: title, description, canonical, robots and JSON-LD.
 // Used by the build-time prerenderer and by the client on navigation.
 import {
-  SITE_URL, BRAND, PAGES, STATIC_ROUTES, LEGAL, HOME_FAQ, STEPS, PLANS, FACTS, DEFINITION, pageFaq, PRICING_FAQ, FAQ_PAGE, howFor, howTitle, UPDATED, SUPPORT_EMAIL, questionFor, SECRET
+  SITE_URL, BRAND, PAGES, STATIC_ROUTES, LEGAL, HOME_FAQ, STEPS, PLANS, FACTS, DEFINITION, pageFaq, PRICING_FAQ, FAQ_PAGE, howFor, howTitle, UPDATED, SUPPORT_EMAIL, FACTS_QA, FACTS_UPDATED, questionFor, SECRET
 } from './content.js';
 import { FEATURES, FEATURE_PATHS, featureFor, featurePath } from './features/data.js';
 import { LANG_PAGES, LANG_UPDATED, langPage, alternates, hubPath } from './lang/index.js';
@@ -11,12 +11,19 @@ import { POSTS, LANG_POSTS } from 'virtual:blog';
 
 const ref = (id) => ({ '@id': `${SITE_URL}/#${id}` });
 
-// No made-up data here: no ratings, reviews or social profiles until real ones exist.
+// No made-up data here: no ratings or reviews until real ones exist. sameAs lists our own pages.
 const ORG = {
   '@type': 'Organization',
   ...ref('org'),
   name: BRAND,
   alternateName: ['TapDrop', 'tapdrop.me'],
+  sameAs: [
+    'https://www.linkedin.com/company/tapdropme',
+    'https://www.facebook.com/profile.php?id=61598379471536',
+    'https://www.instagram.com/tapdrop.me/',
+    'https://www.youtube.com/@tapdropme',
+    'https://www.producthunt.com/products/tapdrop'
+  ],
   url: `${SITE_URL}/`,
   logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon-512.png`, width: 512, height: 512 },
   email: SUPPORT_EMAIL,
@@ -210,7 +217,8 @@ function head(path) {
   const s = STATIC_ROUTES.find((r) => r.path === path);
   if (s) {
     const type = { '/about': 'AboutPage', '/contact': 'ContactPage' }[path] || (HUB_LISTS[path] ? 'CollectionPage' : 'WebPage');
-    const ld = [WEBSITE, ORG, webPage(path, s.title, s.desc, type)];
+    const ld = [WEBSITE, ORG, webPage(path, s.title, s.desc, type, path === '/facts' ? FACTS_UPDATED : UPDATED)];
+    if (path === '/facts') ld.push(APP, faqLd(FACTS_QA));
     if (path === '/') ld.push(APP, VIDEO, howTo('How to share a file as a link with Tapdrop', STEPS), faqLd([{ q: 'What is Tapdrop?', a: DEFINITION }, ...HOME_FAQ]));
     if (path === '/faq') ld.push(faqLd(FAQ_PAGE));
     if (path === '/pricing') ld.push(APP, faqLd(PRICING_FAQ));
@@ -227,7 +235,7 @@ function head(path) {
   return { title: `Page not found | ${BRAND}`, desc: FACTS[0], path, ld: [], noindex: true };
 }
 const CRUMB = {
-  '/pricing': 'Pricing', '/faq': 'FAQ', '/about': 'About', '/contact': 'Contact', '/use-cases': 'Use cases', '/tools': 'Tools',
+  '/pricing': 'Pricing', '/faq': 'FAQ', '/about': 'About', '/facts': 'Facts', '/contact': 'Contact', '/use-cases': 'Use cases', '/tools': 'Tools',
   '/secret': 'Send a secret', '/batch-qr': 'Batch QR generator', '/compare': 'Compare', '/docs/developers': 'Developers', '/login': 'Log in', '/signup': 'Sign up', '/redeem': 'Redeem a code'
 };
 
