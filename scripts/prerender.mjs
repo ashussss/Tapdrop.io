@@ -152,7 +152,7 @@ ${bullets(FIT.bad)}
 - [About](${SITE_URL}/about): What Tapdrop is, when to use it and when not to.
 - [Security](${SITE_URL}/security): How links, passwords and files are protected.
 - [Full reference](${SITE_URL}/llms-full.txt): Every page's answers, steps and comparisons in one text file.
-- [Developers and AI assistants](${SITE_URL}/docs/developers): Sharing files made by scripts and assistants. API and MCP server are in private beta.
+- [Developers and AI assistants](${SITE_URL}/docs/developers): Sharing files made by scripts and assistants. MCP server at ${SITE_URL}/mcp (no sign-in): make links, check links, make QR codes. The HTTP API is in private beta.
 
 ## Features
 ${FEATURES.map((f) => `- [${f.h1}](${SITE_URL}${featurePath(f)})${f.status === 'soon' ? ' (coming soon)' : ''}: ${f.hero}`).join('\n')}

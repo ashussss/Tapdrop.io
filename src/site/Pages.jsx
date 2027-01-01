@@ -352,7 +352,7 @@ export function Developers() {
     <Section>
       <h1 className="font-display text-5xl font-extrabold text-white">Tapdrop for developers & AI assistants</h1>
       <p className="mt-4 max-w-3xl text-lg text-zinc-400">Use Tapdrop as the "send it to someone" step at the end of any workflow: an AI assistant that writes an HTML page, a script that exports a report, or a build that produces a ZIP.</p>
-      <div className="mt-10 grid gap-6 md:grid-cols-2">
+      <div className="mt-10 grid gap-6 md:grid-cols-2 [&>*]:min-w-0">
         <div className="rounded-3xl border border-line bg-surface p-7">
           <h2 className="font-display text-2xl font-bold text-white">From an AI assistant</h2>
           <ol className="mt-4 space-y-2 text-zinc-300 list-decimal pl-5">
@@ -362,13 +362,37 @@ export function Developers() {
           </ol>
         </div>
         <div className="rounded-3xl border border-line bg-surface p-7">
-          <h2 className="font-display text-2xl font-bold text-white">HTTP API & MCP server</h2>
-          <p className="mt-4 text-zinc-300">A three-call upload API (create, upload, publish) and an MCP server for assistants are in private beta.</p>
+          <h2 className="font-display text-2xl font-bold text-white">HTTP API</h2>
+          <p className="mt-4 text-zinc-300">A three-call upload API (create, upload, publish) is in private beta.</p>
           <pre className="mt-4 rounded-xl bg-ink border border-line p-4 text-xs text-zinc-300 overflow-x-auto">{`POST /api/v1/drops          → { slug, uploadUrl }
 PUT  {uploadUrl}  <file>
 POST /api/v1/drops/{slug}/publish → { url }`}</pre>
           <a href={`mailto:${SUPPORT_EMAIL}?subject=API%20beta`} className="btn-lime mt-5">Request beta access</a>
         </div>
+      </div>
+      <div id="mcp" className="mt-6 rounded-3xl border border-line bg-surface p-7">
+        <h2 className="font-display text-2xl font-bold text-white">MCP server for Claude, Cursor and other assistants</h2>
+        <p className="mt-4 max-w-3xl text-zinc-300">Connect it once, and your assistant can turn what it makes into a link for you. It is free and needs no account or API key.</p>
+        <pre className="mt-4 rounded-xl bg-ink border border-line p-4 text-sm text-lime overflow-x-auto">https://tapdrop.me/mcp</pre>
+        <div className="mt-6 grid gap-6 md:grid-cols-2">
+          <div>
+            <h3 className="font-bold text-white">Set it up</h3>
+            <ul className="mt-3 space-y-2 text-zinc-300 list-disc pl-5">
+              <li>Claude: open Settings, then Connectors, choose Add custom connector and paste the address.</li>
+              <li>Claude Code: run <code className="text-lime break-all">claude mcp add --transport http tapdrop https://tapdrop.me/mcp</code></li>
+              <li>Cursor and others: add a remote (Streamable HTTP) server with the same address.</li>
+            </ul>
+          </div>
+          <div>
+            <h3 className="font-bold text-white">Then ask</h3>
+            <ul className="mt-3 space-y-2 text-zinc-300 list-disc pl-5">
+              <li>"Turn this report into a web page and give me a Tapdrop link that expires in 7 days."</li>
+              <li>"Has anyone opened this Tapdrop link yet?"</li>
+              <li>"Make a QR code for this link."</li>
+            </ul>
+          </div>
+        </div>
+        <p className="mt-6 max-w-3xl text-sm text-zinc-400">Files can be up to 3 MB here. Anyone with a link can open it unless you ask for a password. These links have no account, so they can't be edited or deleted later: ask for an expiry, or upload on the site while signed in. If a link name is taken, ask for another one. Help: <a href={`mailto:${SUPPORT_EMAIL}?subject=MCP`} className="text-lime underline">{SUPPORT_EMAIL}</a>.</p>
       </div>
     </Section>
   );
