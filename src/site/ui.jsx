@@ -52,7 +52,7 @@ export function Nav() {
     <header className="sticky top-0 z-40 border-b border-line/70 bg-ink/80 backdrop-blur-xl">
       <nav className="mx-auto max-w-6xl px-4 h-16 flex items-center justify-between gap-4" aria-label="Main">
         <Logo />
-        <div className="hidden md:flex items-center gap-1 text-sm text-zinc-300">
+        <div className="hidden lg:flex items-center gap-1 text-sm text-zinc-300">
           {menus.map((m) => (
             <div key={m.label} className="relative group">
               <button className="px-3 py-2 rounded-lg hover:text-white inline-flex items-center gap-1">{m.label}<ChevronDown size={14} /></button>
@@ -67,7 +67,7 @@ export function Nav() {
           ))}
           {links.map(([l, href]) => <Link key={href} to={href} className="px-3 py-2 rounded-lg hover:text-white">{l}</Link>)}
         </div>
-        <div className="hidden md:flex items-center gap-2">
+        <div className="hidden lg:flex items-center gap-2">
           <LangMenu />
           {user ? (
             <Link to="/dashboard" className="btn-lime">{t('My links')}</Link>
@@ -78,10 +78,10 @@ export function Nav() {
             </>
           )}
         </div>
-        <button className="md:hidden p-2 text-white" onClick={() => setOpen(!open)} aria-label={t('Menu')}>{open ? <X /> : <Menu />}</button>
+        <button className="lg:hidden p-2 text-white" onClick={() => setOpen(!open)} aria-label={t('Menu')}>{open ? <X /> : <Menu />}</button>
       </nav>
       {open && (
-        <div className="md:hidden border-t border-line bg-ink px-4 py-4 space-y-4" onClick={() => setOpen(false)}>
+        <div className="lg:hidden border-t border-line bg-ink px-4 py-4 space-y-4" onClick={() => setOpen(false)}>
           {menus.map((m) => (
             <div key={m.label}>
               <p className="text-xs uppercase tracking-widest text-zinc-500 mb-1">{m.label}</p>
