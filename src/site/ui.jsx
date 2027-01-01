@@ -236,13 +236,15 @@ export function Qr({ value, size = 180, download }) {
 }
 
 // Signed in with checkout on: straight to Dodo. Otherwise sign up first, or see the plan on the dashboard.
+// Nothing to buy when this plan, or a better one, is already on.
 function BuyButton({ plan, className, children }) {
   const { t } = useLang();
   const { user, plan: current } = useAuth();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const canBuy = current === 'free' || current === 'trial' || (plan === 'lifetime' && current !== 'lifetime');
-  if (!CARD_CHECKOUT || !user || !canBuy) {
+  if (user && !canBuy) return <span aria-disabled="true" className={`${className} pointer-events-none opacity-60`}>{t('Your plan is already on')}</span>;
+  if (!CARD_CHECKOUT || !user) {
     return <Link to={user ? `/dashboard?plan=${plan}` : `/signup?plan=${plan}`} className={className}>{children}</Link>;
   }
   return (

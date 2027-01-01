@@ -403,6 +403,7 @@ export const STRINGS = {
   'Never renews': ['Kabhi renew nahi hota', 'No se renueva', 'Não renova', 'Pas de renouvellement'],
   'New features first': ['Naye features sabse pehle', 'Las novedades, antes que nadie', 'Novidades em primeira mão', 'Les nouveautés en premier'],
   'Get Lifetime': ['Lifetime lo', 'Elegir de por vida', 'Comprar vitalício', 'Choisir l’offre à vie'],
+  'Your plan is already on': ['Aapka plan pehle se chalu hai', 'Tu plan ya está activo', 'Seu plano já está ativo', 'Votre forfait est déjà actif'],
   'Opening checkout…': ['Checkout khul raha hai…', 'Abriendo el pago…', 'Abrindo o pagamento…', 'Ouverture du paiement…'],
   'Prices in USD. 14-day refund on your first payment.': ['Daam USD mein. Pehle payment par 14 din mein refund.', 'Precios en dólares (USD). Reembolso de 14 días en tu primer pago.', 'Preços em dólar (USD). Reembolso em até 14 dias no primeiro pagamento.', 'Prix en dollars (USD). Premier paiement remboursable pendant 14 jours.'],
   'Free vs Pro, line by line': ['Free aur Pro mein fark', 'Gratis y Pro, línea por línea', 'Grátis e Pro, linha por linha', 'Gratuit et Pro, ligne par ligne'],

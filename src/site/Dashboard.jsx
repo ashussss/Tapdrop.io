@@ -7,7 +7,7 @@ import { Link, navigate } from '../lib/router.jsx';
 import UploadWidget from './UploadWidget.jsx';
 import ReceivedFiles from './ReceivedFiles.jsx';
 import MyPage from './MyPage.jsx';
-import Upgrade, { PaymentReturn, BillingButton } from './Upgrade.jsx';
+import Upgrade, { AlreadyPaid, PaymentReturn, BillingButton } from './Upgrade.jsx';
 import InviteCard from './Referral.jsx';
 import { NewYearGift } from './NewYear.jsx';
 import { CARD_CHECKOUT, PAID_PLANS } from '../lib/pay.js';
@@ -49,7 +49,7 @@ export default function Dashboard({ query }) {
         </div>
       </div>
 
-      {ready && wanted && (!isPaid || (wanted === 'lifetime' && plan !== 'lifetime')) && <Upgrade wanted={wanted} user={user} />}
+      {ready && wanted && (!isPaid || (wanted === 'lifetime' && plan !== 'lifetime') ? <Upgrade wanted={wanted} user={user} /> : <AlreadyPaid wanted={wanted} plan={plan} />)}
       {ready && user && PAID_PLANS.includes(paid) && <PaymentReturn paid={paid} status={query.get('status')} />}
 
       <div className="mt-6 grid gap-3 sm:grid-cols-4">
