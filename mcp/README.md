@@ -49,3 +49,7 @@ Code: `api/mcp.js` and `api/_mcp-drops.js`, deployed with the site. `npm run che
 without touching real data. `MCP_URL=https://tapdrop.me/mcp npm run check:mcp` tests the live server and makes one small
 link that expires in an hour. `server.json` is the entry for the [official MCP Registry](https://registry.modelcontextprotocol.io); raise its version and
 `VERSION` in `api/mcp.js` together.
+
+Directories find the server through `public/.well-known/`: `ai-catalog.json` and `mcp/server-card.json` (keep the version in step),
+and `mcp-registry-auth`, the public key that proves we own tapdrop.me. To publish a new registry version, make a new key pair,
+replace that file, deploy, then `mcp-publisher login http --domain tapdrop.me` and `mcp-publisher publish mcp/server.json`.

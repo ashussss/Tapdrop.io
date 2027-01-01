@@ -24,7 +24,7 @@ const safely = (fn) => async (args) => {
 };
 
 function build() {
-  const server = new McpServer({ name: 'tapdrop', title: 'TapDrop', version: VERSION, websiteUrl: 'https://tapdrop.me', icons: [{ src: 'https://tapdrop.me/icon-512.png', mimeType: 'image/png', sizes: ['512x512'] }] });
+  const server = new McpServer({ name: 'me.tapdrop/tapdrop', title: 'TapDrop', version: VERSION, websiteUrl: 'https://tapdrop.me', icons: [{ src: 'https://tapdrop.me/icon-512.png', mimeType: 'image/png', sizes: ['512x512'] }] });
 
   server.registerTool('create_link', {
     title: 'Create a file link',
