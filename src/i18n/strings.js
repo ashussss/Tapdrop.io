@@ -4,6 +4,22 @@
 // `npm run check:i18n` finds missing or broken entries.
 export const STRINGS = {
   // ---------- Navigation, footer, cookies ----------
+  'Send': ['Bhejein', 'Enviar', 'Enviar', 'Envoyer'],
+  'For': ['Kiske liye', 'Para', 'Para', 'Pour'],
+  'Features': ['Features', 'Funciones', 'Recursos', 'Fonctions'],
+  'Why Tapdrop': ['Tapdrop kyun', 'Por qué Tapdrop', 'Por que Tapdrop', 'Pourquoi nous'],
+  'Blog': ['Blog', 'Blog', 'Blog', 'Blog'],
+  'PDF': ['PDF', 'PDF', 'PDF', 'PDF'],
+  'Photos & albums': ['Photos aur albums', 'Fotos y álbumes', 'Fotos e álbuns', 'Photos et albums'],
+  'Video': ['Video', 'Vídeo', 'Vídeo', 'Vidéo'],
+  'HTML page': ['HTML page', 'Página HTML', 'Página HTML', 'Page HTML'],
+  'Any file': ['Koi bhi file', 'Cualquier archivo', 'Qualquer arquivo', 'Tout fichier'],
+  'Proposals': ['Proposals', 'Propuestas', 'Propostas', 'Propositions'],
+  'Client proofs': ['Client proofs', 'Pruebas para clientes', 'Provas para clientes', 'Épreuves clients'],
+  'Menus & QR': ['Menu aur QR', 'Menús y QR', 'Cardápios e QR', 'Menus et QR'],
+  'Resumes': ['Resume', 'Currículums', 'Currículos', 'CV'],
+  'Catalogues': ['Catalogue', 'Catálogos', 'Catálogos', 'Catalogues'],
+  'More': ['Aur', 'Más', 'Mais', 'Plus'],
   'Guides': ['Guides', 'Guías', 'Guias', 'Guides'],
   'Pricing': ['Pricing', 'Precios', 'Preços', 'Tarifs'],
   'My links': ['Mere links', 'Mis enlaces', 'Meus links', 'Mes liens'],
