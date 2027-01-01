@@ -227,6 +227,7 @@ export const LEGAL = {
     ['Newsletter', 'If you ask for updates by email, we keep your address with Brevo, the service that sends our emails, and use it only for that. Every newsletter has an unsubscribe link.'],
     ['Website analytics', 'If you allow it in the cookie banner, Google Analytics tells us which public pages are visited, roughly where visitors are and what device they use. It does not see your files or the addresses of your links.'],
     ['Chrome extension', 'The TapDrop extension uploads only the files, pictures or screenshots you add to it, and only when you press Make my link, along with the link settings you choose. It takes a screenshot only when you ask for one. It does not collect your browsing history. The list of your recent links is kept in your own browser and you can clear it.'],
+    ['AI assistants', 'If you connect TapDrop to an AI assistant such as Claude, we get only what the assistant sends to our tools: the file and link settings for a new link, or the link you ask about. We do not see the rest of your conversation. These links are not tied to an account.'],
     ['Viewers', 'People opening a link are counted as an open. We do not ask viewers for accounts or personal details.'],
     ['Storage', 'Files are stored with our cloud infrastructure provider. Deleting a link deletes its files.'],
     ['Your rights', `You can export or delete your data at any time. Write to ${SUPPORT_EMAIL}.`]
@@ -327,7 +328,7 @@ export const STATIC_ROUTES = [
   { path: '/batch-qr', title: 'Batch QR Code Generator: One QR per File, as a ZIP', desc: 'Drop up to 50 files, get a link and QR code for each, and download all the QR codes as one ZIP with a list of links. Free.' },
   { path: '/secret', title: SECRET.title, desc: SECRET.desc, image: SECRET.image },
   { path: '/compare', title: 'Tapdrop vs WeTransfer, Google Drive, Dropbox and More', desc: 'Tapdrop compared with WeTransfer, Google Drive, Dropbox, OneDrive, SwissTransfer, Imgur and others: free limits, link life, and when to pick them instead.' },
-  { path: '/docs/developers', title: 'Tapdrop for Developers and AI Assistants', desc: 'Send files and HTML pages made by scripts or AI assistants as links you can update. API and MCP server in private beta.' },
+  { path: '/docs/developers', title: 'Tapdrop for Developers and AI Assistants', desc: 'Connect Claude, Cursor and other AI assistants to Tapdrop with our free MCP server. Turn files into links and QR codes, no sign-in needed.' },
   { path: '/login', title: 'Log in to Tapdrop', desc: 'Log in to manage your Tapdrop links.', noindex: true },
   { path: '/redeem', title: 'Redeem Your Tapdrop Code', desc: 'Enter the code from your AppSumo purchase to switch on Tapdrop Lifetime.', noindex: true },
   { path: '/signup', title: 'Make a free Tapdrop account', desc: 'Free account: 1 GB, files up to 100 MB, links you can fix after sending.' }

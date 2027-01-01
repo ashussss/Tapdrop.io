@@ -1,0 +1,11 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "me.tapdrop/tapdrop",
+  "title": "TapDrop",
+  "description": "Turn a file or text into a shareable link and QR code, with password, expiry and download limits.",
+  "version": "1.0.0",
+  "websiteUrl": "https://tapdrop.me/docs/developers",
+  "repository": { "url": "https://github.com/ashussss/tapdrop.io", "source": "github", "subfolder": "mcp" },
+  "icons": [{ "src": "https://tapdrop.me/icon-512.png", "mimeType": "image/png", "sizes": ["512x512"] }],
+  "remotes": [{ "type": "streamable-http", "url": "https://tapdrop.me/mcp" }]
+}

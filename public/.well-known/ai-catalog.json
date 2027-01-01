@@ -1,0 +1,10 @@
+{
+  "specVersion": "1.0",
+  "entries": [
+    {
+      "identifier": "urn:air:tapdrop.me:mcp:tapdrop",
+      "type": "application/mcp-server-card+json",
+      "url": "https://tapdrop.me/mcp/server-card"
+    }
+  ]
+}
