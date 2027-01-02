@@ -22,3 +22,12 @@ test('news: takes its slot once', async () => {
   const again = await run({ slot: 1, live: true, now: at('2027-01-03T04:10:00Z'), io, log: () => {}, gift: async () => 0, read: async () => ({ items: [], failed: [] }) });
   assert.notEqual(again.post.id, 'whats-new-jan');
 });
+
+test('news: the Short and TikTok go first, once, and only in their days', async () => {
+  const { newsShort, SHORT } = await import('../data/news.js');
+  const now = at('2027-01-02T16:00:00Z');
+  assert.equal(newsShort([], now), SHORT);
+  assert.equal(newsShort([{ text: SHORT.description }], now), null);
+  assert.equal(newsShort([], at('2027-01-07T00:00:00Z')), null);
+  assert.ok(SHORT.title.length <= 100);
+});

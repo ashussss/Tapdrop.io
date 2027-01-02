@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { QUEUE, fresh } from './youtube.js';
 import { trends } from './trends.js';
 import * as buffer from './buffer.js';
+import { newsShort } from '../data/news.js';
 
 const HANDLE = (process.env.TIKTOK_HANDLE || 'tapdropme').toLowerCase();
 const FIRST = 'v1-wrong-price.mp4', ORDER = [...QUEUE.filter((q) => q.file === FIRST), ...QUEUE.filter((q) => q.file !== FIRST)]; // Ashu wants the intro video first
@@ -23,8 +24,9 @@ export async function daily({ live = false, force = false, now = Date.now(), log
   const past = c ? await io.history(c) : [];
   if (live && !force && past.some((p) => p.at > now - 12 * 36e5)) return { skipped: 'a video went up in the last 12 hours' }; // Vercel can fire a cron twice
   const seen = new Set(past.map((p) => hook(p.text))), left = now > LAST ? [] : ORDER.filter((q) => !seen.has(hook(q.description)));
-  const item = left[0]
-    ? { ...left[0], by: 'ready', mp4: () => readFile(new URL(`../shorts/${left[0].file}`, import.meta.url)) }
+  const ready = newsShort(past, now) || left[0];
+  const item = ready
+    ? { ...ready, by: 'ready', mp4: () => readFile(new URL(`../shorts/${ready.file}`, import.meta.url)) }
     : await fresh(past.map((p) => ({ text: p.text, title: p.text.split('\n')[0] })), now, log, read, film);
   if (!item) return { skipped: 'nothing new to post today' };
   const text = caption(item.description), result = { by: item.by, file: item.file, text, readyLeft: left.length };

@@ -28,3 +28,9 @@ export const NEWS = [
 
 const IST = 5.5 * 36e5;
 export const news = (slot, now, list = NEWS) => list.find((n) => n.at.includes(`${new Date(now + IST).toISOString().slice(0, 10)} ${slot}`)) || null;
+
+// The same news as a Short and a TikTok. It goes ahead of the ready queue, once, and not after `until`.
+export const SHORT = { file: 'news-whats-new.mp4', from: '2027-01-02T00:00:00Z', until: '2027-01-06T00:00:00Z', categoryId: '28', title: 'New in TapDrop: your AI can make the link, and 5 languages',
+  description: 'New in TapDrop: AI apps with MCP can make your link, and it now speaks Hinglish, Spanish, Portuguese and French.\n\nPlus My page, batch QR codes and a Chrome extension. Free to start at tapdrop.me\n\n#Shorts #productivity #AI', tags: ['tapdrop', 'mcp', 'ai tools', 'file sharing', 'qr code'] };
+const first = (s) => String(s).split('\n')[0].toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+export const newsShort = (past, now) => (now >= Date.parse(SHORT.from) && now < Date.parse(SHORT.until) && !past.some((p) => first(p.text) === first(SHORT.description)) ? SHORT : null);
