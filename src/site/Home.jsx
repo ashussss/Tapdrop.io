@@ -3,7 +3,6 @@ import { ArrowRight, Sparkles, ShieldCheck, Check, Lock, Presentation, Briefcase
 import UploadWidget from './UploadWidget.jsx';
 import { Section, Faq, PricingCards, FinalCta, Qr } from './ui.jsx';
 import Testimonials from './Testimonials.jsx';
-import { NewYearBar } from './NewYear.jsx';
 import { Link } from '../lib/router.jsx';
 import { track } from '../lib/analytics.js';
 import { useLang } from '../i18n/index.jsx';
@@ -19,7 +18,6 @@ export default function Home() {
   const en = lang === 'en';
   return (
     <>
-      <NewYearBar />
       <Hero />
       <FormatStrip />
       <WhatIsIt />
