@@ -326,7 +326,8 @@ export const FEATURES = [
     cta: { label: 'Go to my links', to: '/dashboard' },
     faq: [
       ['Does the QR code change?', 'No. The QR points to the link, and the link does not change.'],
-      ['Can I add more files instead of replacing?', 'Yes. You can add files to the same link from the dashboard.']
+      ['Can I add more files instead of replacing?', 'Yes. You can add files to the same link from the dashboard.'],
+      ['How do I replace a file in Dropbox and keep the same link?', 'Open dropbox.com in a browser, go to the folder, and upload the new version with exactly the same file name, choosing Replace if asked. The shared link then shows the new file. Deleting the old file first, or uploading under a new name, gives you a different link. Open your link once afterwards to check it.']
     ]
   },
   {

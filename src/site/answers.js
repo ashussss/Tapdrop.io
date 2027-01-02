@@ -13,6 +13,7 @@ export const ANSWERS = {
     title: 'PDF to Link: Free, and You Can Edit It After Sending',
     q: 'How do I turn a PDF into a link?',
     faq: [
+      { q: 'How do I create a link to a PDF?', a: 'Upload the PDF in the box on this page and copy the link it gives you. You can paste that link into an email, a chat, a web page or behind any text in a document.' },
       { q: 'Does the PDF open in the browser or download?', a: 'It opens in the browser on phones and computers, and there is a button to download the original PDF.' },
       { q: 'How long does the PDF link work?', a: 'Until you delete it. You can also set it to stop after 1 hour, 1 day, 7 days or 30 days, or after a number of opens.' }
     ],
@@ -22,6 +23,7 @@ export const ANSWERS = {
     title: 'Image to Link: Share Photos in Full Quality, Free',
     q: 'How do I turn photos into a link?',
     faq: [
+      { q: 'How do I get a URL for a picture?', a: 'Upload the picture in the box on this page and copy the link. Anyone you send it to can open the picture in their browser.' },
       { q: 'Can I put several photos in one link?', a: 'Yes. Drop them in together and they become one gallery with one link and one QR code.' },
       { q: 'Why do my photos look blurry when I send them in a chat app?', a: 'Chat apps usually shrink photos to save data. A link avoids that, because the other person opens the original file instead of a compressed copy.' }
     ],
@@ -61,7 +63,7 @@ export const ANSWERS = {
       { t: 'Upload the ZIP', d: 'Drop it in the box on this page. Up to 25 MB without an account, 100 MB a file with a free one.' },
       { t: 'Send the link', d: 'The other person downloads the whole folder with one tap.' }
     ],
-    faq: [{ q: 'Can I put a password on the ZIP itself?', a: 'Yes. Make it with Tapdrop Secure ZIP first. It locks the files with AES-256 in your browser, and then you can share the result as a link.' }],
+    faq: [{ q: 'How do you create a ZIP file?', a: 'On Windows, right-click the files and choose Send to, then Compressed (zipped) folder, or Compress to ZIP file on Windows 11. On a Mac, right-click and choose Compress. On iPhone, open the Files app, press and hold the folder and tap Compress.' }, { q: 'Can I put a password on the ZIP itself?', a: 'Yes. Make it with Tapdrop Secure ZIP first. It locks the files with AES-256 in your browser, and then you can share the result as a link.' }],
     links: ['/secure-zip', '/large-file-transfer', '/features/download-limit', '/features/secure-zip']
   },
   '/secure-zip': {

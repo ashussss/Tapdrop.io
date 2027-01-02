@@ -18,7 +18,7 @@ It's one of the most annoying messages on the internet, mostly because it shows 
 
 WeTransfer has always been temporary by design. It was never meant to be storage, just a delivery truck.
 
-What changed is how short the window became. Over the last couple of years WeTransfer tightened its free plan. Free accounts now get a small allowance (WeTransfer's own help page lists up to 10 transfers or 3 GB in any rolling 30 days), and free transfers only stay up for a few days. Paid plans let the sender pick a longer expiry.
+What changed is how short the window became. Over the last couple of years WeTransfer tightened its free plan. Free accounts now get a small allowance (WeTransfer's own help page lists up to 10 transfers or 3 GB in any rolling 30 days), and free transfers stay up for up to 3 days ([WeTransfer's help page](https://wetransfer.com/help-center/how-to/transfer-availability), checked January 2027). The Ultimate plan lets the sender choose a longer time.
 
 So if someone on the free plan sent you a file on a Friday and you opened the email after a long weekend, there's a decent chance it's already gone. That isn't a bug. It's the plan.
 
@@ -60,7 +60,7 @@ There's also no download page full of ads. The person opens the link and sees th
 
 | | WeTransfer Free | Tapdrop Free |
 |---|---|---|
-| How long the link lives | A few days | Until you delete it, or the expiry you set |
+| How long the link lives | Up to 3 days | Until you delete it, or the expiry you set |
 | Monthly allowance | 10 transfers or 3 GB per 30 days | 1 GB storage, as many links as fit |
 | Recipient preview | Download page | Opens in the browser |
 | Password | Paid plans | Included free |
@@ -80,7 +80,7 @@ And if you're on the receiving end, download important files the day you get the
 Not from the link. Once a free transfer expires, the files are deleted. Ask the sender to send it again.
 
 **How long do WeTransfer links last?**
-Free transfers last a few days. Paid plans allow longer, custom expiry. Check WeTransfer's help center for the current numbers, since they change.
+Up to 3 days on the Free and Starter plans, counted from when the transfer is sent. On Ultimate, the sender can keep a transfer active for as long as they like. These are WeTransfer's own figures as of January 2027.
 
 **What's a good alternative that doesn't expire?**
 Any service where the sender controls expiry. With [Tapdrop](/share-files-online) the link stays up until you remove it or until the date or open-count you set. See our full [WeTransfer alternative](/wetransfer-alternative) comparison.
