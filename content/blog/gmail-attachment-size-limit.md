@@ -26,6 +26,13 @@ That sounds helpful, and sometimes it is. But it causes three common problems:
 
 Also worth knowing: the 25 MB counts the **encoded** size, which is a bit larger than the file on your computer. A 22 MB file can still trip the limit.
 
+## How to send a video over 25 MB on Gmail
+
+You have two good choices:
+
+- **Use the Drive link Gmail offers.** Attach the video as usual, wait for it to upload to Drive, then set sharing to "Anyone with the link" so the other person doesn't hit an access request.
+- **Send your own link.** Upload the video to a file link service and paste the link into the email. With [Tapdrop](/video-to-link), videos up to 100 MB play in the browser without being compressed.
+
 ## Receiving is different from sending
 
 Gmail can *receive* emails up to 50 MB. But the person sending to you is limited by *their* email provider, and many of those cap at 20 to 25 MB. In practice, plan for 20 MB as the safe size for any attachment you expect to arrive.
@@ -76,6 +83,9 @@ See all the app limits side by side in our [WhatsApp file size](/blog/whatsapp-f
 
 **What is the Gmail attachment size limit?**
 25 MB per email for attachments you send. Anything bigger is turned into a Google Drive link.
+
+**How do I send a video over 25 MB on Gmail?**
+Gmail can upload it to Google Drive and insert a link; set sharing to "Anyone with the link". You can also upload the video to a file link service and paste that link into the email.
 
 **How do I send a 100 MB file through Gmail?**
 Upload it to a file sharing service and paste the link into your email.

@@ -39,6 +39,8 @@ export const SENDING = [
       { t: 'Upload and send the link', d: 'Sign in free for files over 25 MB.' }
     ],
     faq: [
+      { q: 'How do I send a long video from my iPhone?', a: 'If it is 100 MB or less, upload it from Photo Library here and send the link. That is roughly a minute or two of 1080p video. For longer clips, open the video in Photos, tap Share and choose Copy iCloud Link, or use AirDrop if the other person is next to you.' },
+      { q: 'How do I send a video through email?', a: 'Most mailboxes stop attachments at 20 to 25 MB, so send a link instead. Upload the video, copy the link and paste it into your email.' },
       { q: 'Why does my video look blurry after I send it in a chat?', a: 'Chat apps recompress videos to save data. Sending it as a document or as a link skips that step.' },
       { q: 'Does making it smaller ruin the quality?', a: 'Not if you lower the bitrate a little and keep 1080p. On a phone screen most people cannot tell 5 Mbps from 20 Mbps.' }
     ],
