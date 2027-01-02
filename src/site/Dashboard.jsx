@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Copy, Check, Trash2, Eye, Lock, Clock, ExternalLink, RefreshCw, Plus, QrCode, LogOut, Flame, Download, IndianRupee, ChevronDown } from 'lucide-react';
+import { Copy, Check, X, Trash2, Eye, Lock, Clock, ExternalLink, RefreshCw, Plus, QrCode, LogOut, Flame, Download, IndianRupee, ChevronDown } from 'lucide-react';
 import { useAuth } from '../lib/auth.jsx';
-import { listMyDrops, deleteDrop, replaceFiles, linkFor, updateDrop, dropPayments, setDropPrice } from '../lib/store.js';
+import { listMyDrops, deleteDrop, replaceFiles, linkFor, updateDrop, dropPayments, setDropPrice, dropGuest, quotaFor } from '../lib/store.js';
 import { fmtInr, fmtPrice, cleanPrice, validUpi, split, orderCode, savedSeller, saveSeller, FEE_PCT, MAX_PRICE_INR } from '../lib/paid.js';
 import { Link, navigate } from '../lib/router.jsx';
 import UploadWidget from './UploadWidget.jsx';
@@ -22,12 +22,12 @@ const ago = (t) => {
 };
 
 export default function Dashboard({ query }) {
-  const { user, ready, logout, plan, isPaid } = useAuth();
+  const { user, ready, logout, plan, isPaid, isPro } = useAuth();
   const [drops, setDrops] = useState(null);
   const [showNew, setShowNew] = useState(false);
   const wanted = query.get('plan');
   const paid = query.get('paid'); // back from checkout
-  const load = () => listMyDrops(user, setDrops).then(setDrops);
+  const load = () => listMyDrops(user, (early) => setDrops((now) => now ?? (early.length ? early : null))).then(setDrops);
   useEffect(() => { if (ready) load(); }, [ready, user]);
 
   const totalViews = (drops || []).reduce((a, d) => a + (d.views || 0), 0);
@@ -38,7 +38,7 @@ export default function Dashboard({ query }) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-4xl font-extrabold text-white">My links</h1>
-          <p className="text-zinc-400 text-sm mt-1">{user ? `Signed in as ${user.email}` : 'Links made in this browser. Sign in to see them on any device.'}</p>
+          <p className="text-zinc-400 text-sm mt-1">{user ? `Signed in as ${user.email}` : 'Links made in this browser. Log in before you make a link, and you can change it later from any device.'}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {CARD_CHECKOUT && user && isPaid && <BillingButton />}
@@ -70,7 +70,7 @@ export default function Dashboard({ query }) {
             <button onClick={() => setShowNew(true)} className="btn-lime mt-4">Share your first file</button>
           </div>
         )}
-        {drops?.map((d) => <Row key={d.slug} d={d} userName={user?.name} onChange={load} />)}
+        {drops?.map((d) => <Row key={d.slug} d={d} userName={user?.name} quota={quotaFor(isPro)} onChange={load} />)}
       </div>
 
       <ReceivedFiles />
@@ -78,7 +78,7 @@ export default function Dashboard({ query }) {
   );
 }
 
-function Row({ d, userName, onChange }) {
+function Row({ d, userName, quota, onChange }) {
   const url = linkFor(d.slug);
   const [copied, setCopied] = useState(false);
   const [qr, setQr] = useState(false);
@@ -89,6 +89,11 @@ function Row({ d, userName, onChange }) {
   const expired = (d.expiresAt && Date.now() > d.expiresAt) || (d.maxViews && d.views >= d.maxViews) || burned;
   const size = d.files.reduce((a, f) => a + f.size, 0);
 
+  const pick = (append) => (e) => {
+    const files = [...e.target.files];
+    e.target.value = ''; // so the same file can be picked again after an edit
+    if (files.length) act(() => replaceFiles(d, files, append, quota));
+  };
   const act = async (fn) => { setBusy(true); try { await fn(); await onChange(); } catch (e) { alert(e.message); } setBusy(false); };
 
   return (
@@ -107,6 +112,7 @@ function Row({ d, userName, onChange }) {
             {d.maxDownloads === 1 && <span className="inline-flex items-center gap-1 text-orange-300"><Flame size={11} />{burned ? 'Burned (downloaded once)' : 'Burn link, not downloaded yet'}</span>}
             {d.maxDownloads > 1 && <span className="inline-flex items-center gap-1"><Download size={11} />{d.downloadCount || 0}/{d.maxDownloads} downloads{burned ? ' · used up' : ''}</span>}
             {d.storage === 'local' && <span className="text-amber-300">This browser only</span>}
+            {d.guest && <span>Made without an account, so it cannot be changed</span>}
             {d.isPaid && <span className="inline-flex items-center gap-1 text-lime"><IndianRupee size={11} />Selling for {fmtPrice(d)}</span>}
           </div>
         </div>
@@ -118,9 +124,12 @@ function Row({ d, userName, onChange }) {
           <IconBtn title="Copy link" onClick={async () => { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1200); }}>{copied ? <Check size={16} /> : <Copy size={16} />}</IconBtn>
           <IconBtn title="QR code" onClick={() => setQr(!qr)}><QrCode size={16} /></IconBtn>
           <IconBtn title="Open" onClick={() => window.open(url, '_blank')}><ExternalLink size={16} /></IconBtn>
+          {d.guest ? (
+            <IconBtn title="Take off this list (the link keeps working)" onClick={() => act(async () => dropGuest(d.slug))}><X size={16} /></IconBtn>
+          ) : <>
           <IconBtn title="Replace file (same link)" onClick={() => fileRef.current.click()}><RefreshCw size={16} className={busy ? 'animate-spin' : ''} /></IconBtn>
           <IconBtn title="Add files" onClick={() => appendRef.current.click()}><Plus size={16} /></IconBtn>
-          {d.storage !== 'local' && !d.guest && <IconBtn title={d.isPaid ? 'Change price' : 'Sell on UPI'} onClick={() => {
+          {d.storage !== 'local' && <IconBtn title={d.isPaid ? 'Change price' : 'Sell on UPI'} onClick={() => {
             const v = prompt(d.isPaid
               ? `Price in rupees (now ${fmtPrice(d)}). TapDrop's fee is ${FEE_PCT}%. Leave empty to stop selling:`
               : `Sell this link. Price in rupees (for example 99). TapDrop's fee is ${FEE_PCT}%:`, d.isPaid ? String(d.priceInr) : '');
@@ -142,8 +151,9 @@ function Row({ d, userName, onChange }) {
             act(() => updateDrop(d, { password: pw }));
           }}><Lock size={16} /></IconBtn>
           <IconBtn title="Delete" danger onClick={() => confirm(`Delete /d/${d.slug}? Anyone with the link will lose access.`) && act(() => deleteDrop(d))}><Trash2 size={16} /></IconBtn>
-          <input ref={fileRef} type="file" className="sr-only" onChange={(e) => e.target.files.length && act(() => replaceFiles(d, [...e.target.files]))} />
-          <input ref={appendRef} type="file" multiple className="sr-only" onChange={(e) => e.target.files.length && act(() => replaceFiles(d, [...e.target.files], true))} />
+          <input ref={fileRef} type="file" className="sr-only" onChange={pick(false)} />
+          <input ref={appendRef} type="file" multiple className="sr-only" onChange={pick(true)} />
+          </>}
         </div>
       </div>
       {qr && <div className="mt-4 flex justify-center"><Qr value={url} size={160} download={d.slug} /></div>}

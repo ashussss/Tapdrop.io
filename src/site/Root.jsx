@@ -20,6 +20,11 @@ import { waitsFor, loadPack, fullPage } from './lang/packs.js';
 import { trackPage } from '../lib/analytics.js';
 import { LangProvider, prefixOf, rememberLang } from '../i18n/index.jsx';
 
+// The last part of an address. Link names are always small letters, and a broken % code must not crash the page.
+function part(s) {
+  try { return decodeURIComponent(s).toLowerCase(); } catch { return s.toLowerCase(); }
+}
+
 // App screens are not prerendered, so public pages don't have to download them.
 const Studio = lazy(() => import('../legacy/Studio.jsx'));
 const Dashboard = lazy(() => import('./Dashboard.jsx'));
@@ -51,8 +56,8 @@ export function Routes({ pathname, query }) {
   const feature = featureFor(pathname);
   if (feature) return <FeaturePage key={pathname} feature={feature} />;
   if (LEGAL[pathname]) return <Legal path={pathname} />;
-  if (pathname.startsWith('/secret/')) return <SecretRead key={pathname} id={decodeURIComponent(pathname.slice(8))} />;
-  if (pathname.startsWith('/ref/')) return <InvitePage code={decodeURIComponent(pathname.slice(5))} />;
+  if (pathname.startsWith('/secret/')) return <SecretRead key={pathname} id={part(pathname.slice(8))} />;
+  if (pathname.startsWith('/ref/')) return <InvitePage code={part(pathname.slice(5))} />;
   if (pathname === '/blog') return <BlogIndex />;
   const post = pathname.startsWith('/blog/') && postFor(pathname);
   if (post) return <BlogPost key={pathname} post={post} />;
@@ -127,12 +132,12 @@ export default function Root() {
   if (pathname.startsWith('/request/')) {
     return (
       <AuthProvider>
-        <Suspense fallback={null}><RequestPage id={decodeURIComponent(pathname.slice(9))} /></Suspense>
+        <Suspense fallback={null}><RequestPage id={part(pathname.slice(9))} /></Suspense>
       </AuthProvider>
     );
   }
   if (pathname.startsWith('/u/')) {
-    const handle = decodeURIComponent(pathname.slice(3));
+    const handle = part(pathname.slice(3));
     return (
       <AuthProvider>
         <Suspense fallback={null}><PublicPage key={handle} handle={handle} /></Suspense>
@@ -143,7 +148,7 @@ export default function Root() {
     return (
       <LangProvider path={pathname}>
         <AuthProvider>
-          <Suspense fallback={null}><Viewer slug={decodeURIComponent(pathname.slice(3))} /></Suspense>
+          <Suspense fallback={null}><Viewer slug={part(pathname.slice(3))} /></Suspense>
         </AuthProvider>
       </LangProvider>
     );

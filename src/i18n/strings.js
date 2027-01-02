@@ -289,6 +289,11 @@ export const STRINGS = {
   'Buyer contact (optional)': ['Buyer ke liye contact (optional)', 'Contacto para compradores (opcional)', 'Contato para compradores (opcional)', 'Contact pour l’acheteur (facultatif)'],
   'Email or WhatsApp': ['Email ya WhatsApp', 'Correo o WhatsApp', 'E-mail ou WhatsApp', 'E-mail ou WhatsApp'],
   // Upload messages
+  '"{name}" is empty, so it was left out.': ['"{name}" khaali hai, isliye chhod di.', '"{name}" está vacío y no se ha añadido.', '"{name}" está vazio e ficou de fora.', '« {name} » est vide et n’a pas été ajouté.'],
+  'An album holds photos and videos. Other files were left out.': ['Album mein sirf photos aur videos aate hain. Baaki files chhod di.', 'Un álbum solo lleva fotos y vídeos. Los demás archivos no se han añadido.', 'Um álbum só leva fotos e vídeos. Os outros arquivos ficaram de fora.', 'Un album contient des photos et des vidéos. Les autres fichiers n’ont pas été ajoutés.'],
+  'One link can hold {n} files.': ['Ek link mein {n} files aa sakti hain.', 'Un enlace admite {n} archivos.', 'Um link aceita {n} arquivos.', 'Un lien peut contenir {n} fichiers.'],
+  'Max opens must be a whole number, like 5.': ['Kitni baar khule: poora number likho, jaise 5.', 'El máximo de aperturas debe ser un número entero, como 5.', 'O máximo de aberturas deve ser um número inteiro, como 5.', 'Le nombre d’ouvertures doit être un nombre entier, comme 5.'],
+  'Type your email address first.': ['Pehle apna email likho.', 'Escribe primero tu correo.', 'Digite seu e-mail primeiro.', 'Saisissez d’abord votre adresse e-mail.'],
   'Add a file first.': ['Pehle file daalo.', 'Añade un archivo primero.', 'Adicione um arquivo primeiro.', 'Ajoutez d’abord un fichier.'],
   'Each file can be at most {max} for now.': ['Abhi har file zyada se zyada {max} ki ho sakti hai.', 'Por ahora, cada archivo puede pesar {max} como máximo.', 'Por enquanto, cada arquivo pode ter no máximo {max}.', 'Pour l’instant, chaque fichier peut faire {max} au maximum.'],
   'Your {plan} plan holds {quota} in total. This upload is {size}.': ['Aapke {plan} plan mein kul {quota} jagah hai. Yeh upload {size} ka hai.', 'Tu plan {plan} tiene {quota} en total. Esta subida pesa {size}.', 'Seu plano {plan} tem {quota} no total. Este envio tem {size}.', 'Votre offre {plan} contient {quota} au total. Cet envoi fait {size}.'],

@@ -17,13 +17,18 @@ export default function RequestPage({ id }) {
   const [err, setErr] = useState('');
   const [sent, setSent] = useState(null);
   const inputRef = useRef();
+  const arrived = useRef(0); // files that got there, also from a try that failed halfway
 
   useEffect(() => {
     document.querySelector('meta[name=robots]')?.setAttribute('content', 'noindex, nofollow');
     getRequest(id).then((r) => { setState(r); if (r.req?.title) document.title = `${r.req.title} · Tapdrop`; });
   }, [id]);
 
-  const add = (list) => { setErr(''); setFiles((prev) => [...prev, ...list]); };
+  const add = (list) => {
+    const empty = list.find((f) => !f.size);
+    setErr(empty ? `"${empty.name}" is empty, so it was left out.` : '');
+    setFiles((prev) => [...prev, ...list.filter((f) => f.size)]);
+  };
   const tooBig = files.find((f) => f.size > REQUEST_FILE_LIMIT);
 
   async function send() {
@@ -33,8 +38,12 @@ export default function RequestPage({ id }) {
     if (tooBig) return setErr(`"${tooBig.name}" is too big. Each file can be up to ${fmtBytes(REQUEST_FILE_LIMIT)}.`);
     setBusy(true); setProgress(0);
     try {
-      await sendToRequest(id, files, { from, note }, setProgress);
-      setSent(files.length);
+      await sendToRequest(id, files, { from, note }, setProgress, (f) => {
+        arrived.current += 1;
+        setFiles((prev) => prev.filter((x) => x !== f)); // so trying again does not send it twice
+      });
+      setSent(arrived.current);
+      arrived.current = 0;
       setFiles([]); setNote('');
     } catch (e) {
       setErr(e.message || 'Something went wrong. Try again.');

@@ -9,6 +9,7 @@ export const FREE_QUOTA = 1 * GB;   // total storage per Free account
 export const PRO_QUOTA = 10 * GB;   // total storage per Pro account
 export const FILE_LIMIT = 100 * MB; // per-file cap (Cloudflare Workers free plan body limit)
 export const GUEST_LIMIT = 25 * MB; // per link without an account
+export const MAX_FILES = 200;      // per link (firestore.rules)
 export const quotaFor = (isPro) => (isPro ? PRO_QUOTA : FREE_QUOTA);
 // kept for older imports
 export const FREE_LIMIT = FREE_QUOTA;
@@ -82,7 +83,8 @@ export const linkFor = (slug) => `${isBrowser ? window.location.origin : SITE}/d
 // Links a guest (not signed in) made in this browser, so "My links" can show them.
 const guestSlugs = () => { try { return JSON.parse(localStorage.getItem('td_guest') || '[]'); } catch { return []; } };
 const addGuest = (slug) => localStorage.setItem('td_guest', JSON.stringify([slug, ...guestSlugs().filter((s) => s !== slug)].slice(0, 200)));
-const dropGuest = (slug) => localStorage.setItem('td_guest', JSON.stringify(guestSlugs().filter((s) => s !== slug)));
+/** Takes a guest link off the list in this browser. The link itself keeps working. */
+export const dropGuest = (slug) => localStorage.setItem('td_guest', JSON.stringify(guestSlugs().filter((s) => s !== slug)));
 
 export async function slugTaken(slug) {
   if (await local.get(slug).catch(() => null)) return true;
@@ -147,7 +149,11 @@ export async function updateDrop(drop, patch) {
   return cloud.update(drop, patch);
 }
 
-export async function replaceFiles(drop, files, append = false) {
+export async function replaceFiles(drop, files, append = false, quota = FREE_QUOTA) {
+  const empty = files.find((f) => !f.size);
+  if (empty) throw new Error(`"${empty.name}" is empty. Pick a file with something in it.`);
+  if (files.some((f) => f.size > FILE_LIMIT)) throw new Error('Each file can be at most 100 MB.');
+  if (files.length + (append ? drop.files.length : 0) > MAX_FILES) throw new Error(`One link can hold ${MAX_FILES} files.`);
   if (drop.storage === 'local') {
     const l = await local.get(drop.slug);
     const added = [];
@@ -159,6 +165,9 @@ export async function replaceFiles(drop, files, append = false) {
     const nf = append ? [...l.files, ...added] : added;
     return local.put({ ...l, files: nf, kind: nf.length > 1 ? 'album' : 'file', version: (l.version || 1) + 1, updatedAt: Date.now() });
   }
+  const sum = (list) => list.reduce((a, f) => a + (f.size || 0), 0);
+  const after = (await storageUsed()) + sum(files) - (append ? 0 : sum(drop.files));
+  if (after > quota) throw new Error('Not enough space left for this file. Delete old links first, or upgrade.');
   return cloud.replace(drop, files, append);
 }
 

@@ -438,7 +438,7 @@ export function AuthPage({ mode, query }) {
           <input className="inp-box" type="password" required placeholder={t('Password')} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} />
           <button className="btn-lime w-full py-3">{mode === 'signup' ? t('Create account') : t('Log in')}</button>
         </form>
-        {mode === 'login' && <button onClick={async () => { try { await reset(email); setNote(t('Reset email sent.')); } catch (e) { setErr(t(authError(e))); } }} className="mt-3 w-full text-xs text-zinc-400 hover:text-white">{t('Forgot password?')}</button>}
+        {mode === 'login' && <button onClick={async () => { setErr(''); setNote(''); try { await reset(email); setNote(t('Reset email sent.')); } catch (e) { setErr(t(authError(e))); } }} className="mt-3 w-full text-xs text-zinc-400 hover:text-white">{t('Forgot password?')}</button>}
         {err && <p className="mt-3 text-sm text-red-400">{err}</p>}
         {note && <p className="mt-3 text-sm text-lime">{note}</p>}
       </div>
