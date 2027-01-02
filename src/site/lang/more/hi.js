@@ -114,6 +114,18 @@ export default {
       cta: 'File becho',
       faq: [['Tapdrop kitna leta hai?', 'Har sale ka 8%. ₹100 ki file par aapke paas ₹92 bachte hain. Poora payment pehle aapki UPI ID par aata hai, fee ka hisaab alag se hota hai.'], ['Website ya GST number chahiye?', 'Website nahi chahiye, aur Tapdrop GST number nahi maangta. Tax ke rules aapki sale par depend karte hain, woh khud check karo.'], ['India ke bahar wale khareed sakte hain?', 'UPI link se nahi. Card aur foreign buyers ke liye Gumroad ya Payhip jaisa store use karo.'], ['Pata kaise chale ki sach mein pay kiya?', 'File tab khulti hai jab buyer "Maine pay kar diya" dabata hai, yaani bharose par. Har order ka code UPI note mein hota hai, use dashboard ki sales list se milao.']]
     },
+    'ai-suggestions': {
+      nav: 'AI suggestions', h1: 'AI se title, note aur link ka naam', q: 'Kya AI meri file aur link ka naam rakh sakta hai?',
+      title: 'AI se File ka Naam, Title aur Link Name Ek Tap Mein',
+      hero: 'File ka naam scan_0023.pdf hai? AI use dekh kar aisa naam suggest karta hai jo sab samjhein.',
+      what: 'Haan. Tapdrop par file daalo aur AI wala button dabao. AI file ka chhota hissa padh kar saaf title, ek line ka note aur chhota link name bhar deta hai. Link banane se pehle aap teeno badal sakte ho.',
+      audience: ['Freelancers', 'Students', 'Teachers', 'Chhoti dukaanein', 'Jinki files ke naam ulte-seedhe hain'],
+      cases: [['Freelancer', 'client ko "final_v7_new.pdf" bhejta hai, aur link sahi title aur ek line ke saath khulta hai.'], ['Teacher', 'scan ki hui worksheet bhejti hai, aur class ko kholne se pehle pata hota hai ki andar kya hai.'], ['Dukaandaar', 'product ki photo daalta hai aur aisa link name milta hai jo phone par bolna aasaan hai.']],
+      steps: [['File daalo', 'PDF, photo aur text file par sabse achha chalta hai, kyunki AI andar dekh sakta hai.'], ['AI button dabao', 'Kuch second mein title, note aur link name bhar jaate hain.'], ['Dekho aur bhejo', 'Jo badalna ho badlo, phir link banao.']],
+      why: ['Drive ki file apne file name se khulti hai, isliye naam pehle khud badalna padta hai.', 'Title aur message khud likhna padta hai.', 'Ek tap mein title, note aur link name, aur aakhri faisla aapka.'],
+      cta: 'Ek file ke saath try karo',
+      faq: [['Kya meri file AI ko jaati hai?', 'Sirf tab jab aap button dabao. Tab file ke naam aur pehli file ka chhota hissa Claude ko jaata hai, jo Anthropic ka AI hai.'], ['Paise lagte hain?', 'Nahi. Free account chahiye, aur ek ghante mein kitni baar use kar sakte ho uski limit hai.'], ['Kaunsi files padh sakta hai?', 'Text wali PDF, photo, aur TXT, CSV, HTML jaisi files. Video ya Word file mein sirf file ke naam se andaaza lagata hai.']]
+    },
     'replace-file': {
       nav: 'File badlo, link wahi', h1: 'File badlo, link wahi rahega', q: 'Kya link badle bina file badal sakte hain?',
       title: 'Link Badle Bina File Kaise Badle (QR Bhi Wahi)',

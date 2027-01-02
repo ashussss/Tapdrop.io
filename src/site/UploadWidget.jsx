@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { UploadCloud, Mic, Images, X, Lock, Clock, Eye, Link2, Copy, Check, ExternalLink, Square, Share2, Loader2, FileIcon, CalendarClock, Flame, Hash, Download, Infinity as InfinityIcon, IndianRupee, User, MessageCircle } from 'lucide-react';
+import { UploadCloud, Mic, Images, X, Lock, Clock, Eye, Link2, Copy, Check, ExternalLink, Square, Share2, Loader2, FileIcon, CalendarClock, Flame, Hash, Download, Infinity as InfinityIcon, IndianRupee, User, MessageCircle, Sparkles, Type, StickyNote } from 'lucide-react';
 import { useAuth, authError } from '../lib/auth.jsx';
 import { createDrop, cleanSlug, slugTaken, linkFor, FILE_LIMIT, GUEST_LIMIT, quotaFor, storageUsed, isCloud } from '../lib/store.js';
 import { Link } from '../lib/router.jsx';
 import { Qr } from './ui.jsx';
 import { useLang } from '../i18n/index.jsx';
 import { auth } from '../lib/firebase.js';
+import { suggest, useAiOn } from '../lib/suggest.js';
 import { PRICE_PRESETS, MAX_PRICE_INR, FEE_PCT, split, fmtInr, fmtPrice, validUpi, cleanPrice, contactLink, savedSeller, saveSeller } from '../lib/paid.js';
 
 const EXPIRY = [
@@ -27,6 +28,12 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
   const [files, setFiles] = useState(() => initialFiles || []);
   const [drag, setDrag] = useState(false);
   const [name, setName] = useState('');
+  const [title, setTitle] = useState('');
+  const [note, setNote] = useState('');
+  const [thinking, setThinking] = useState(false);
+  const aiOn = useAiOn(files.length > 0 && tab !== 'voice');
+  const filesNow = useRef(files);
+  filesNow.current = files;
   const [password, setPassword] = useState('');
   const [expiry, setExpiry] = useState('never');
   const [maxViews, setMaxViews] = useState('');
@@ -68,6 +75,29 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
   const quota = quotaFor(isPro);
   const overFree = total > quota;
   const overPro = files.some((f) => f.size > FILE_LIMIT);
+
+  // Fills in title, note and link name. The person can change them before making the link.
+  async function askAi() {
+    if (thinking) return;
+    setErr('');
+    if (!user && !auth?.currentUser) return setAskAuth('ai');
+    setAskAuth(false);
+    setThinking(true);
+    try {
+      const s = await suggest(files);
+      // If a picked name is taken, a number at the end usually is not.
+      let slug = cleanSlug(s.slug);
+      if (slug.length < 3) slug = '';
+      for (let i = 2; slug && i < 6 && (await slugTaken(slug)); i++) slug = `${cleanSlug(s.slug)}-${i}`;
+      if (filesNow.current !== files) return; // other files by now
+      setTitle(s.title); setNote(s.note);
+      if (slug) setName(slug);
+    } catch (e) {
+      setErr(e.code === 'limit' ? t('That is a lot of suggestions. Try again in an hour.') : t('No suggestion this time. You can type your own.'));
+    } finally {
+      setThinking(false);
+    }
+  }
 
   async function publish(skipAuth = false) {
     if (busy) return;
@@ -113,7 +143,8 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
       const drop = await createDrop(files, {
         slug: slug || undefined,
         kind: tab === 'voice' ? 'voice' : files.length > 1 ? 'album' : 'file',
-        title: tab === 'voice' ? t('Voice note') : undefined,
+        title: title.trim() || (tab === 'voice' ? t('Voice note') : undefined),
+        note: note.trim() || null,
         password: paid ? null : password || null,
         paid,
         expiresAt,
@@ -130,7 +161,7 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
   }
 
   function reset() {
-    setFiles([]); setName(''); setPassword(''); setExpiry('never'); setMaxViews(''); setDlMode('none'); setDlCount('5'); setUnlock(''); setSell(false); setResult(null); setProgress(0); setErr('');
+    setFiles([]); setName(''); setTitle(''); setNote(''); setPassword(''); setExpiry('never'); setMaxViews(''); setDlMode('none'); setDlCount('5'); setUnlock(''); setSell(false); setResult(null); setProgress(0); setErr('');
   }
 
   if (result) return <ResultCard drop={result} onAgain={reset} />;
@@ -139,7 +170,7 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
     <div id="upload" className="relative w-full rounded-[28px] border border-line bg-surface/90 p-3 shadow-[0_30px_80px_-30px_rgba(0,0,0,.8)] scroll-mt-24">
       <div className="flex gap-1 rounded-2xl bg-ink p-1 text-sm" role="tablist">
         {[['upload', 'Upload', UploadCloud], ['voice', 'Voice note', Mic], ['album', 'Album', Images]].map(([id, l, I]) => (
-          <button key={id} role="tab" aria-selected={tab === id} onClick={() => { setTab(id); setFiles([]); }} className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl py-2.5 font-medium transition ${tab === id ? 'bg-white text-ink' : 'text-zinc-400 hover:text-white'}`}>
+          <button key={id} role="tab" aria-selected={tab === id} onClick={() => { setTab(id); setFiles([]); setTitle(''); setNote(''); }} className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl py-2.5 font-medium transition ${tab === id ? 'bg-white text-ink' : 'text-zinc-400 hover:text-white'}`}>
             <I size={16} />{t(l)}
           </button>
         ))}
@@ -175,7 +206,22 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
                 </li>
               ))}
             </ul>
+            {aiOn && tab !== 'voice' && (
+              <div>
+                <button type="button" onClick={askAi} disabled={thinking} className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-lime/40 bg-lime/10 px-3 py-2.5 text-sm font-semibold text-lime transition hover:bg-lime/20 disabled:opacity-60">
+                  {thinking ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}{thinking ? t('Reading your file…') : t('Suggest a title, note and link name with AI')}
+                </button>
+                <p className="mt-1 px-1 text-xs text-zinc-500">{t('Tapping this sends the file name and a small part of the file to Claude, an AI by Anthropic.')}</p>
+              </div>
+            )}
             <div className="grid gap-2 sm:grid-cols-2 text-sm">
+              <Field icon={Type} label={t('Title (optional)')}>
+                <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder={files.length === 1 ? files[0].name : t('What is this?')} className="inp" />
+              </Field>
+              <Field icon={StickyNote} label={t('Note (optional)')}>
+                <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} placeholder={t('One line about what is inside')} className="inp" />
+              </Field>
+              {(title || note) && <p className="sm:col-span-2 px-1 text-xs text-zinc-500">{t('The title and note are not private. Keep secrets out of them, even if you set a password.')}</p>}
               <Field icon={Link2} label={t('Link name (optional)')}>
                 <div className="flex items-center"><span className="text-zinc-500">/d/</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('my-proposal')} className="inp pl-1" /></div>
               </Field>
@@ -238,7 +284,8 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
         )}
       </div>
 
-      {askAuth && <AuthPrompt onClose={() => setAskAuth(false)} onGuest={() => publish(true)} google={google} login={login} signup={signup} after={() => publish(true)} />}
+      {askAuth === 'ai' && <AuthPrompt ai onClose={() => setAskAuth(false)} google={google} login={login} signup={signup} after={askAi} />}
+      {askAuth === true && <AuthPrompt onClose={() => setAskAuth(false)} onGuest={() => publish(true)} google={google} login={login} signup={signup} after={() => publish(true)} />}
     </div>
   );
 }
@@ -344,7 +391,7 @@ function Field({ icon: I, label, children }) {
   );
 }
 
-function AuthPrompt({ onClose, onGuest, google, login, signup, after }) {
+function AuthPrompt({ ai, onClose, onGuest, google, login, signup, after }) {
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
   const [mode, setMode] = useState('signup');
@@ -355,16 +402,16 @@ function AuthPrompt({ onClose, onGuest, google, login, signup, after }) {
     <div className="absolute inset-0 z-10 grid place-items-center rounded-[28px] bg-ink/90 backdrop-blur p-4">
       <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 relative">
         <button onClick={onClose} className="absolute right-3 top-3 text-zinc-500 hover:text-white" aria-label={t('Close')}><X size={18} /></button>
-        <h3 className="font-display text-xl font-bold text-white">{t('Save it to your account')}</h3>
+        <h3 className="font-display text-xl font-bold text-white">{ai ? t('Sign in to use AI suggestions') : t('Save it to your account')}</h3>
         <p className="text-sm text-zinc-400 mt-1">{t('Free. Lets you track opens and edit the link from any device.')}</p>
         <button onClick={() => go(google)} className="btn-ghost w-full mt-5">{t('Continue with Google')}</button>
         <div className="my-4 text-center text-xs text-zinc-500">{t('or with email')}</div>
         <input className="inp-box" placeholder={t('you@email.com')} value={email} onChange={(x) => setEmail(x.target.value)} />
         <input className="inp-box mt-2" type="password" placeholder={t('Password')} value={pw} onChange={(x) => setPw(x.target.value)} />
-        <button onClick={() => go(() => (mode === 'signup' ? signup(email, pw) : login(email, pw)))} className="btn-lime w-full mt-3">{mode === 'signup' ? t('Create account & publish') : t('Log in & publish')}</button>
+        <button onClick={() => go(() => (mode === 'signup' ? signup(email, pw) : login(email, pw)))} className="btn-lime w-full mt-3">{mode === 'signup' ? (ai ? t('Create account') : t('Create account & publish')) : ai ? t('Log in') : t('Log in & publish')}</button>
         <button onClick={() => setMode(mode === 'signup' ? 'login' : 'signup')} className="mt-2 w-full text-xs text-zinc-400 hover:text-white">{mode === 'signup' ? t('Have an account? Log in') : t('New here? Create an account')}</button>
         {e && <p className="mt-2 text-xs text-red-400">{e}</p>}
-        <button onClick={onGuest} className="mt-4 w-full text-sm text-zinc-300 underline">{t('Skip, publish without an account')}</button>
+        {!ai && <button onClick={onGuest} className="mt-4 w-full text-sm text-zinc-300 underline">{t('Skip, publish without an account')}</button>}
       </div>
     </div>
   );

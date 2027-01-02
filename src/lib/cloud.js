@@ -175,7 +175,7 @@ const paidFields = (paid) => paid
   }
   : { isPaid: false, price: null, priceInr: null, currency: null, feePct: null, sellerUpi: null, sellerName: null, sellerContact: null };
 
-/** opts: { slug, title, password, expiresAt, maxViews, maxDownloads, unlocksAt, kind, paid?: { priceInr, sellerUpi, sellerName, sellerContact } } */
+/** opts: { slug, title, note, password, expiresAt, maxViews, maxDownloads, unlocksAt, kind, paid?: { priceInr, sellerUpi, sellerName, sellerContact } } */
 export async function create(files, opts, onProgress) {
   const owner = uid();
   const slug = opts.slug;
@@ -186,6 +186,7 @@ export async function create(files, opts, onProgress) {
   const base = {
     slug,
     title: String(opts.title || (files.length === 1 ? files[0].name : `${files.length} files`)).slice(0, 200),
+    note: opts.note ? String(opts.note).slice(0, 200) : null, // one line for the person who opens it
     kind: opts.kind || (files.length > 1 ? 'album' : 'file'),
     hasPassword: !!opts.password,
     key: opts.password || opts.paid || opts.unlocksAt ? null : prefix,

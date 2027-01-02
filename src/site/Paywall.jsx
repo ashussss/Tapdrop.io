@@ -43,6 +43,7 @@ export default function Paywall({ slug, drop, onUnlocked }) {
           <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-lime text-ink"><ShoppingBag /></div>
           <div className="min-w-0">
             <h1 className="font-display text-2xl font-extrabold text-white break-words">{drop.title}</h1>
+            {drop.note && <p className="mt-1 text-zinc-300 break-words">{drop.note}</p>}
             {drop.sellerName && <p className="text-sm text-zinc-300 break-words">{t('Sold by {name}', { name: drop.sellerName })}</p>}
             <p className="text-sm text-zinc-500">{files(drop.files.length)} · {size(total)}</p>
           </div>

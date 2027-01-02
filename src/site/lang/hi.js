@@ -10,7 +10,7 @@ export default {
     ]
   },
   // Search title and description of the home and pricing pages
-  hub: { title: 'File ka Link aur QR Code Banao Free, Baad Mein File Badlo', sub: 'PDF, photo ya video ka link aur QR code banao. Galat file chali gayi? File badlo, link wahi rahega. Bina account 25 MB tak, free account par 1 GB.' },
+  hub: { title: 'File ka Link aur QR Code Banao Free, Baad Mein File Badlo', sub: 'PDF, photo ya video ka link aur QR code banao. AI title aur link ka naam suggest karta hai. Galat file gayi? File badlo, link wahi rahega. Bina account 25 MB tak.' },
   price: { title: 'Tapdrop Pricing: Free, $4 Mahina ya $49 Ek Baar', sub: 'Free par 1 GB aur saare link controls. Pro mein 10 GB, $4 mahina ya $29 saal. Lifetime $49, ek hi baar.' },
   pages: [
     { k: 'pdf', slug: 'pdf-link-kaise-banaye', nav: 'PDF ka link', accept: '.pdf',

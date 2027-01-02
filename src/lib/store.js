@@ -89,7 +89,7 @@ export async function slugTaken(slug) {
   try { return await cloud.exists(slug); } catch { return false; }
 }
 
-/** files: File[]; opts: { slug, title, password, expiresAt, maxViews, maxDownloads, unlocksAt, kind, paid } */
+/** files: File[]; opts: { slug, title, note, password, expiresAt, maxViews, maxDownloads, unlocksAt, kind, paid } */
 export async function createDrop(files, opts, onProgress = () => {}) {
   let slug = opts.slug;
   if (slug) {

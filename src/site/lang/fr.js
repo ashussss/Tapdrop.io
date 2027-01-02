@@ -9,7 +9,7 @@ export default {
     ]
   },
   // Search title and description of the home and pricing pages
-  hub: { title: 'Transformer un Fichier en Lien et QR Code, Gratuit', sub: 'Transformez un PDF, une photo ou une vidéo en lien avec QR code. Mauvais fichier ? Changez-le, le lien reste le même. Jusqu’à 25 Mo sans compte.' },
+  hub: { title: 'Transformer un Fichier en Lien et QR Code, Gratuit', sub: 'Transformez un PDF, une photo ou une vidéo en lien avec QR code. L’IA propose le titre et le nom. Mauvais fichier ? Changez-le, le lien reste le même. Gratuit.' },
   price: { title: 'Tarifs Tapdrop : Gratuit, 4 $ par Mois ou 49 $ à Vie', sub: 'L’offre gratuite a 1 Go et tous les réglages. Pro donne 10 Go pour 4 $ par mois ou 29 $ par an. À vie : 49 $ en une fois.' },
   pages: [
     { k: 'pdf', slug: 'creer-un-lien-pdf', nav: 'Lien PDF', accept: '.pdf',
