@@ -1,4 +1,4 @@
-// The emails everyone who signs up gets, in order: five in the first two weeks, then one tip a week.
+// The emails everyone who signs up gets, in order: six in the first 15 days, then one tip a week.
 // Sent by _mail.js, one person at a time. To add a week, add an entry at the END: people are
 // remembered by how many they have had, so moving or removing one makes somebody miss or repeat one.
 //   days      how long after the previous email this one goes out
@@ -8,12 +8,26 @@ const DAY_GAP_WEEK = 7;
 
 export const MAILS = [
   {
-    id: 'welcome', days: 0,
-    subject: 'Welcome to TapDrop. Make your first link',
+    // Always first. The form is /testimonial. Never offer a reward for filling it in.
+    id: 'testimonial', days: 0,
+    subject: 'Welcome to TapDrop. Can I ask you for one thing?',
+    preview: 'Two or three honest sentences, about a minute.',
+    title: 'Tell me how it goes',
+    body: [
+      'Thanks for signing up. TapDrop is new, and a few words from people who use it help others decide whether to try it.',
+      'So once you have sent your first file, would you tell me how it went? What you sent, who it was for, and what you liked or didn\'t. Two or three honest sentences are enough.',
+      'The form takes about a minute, with no sign-in. Your name is needed and a photo is optional. If you agree, I may put your words on our home page.',
+      'Haven\'t sent anything yet? Start at tapdrop.me and keep this email for later.'
+    ],
+    button: ['Write a few words', '/testimonial']
+  },
+  {
+    id: 'welcome', days: 1,
+    subject: 'Make your first TapDrop link',
     preview: 'It takes about ten seconds.',
     title: 'Turn a file into a link',
     body: [
-      'Thanks for signing up. TapDrop turns any file into a link and a QR code. The person you send it to just taps it: no app, no account, no "request access".',
+      'TapDrop turns any file into a link and a QR code. The person you send it to just taps it: no app, no account, no "request access".',
       'Try it with something you have to send today. A PDF, a few photos, a video, anything up to 100 MB.',
       'Over the next two weeks I\'ll show you the parts people miss, and after that one short tip a week. If that\'s not for you, the unsubscribe link below stops them all.',
       'What are you planning to send with TapDrop? Reply and tell me.'
