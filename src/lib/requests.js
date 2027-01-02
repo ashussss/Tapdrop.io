@@ -126,8 +126,8 @@ function put(id, key, file, onBytes) {
   });
 }
 
-/** Sends files into a request. from/note are optional. */
-export async function sendToRequest(id, files, { from, note } = {}, onProgress = () => {}) {
+/** Sends files into a request. from/note are optional. onSent(file) runs after each file that got there. */
+export async function sendToRequest(id, files, { from, note } = {}, onProgress = () => {}, onSent = () => {}) {
   if (!FILES_URL) throw new Error('File requests are not switched on yet.');
   const total = files.reduce((a, f) => a + f.size, 0) || 1;
   let done = 0;
@@ -145,6 +145,7 @@ export async function sendToRequest(id, files, { from, note } = {}, onProgress =
     });
     await updateDoc(doc(db(), 'requests', id), { count: increment(1), lastAt: Date.now() }).catch(() => {});
     done += f.size;
+    onSent(f);
   }
   onProgress(1);
 }

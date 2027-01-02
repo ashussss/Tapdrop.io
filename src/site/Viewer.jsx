@@ -185,21 +185,48 @@ function LimitedDrop({ drop }) {
   );
 }
 
+// Cells can hold commas, quotes and line breaks when they are in "quotes".
+function csvRows(text, sep, max) {
+  const rows = [[]];
+  let cell = '', quoted = false;
+  for (let i = 0; i < text.length && rows.length <= max; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c !== '"') cell += c;
+      else if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false;
+    } else if (c === '"' && !cell) quoted = true;
+    else if (c === sep) { rows.at(-1).push(cell); cell = ''; }
+    else if (c === '\n') { rows.at(-1).push(cell); cell = ''; rows.push([]); }
+    else if (c !== '\r') cell += c;
+  }
+  rows.at(-1).push(cell);
+  return rows.slice(0, max);
+}
+
 function FileView({ f, album }) {
   const k = kindOf(f.type, f.name);
+  const svg = f.type === 'image/svg+xml';
+  const [broken, setBroken] = useState(false); // a picture this browser can't show, like HEIC in Chrome
   const { t, size } = useLang();
   const [text, setText] = useState(null);
   useEffect(() => {
-    if (!f.url || !['text', 'csv', 'html'].includes(k)) return;
-    fetch(f.url).then((r) => r.text()).then((t) => setText(t.slice(0, 400000))).catch(() => setText(false));
+    if (!f.url || !(svg || ['text', 'csv', 'html'].includes(k))) return;
+    fetch(f.url).then((r) => r.text()).then((t) => setText(svg ? t : t.slice(0, 400000))).catch(() => setText(false));
   }, [f.url]);
   const box = 'rounded-2xl border border-line bg-surface overflow-hidden';
   const dl = <a href={f.downloadUrl || f.url} download={f.name} className="text-xs text-zinc-400 hover:text-lime inline-flex items-center gap-1"><Download size={12} />{f.name} · {size(f.size)}</a>;
 
   if (!f.url) return <div className={`${box} p-6 text-zinc-400`}>{t('File unavailable.')}</div>;
-  if (k === 'image') return (
+  // The file server sends SVGs as plain text, because they can hold scripts. Inside <img> they can't run.
+  if (svg && text && !broken) return (
     <figure className={box}>
-      <a href={f.url} target="_blank" rel="noreferrer"><img src={f.url} alt={f.name} className={`w-full ${album ? 'aspect-square object-cover' : 'max-h-[80vh] object-contain bg-black'}`} loading="lazy" /></a>
+      <img src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}`} alt={f.name} onError={() => setBroken(true)} className={`w-full bg-white ${album ? 'aspect-square object-contain' : 'max-h-[80vh] object-contain'}`} />
+      <figcaption className="p-2.5">{dl}</figcaption>
+    </figure>
+  );
+  if (k === 'image' && !svg && !broken) return (
+    <figure className={box}>
+      <a href={f.url} target="_blank" rel="noreferrer"><img src={f.url} alt={f.name} onError={() => setBroken(true)} className={`w-full ${album ? 'aspect-square object-cover' : 'max-h-[80vh] object-contain bg-black'}`} loading="lazy" /></a>
       <figcaption className="p-2.5">{dl}</figcaption>
     </figure>
   );
@@ -213,7 +240,7 @@ function FileView({ f, album }) {
   if (k === 'pdf') return <div className={box}><iframe title={f.name} src={f.url} className="w-full h-[80vh] bg-white" /><div className="p-2.5">{dl}</div></div>;
   if (k === 'html' && text) return <div className={box}><iframe title={f.name} srcDoc={text} sandbox="allow-scripts allow-forms allow-popups" className="w-full h-[80vh] bg-white" /><div className="p-2.5">{dl}</div></div>;
   if (k === 'csv' && text) {
-    const rows = text.trim().split(/\r?\n/).slice(0, 500).map((r) => r.split(f.name.endsWith('.tsv') ? '\t' : ','));
+    const rows = csvRows(text.trim(), /\.tsv$/i.test(f.name) ? '\t' : ',', 500);
     return (
       <div className={box}>
         <div className="overflow-auto max-h-[75vh]"><table className="text-sm w-full">{rows.map((r, i) => <tr key={i} className={i ? 'border-t border-line' : 'bg-ink font-semibold'}>{r.map((c, j) => <td key={j} className="px-3 py-1.5 text-zinc-200 whitespace-nowrap">{c}</td>)}</tr>)}</table></div>

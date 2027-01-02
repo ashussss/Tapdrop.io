@@ -143,8 +143,21 @@ async function deleteChunks(prefix, files) {
   if (ops) await batch.commit();
 }
 
+// Names taken by an upload that then failed. Trying again must not say "taken".
+// The file server takes a guest's files for 30 minutes after the name was claimed.
+const claims = new Map(); // slug -> { owner, createdAt, lockKey }
+const claimOf = (slug) => {
+  const c = claims.get(slug);
+  return c && c.owner === uid() && (c.owner || Date.now() - c.createdAt < 25 * 60e3) ? c : null;
+};
+
 export async function exists(slug) {
-  try { return (await getDoc(doc(db(), 'drops', slug))).exists(); }
+  if (claimOf(slug)) return false;
+  try {
+    const s = await getDoc(doc(db(), 'drops', slug));
+    // An unfinished upload of your own (the page was closed) is free to use again.
+    return s.exists() && !(uid() && s.data().ownerUid === uid() && !s.data().ready);
+  }
   catch (e) { if ((e.code || '').includes('permission-denied')) return true; throw friendly(e); }
 }
 
@@ -175,17 +188,21 @@ const paidFields = (paid) => paid
   }
   : { isPaid: false, price: null, priceInr: null, currency: null, feePct: null, sellerUpi: null, sellerName: null, sellerContact: null };
 
+const autoTitle = (files) => (files.length === 1 ? files[0].name : `${files.length} files`);
+
 /** opts: { slug, title, password, expiresAt, maxViews, maxDownloads, unlocksAt, kind, paid?: { priceInr, sellerUpi, sellerName, sellerContact } } */
 export async function create(files, opts, onProgress) {
   const owner = uid();
   const slug = opts.slug;
   if (opts.paid && !owner) throw new Error('Sign in to sell a file, so you can see who paid.');
   if (opts.paid && opts.password) throw new Error('A paid link cannot also have a password.');
-  const prefix = opts.password ? await passwordPrefix(slug, opts.password) : randomKey();
+  const again = claimOf(slug);
+  // A time-lock key can be written only once by a guest, so a second try keeps it.
+  const prefix = opts.password ? await passwordPrefix(slug, opts.password) : again?.lockKey || randomKey();
   // Claim the name first so two uploads cannot take the same link.
   const base = {
     slug,
-    title: String(opts.title || (files.length === 1 ? files[0].name : `${files.length} files`)).slice(0, 200),
+    title: String(opts.title || autoTitle(files)).slice(0, 200),
     kind: opts.kind || (files.length > 1 ? 'album' : 'file'),
     hasPassword: !!opts.password,
     key: opts.password || opts.paid || opts.unlocksAt ? null : prefix,
@@ -199,25 +216,31 @@ export async function create(files, opts, onProgress) {
     unlocksAt: opts.unlocksAt || null,
     views: 0,
     lastViewedAt: null,
-    createdAt: Date.now(),
+    createdAt: (!owner && again?.createdAt) || Date.now(),
     ownerUid: owner,
     files: [],
     ready: false
   };
   try {
-    await setDoc(doc(db(), 'drops', slug), base);
+    if (owner || !again) await setDoc(doc(db(), 'drops', slug), base);
   } catch (e) {
     if ((e.code || '').includes('permission-denied')) throw Object.assign(new Error(`"${slug}" is taken. Try another name.`), { status: 409 });
     throw friendly(e);
   }
+  const claim = { owner, createdAt: base.createdAt, lockKey: again?.lockKey };
+  claims.set(slug, claim);
   try {
     if (owner) await setDoc(doc(db(), 'drops', slug, 'private', 'key'), { prefix, ownerUid: owner });
-    if (base.unlocksAt && !opts.password && !opts.paid) await setDoc(timelockRef(slug), { prefix });
+    if (base.unlocksAt && !opts.password && !opts.paid && (owner || !claim.lockKey)) {
+      await setDoc(timelockRef(slug), { prefix });
+      claim.lockKey = prefix;
+    }
     if (opts.paid) await setDoc(doc(db(), 'drops', slug, 'paid', 'key'), { prefix, ownerUid: owner });
     const meta = await writeFiles(slug, prefix, files, 0, onProgress, owner);
     const pub = { files: meta, ready: true };
     if (owner) await updateDoc(doc(db(), 'drops', slug), pub);
     else await setDoc(doc(db(), 'drops', slug), { ...base, ...pub }); // guests may only finish their own fresh, empty drop
+    claims.delete(slug);
     onProgress(1);
     return { ...base, ...pub, storage: 'cloud' };
   } catch (e) {
@@ -474,15 +497,20 @@ export async function update(drop, patch) {
 
 export async function replace(drop, files, append) {
   const prefix = await ownerPrefix(drop.slug);
-  const start = append ? Math.max(-1, ...drop.files.map((f) => f.idx ?? 0)) + 1 : Math.max(-1, ...drop.files.map((f) => f.idx ?? 0)) + 1;
+  const start = Math.max(-1, ...drop.files.map((f) => f.idx ?? 0)) + 1;
   const added = await writeFiles(drop.slug, prefix, files, start, () => {}, uid());
   const nf = append ? [...drop.files, ...added] : added;
-  if (!append) {
-    await deleteChunks(prefix, drop.files);
-    for (const f of drop.files.filter((x) => x.r2)) await r2Call('DELETE', `/f/${drop.slug}/${prefix}/${f.idx ?? 0}`);
-  }
   const p = { files: nf, kind: nf.length > 1 ? 'album' : drop.kind === 'album' ? 'file' : drop.kind, version: (drop.version || 1) + 1, updatedAt: Date.now() };
+  // A title that only repeats the old file name follows the new file.
+  if (drop.title === autoTitle(drop.files).slice(0, 200)) p.title = autoTitle(nf).slice(0, 200);
   await updateDoc(doc(db(), 'drops', drop.slug), p);
+  // Old files go last, so the link works at every moment.
+  if (!append) {
+    try {
+      await deleteChunks(prefix, drop.files);
+      for (const f of drop.files.filter((x) => x.r2)) await r2Call('DELETE', `/f/${drop.slug}/${prefix}/${f.idx ?? 0}`);
+    } catch (e) { console.warn('old files were not deleted', e); }
+  }
   return { ...drop, ...p };
 }
 

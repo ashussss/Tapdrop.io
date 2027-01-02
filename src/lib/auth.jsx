@@ -75,6 +75,7 @@ export function authError(e) {
   const c = e?.code || '';
   if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found')) return 'Email or password is not right.';
   if (c.includes('email-already-in-use')) return 'That email already has an account. Log in instead.';
+  if (c.includes('missing-email') || c.includes('invalid-email')) return 'Type your email address first.';
   if (c.includes('weak-password')) return 'Use at least 6 characters for the password.';
   if (c.includes('popup-closed')) return 'The Google window was closed before finishing.';
   if (c.includes('operation-not-allowed')) return 'This sign-in method is not switched on yet. Try email and password.';

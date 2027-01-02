@@ -140,7 +140,8 @@ function PasswordTool() {
 export function slugFromInput(v = '') {
   const t = v.trim();
   const m = t.match(/\/d\/([^/?#\s]+)/);
-  return cleanSlug(decodeURIComponent(m ? m[1] : t));
+  const name = m ? m[1] : t;
+  try { return cleanSlug(decodeURIComponent(name)); } catch { return cleanSlug(name); }
 }
 const ago = (ms) => {
   if (!ms) return 'never';

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { UploadCloud, Mic, Images, X, Lock, Clock, Eye, Link2, Copy, Check, ExternalLink, Square, Share2, Loader2, FileIcon, CalendarClock, Flame, Hash, Download, Infinity as InfinityIcon, IndianRupee, User, MessageCircle } from 'lucide-react';
 import { useAuth, authError } from '../lib/auth.jsx';
-import { createDrop, cleanSlug, slugTaken, linkFor, FILE_LIMIT, GUEST_LIMIT, quotaFor, storageUsed, isCloud } from '../lib/store.js';
+import { createDrop, cleanSlug, slugTaken, linkFor, FILE_LIMIT, GUEST_LIMIT, MAX_FILES, quotaFor, storageUsed, isCloud } from '../lib/store.js';
 import { Link } from '../lib/router.jsx';
 import { Qr } from './ui.jsx';
 import { useLang } from '../i18n/index.jsx';
@@ -49,7 +49,7 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
   // Paste screenshots / files with Ctrl+V
   useEffect(() => {
     const onPaste = (e) => {
-      if (result || ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+      if (result || tab === 'voice' || ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
       const pasted = [...(e.clipboardData?.files || [])];
       if (pasted.length) { e.preventDefault(); add(pasted); }
     };
@@ -60,8 +60,17 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
   const add = (list) => {
     setErr('');
     let arr = [...list];
-    if (tab === 'album') arr = arr.filter((f) => f.type.startsWith('image/') || f.type.startsWith('video/'));
-    setFiles((prev) => (tab === 'upload' && !compact ? [...prev, ...arr] : [...prev, ...arr]));
+    const empty = arr.find((f) => !f.size);
+    if (empty) {
+      setErr(t('"{name}" is empty, so it was left out.', { name: empty.name }));
+      arr = arr.filter((f) => f.size);
+    }
+    if (tab === 'album') {
+      const media = arr.filter((f) => /^(image|video)\//.test(f.type) || /\.hei[cf]$/i.test(f.name));
+      if (media.length < arr.length) setErr(t('An album holds photos and videos. Other files were left out.'));
+      arr = media;
+    }
+    setFiles((prev) => [...prev, ...arr]);
   };
 
   const total = files.reduce((a, f) => a + f.size, 0);
@@ -73,6 +82,7 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
     if (busy) return;
     setErr('');
     if (!files.length) return setErr(t('Add a file first.'));
+    if (files.length > MAX_FILES) return setErr(t('One link can hold {n} files.', { n: MAX_FILES }));
     if (overPro) return setErr(t('Each file can be at most {max} for now.', { max: size(FILE_LIMIT) }));
     if (overFree) return setErr(t('Your {plan} plan holds {quota} in total. This upload is {size}.', { plan: isPro ? 'Pro' : t('Free'), quota: size(quota), size: size(total) }));
     let paid = null;
@@ -87,7 +97,7 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
     if (!signedIn && !skipAuth) return setAskAuth(true);
     setAskAuth(false);
     if (paid && !signedIn) return setErr(t('Sign in to sell a file. Your account is where you see who paid.'));
-    if (!user && total > GUEST_LIMIT) return setErr(t('Without an account a link can hold {max}. Sign in free to use your {quota} of storage.', { max: size(GUEST_LIMIT), quota: size(quota) }));
+    if (!signedIn && total > GUEST_LIMIT) return setErr(t('Without an account a link can hold {max}. Sign in free to use your {quota} of storage.', { max: size(GUEST_LIMIT), quota: size(quota) }));
     if (signedIn) {
       try {
         const used = await storageUsed();
@@ -105,6 +115,7 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
     if (unlocksAt && expiresAt && expiresAt <= unlocksAt) return setErr(t('This link would expire before it opens. Pick a longer "Expires" time.'));
     const maxDownloads = dlMode === 'once' ? 1 : dlMode === 'some' ? Math.floor(Number(dlCount)) : null;
     if (dlMode === 'some' && !(maxDownloads >= 1 && maxDownloads <= 10000)) return setErr(t('Type how many downloads you want to allow (a number from 1 to 10000).'));
+    if (!maxDownloads && maxViews && !(Number.isInteger(Number(maxViews)) && Number(maxViews) > 0)) return setErr(t('Max opens must be a whole number, like 5.'));
     let slug = cleanSlug(name);
     if (name && slug.length < 3) return setErr(t('Link names need at least 3 letters or numbers.'));
     setBusy(true);
@@ -159,7 +170,7 @@ export default function UploadWidget({ initialTab = 'upload', accept, compact = 
             <p className="font-display text-lg font-bold text-white">{tab === 'album' ? t('Drop photos for one album link') : t('Drop files here')}</p>
             <p className="text-sm text-zinc-400 mt-1">{t('or {choose} · paste with Ctrl+V', { choose: <span className="text-lime underline">{t('choose from your device')}</span> })}</p>
             <p className="text-xs text-zinc-500 mt-3">{t('PDF, images, video, audio, docs, code, CSV, ZIP, HTML · Free 1 GB · Pro 10 GB')}</p>
-            <input ref={inputRef} type="file" multiple className="sr-only" accept={tab === 'album' ? 'image/*,video/*' : accept} onChange={(e) => add(e.target.files)} />
+            <input ref={inputRef} type="file" multiple className="sr-only" accept={tab === 'album' ? 'image/*,video/*' : accept} onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
           </label>
         )}
 
@@ -378,6 +389,18 @@ function VoiceRecorder({ onDone }) {
   const [url, setUrl] = useState('');
   const [err, setErr] = useState('');
   const chunks = useRef([]);
+  const live = useRef(null);
+  // Leaving the tab mid-recording: switch the microphone off and drop the recording.
+  useEffect(() => {
+    live.current = null;
+    return () => {
+      const mr = live.current;
+      live.current = 'left';
+      if (!mr?.stream) return;
+      mr.onstop = null;
+      mr.stream.getTracks().forEach((x) => x.stop());
+    };
+  }, []);
   useEffect(() => {
     if (!rec) return;
     const t = setInterval(() => setSecs((s) => s + 1), 1000);
@@ -387,7 +410,9 @@ function VoiceRecorder({ onDone }) {
     setErr('');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (live.current === 'left') return stream.getTracks().forEach((x) => x.stop());
       const mr = new MediaRecorder(stream);
+      live.current = mr;
       chunks.current = [];
       mr.ondataavailable = (e) => chunks.current.push(e.data);
       mr.onstop = () => {
