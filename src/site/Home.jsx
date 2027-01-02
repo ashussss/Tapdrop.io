@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Sparkles, ShieldCheck, Check, Lock, Presentation, Briefcase, GraduationCap, Globe, Images, Link2, Quote, FileStack, RefreshCw, Infinity as InfinityIcon, Volume2, Chrome } from 'lucide-react';
 import UploadWidget from './UploadWidget.jsx';
 import { Section, Faq, PricingCards, FinalCta, Qr } from './ui.jsx';
+import Testimonials from './Testimonials.jsx';
 import { NewYearBar } from './NewYear.jsx';
 import { Link } from '../lib/router.jsx';
 import { track } from '../lib/analytics.js';
@@ -27,6 +28,7 @@ export default function Home() {
       <Controls />
       <Tracking />
       {en ? <Jobs /> : <Section eyebrow={t('Guides')} title={t('Step-by-step guides')}><LangCards /></Section>}
+      <Testimonials />
       <Section id="pricing" eyebrow={t('Pricing')} title={t('Free until you need more')}>
         <PricingCards />
       </Section>

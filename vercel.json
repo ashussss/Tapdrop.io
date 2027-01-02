@@ -15,6 +15,7 @@
     { "source": "/ref/:code", "destination": "/app" },
     { "source": "/dashboard", "destination": "/app" },
     { "source": "/studio", "destination": "/app" },
+    { "source": "/admin/testimonials", "destination": "/app" },
     { "source": "/secret/:id+", "destination": "/app" }
   ],
   "headers": [
@@ -26,6 +27,7 @@
     { "source": "/ref/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     { "source": "/secret/(.+)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" }] },
     { "source": "/u/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/admin/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     { "source": "/app", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
     { "source": "/fonts/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
     { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
