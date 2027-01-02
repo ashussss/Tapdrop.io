@@ -365,6 +365,7 @@ function AuthPrompt({ onClose, onGuest, google, login, signup, after }) {
         <button onClick={() => setMode(mode === 'signup' ? 'login' : 'signup')} className="mt-2 w-full text-xs text-zinc-400 hover:text-white">{mode === 'signup' ? t('Have an account? Log in') : t('New here? Create an account')}</button>
         {e && <p className="mt-2 text-xs text-red-400">{e}</p>}
         <button onClick={onGuest} className="mt-4 w-full text-sm text-zinc-300 underline">{t('Skip, publish without an account')}</button>
+        <p className="mt-4 text-center text-xs text-zinc-500">{t('New accounts get a few tips by email, then one a week. Unsubscribe in one click.')}</p>
       </div>
     </div>
   );

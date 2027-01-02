@@ -3,11 +3,20 @@ import { auth } from './firebase.js';
 import { getPlan } from './cloud.js';
 import {
   onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-  signOut, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, sendPasswordResetEmail
+  signOut, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, sendPasswordResetEmail, sendEmailVerification
 } from 'firebase/auth';
 
 const Ctx = createContext({ user: null, ready: false, plan: 'free' });
 export const useAuth = () => useContext(Ctx);
+
+// Asks the server for the welcome email (api/_mail.js), once, for an account made in the last hour.
+// The server checks everything again; if this call is lost, the daily run sends it.
+function askWelcome(u) {
+  const key = `td_welcome_${u.uid}`;
+  if (!u.emailVerified || Date.now() - Date.parse(u.metadata.creationTime) > 60 * 60 * 1000) return;
+  try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch { return; }
+  u.getIdToken().then((t) => fetch('/api/newsletter', { method: 'POST', headers: { Authorization: `Bearer ${t}` }, keepalive: true })).catch(() => {});
+}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -21,6 +30,7 @@ export function AuthProvider({ children }) {
       setUser(u ? { uid: u.uid, email: u.email, name: u.displayName, photo: u.photoURL } : null);
       setPlanState('free');
       setReady(true);
+      if (u) askWelcome(u);
       if (u) getPlan(u.uid).then((p) => { if (auth.currentUser?.uid === u.uid) setPlanState(p); });
     });
   }, []);
@@ -49,7 +59,12 @@ export function AuthProvider({ children }) {
       }
     },
     login: (e, p) => signInWithEmailAndPassword(auth, e, p),
-    signup: (e, p) => createUserWithEmailAndPassword(auth, e, p),
+    signup: async (e, p) => {
+      const r = await createUserWithEmailAndPassword(auth, e, p);
+      // We only write to confirmed addresses, so ask for that straight away.
+      sendEmailVerification(r.user, { url: `${window.location.origin}/dashboard` }).catch(() => {});
+      return r;
+    },
     reset: (e) => sendPasswordResetEmail(auth, e),
     logout: () => signOut(auth)
   };

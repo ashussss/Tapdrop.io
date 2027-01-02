@@ -30,7 +30,7 @@ export async function accountFrom(request) {
   if (r.status === 400) return null;
   if (!r.ok) throw new Error(`Account lookup failed (${r.status})`);
   const u = (await r.json()).users?.[0];
-  return u ? { uid: u.localId, emailVerified: u.emailVerified === true, createdAt: Number(u.createdAt) } : null;
+  return u ? { uid: u.localId, email: u.email, name: u.displayName, emailVerified: u.emailVerified === true, createdAt: Number(u.createdAt) } : null;
 }
 
 // Two requests can touch the same document; commit() then refuses, and we start over from fresh data.
