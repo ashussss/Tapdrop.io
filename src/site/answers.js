@@ -23,7 +23,7 @@ export const ANSWERS = {
     title: 'Image to Link: Share Photos in Full Quality, Free',
     q: 'How do I turn photos into a link?',
     faq: [
-      { q: 'How do I get a URL for a picture?', a: 'Upload the picture in the box on this page and copy the link. Anyone you send it to can open the picture in their browser.' },
+      { q: 'How do I create a link for a photo?', a: 'Upload the picture in the box on this page and copy the link. Anyone you send it to can open the picture in their browser.' },
       { q: 'Can I put several photos in one link?', a: 'Yes. Drop them in together and they become one gallery with one link and one QR code.' },
       { q: 'Why do my photos look blurry when I send them in a chat app?', a: 'Chat apps usually shrink photos to save data. A link avoids that, because the other person opens the original file instead of a compressed copy.' }
     ],
@@ -63,7 +63,7 @@ export const ANSWERS = {
       { t: 'Upload the ZIP', d: 'Drop it in the box on this page. Up to 25 MB without an account, 100 MB a file with a free one.' },
       { t: 'Send the link', d: 'The other person downloads the whole folder with one tap.' }
     ],
-    faq: [{ q: 'How do you create a ZIP file?', a: 'On Windows, right-click the files and choose Send to, then Compressed (zipped) folder, or Compress to ZIP file on Windows 11. On a Mac, right-click and choose Compress. On iPhone, open the Files app, press and hold the folder and tap Compress.' }, { q: 'Can I put a password on the ZIP itself?', a: 'Yes. Make it with Tapdrop Secure ZIP first. It locks the files with AES-256 in your browser, and then you can share the result as a link.' }],
+    faq: [{ q: 'How do you create a ZIP file?', a: 'On Windows, right-click the files and choose Send to, then Compressed (zipped) folder, or Compress to ZIP file on Windows 11. On a Mac, right-click and choose Compress. On iPhone, open the Files app, press and hold the folder and tap Compress.' }, { q: 'How do I send a ZIP file in Gmail?', a: 'Attach it like any file if it is under 25 MB. If it is bigger, or Gmail blocks it because of what is inside, upload the ZIP here and paste the link into your email. Links hold up to 100 MB a file.' }, { q: 'Can I put a password on the ZIP itself?', a: 'Yes. Make it with Tapdrop Secure ZIP first. It locks the files with AES-256 in your browser, and then you can share the result as a link.' }],
     links: ['/secure-zip', '/large-file-transfer', '/features/download-limit', '/features/secure-zip']
   },
   '/secure-zip': {
