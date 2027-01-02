@@ -6,6 +6,7 @@ import { draw } from './draw.js';
 import { next, load, adapt, shape, forNet } from './packs.js';
 import * as pages from './publish.js';
 import { due, build, spots } from './newyear.js';
+import { news } from '../data/news.js';
 
 export const SLOTS = { 1: ['list', 'carousel', 'steps'], 2: ['video'], 3: ['card'] };
 export const PACK_SLOTS = [2, 3]; // these take a platform pack while an unused one is left
@@ -25,7 +26,9 @@ export async function run({ slot, live = false, now = Date.now(), only = null, l
   // The New Year gift goes first, once per slot, and never when the site has no spot left to give.
   const said = (c) => past.some((p) => p.text.includes(c.facebook.split('\n')[0]));
   const offer = memory ? due(slot, now) : null, ny = offer && !said(offer) && (await gift()) > 0 ? offer : null;
-  const pack = !ny && packs && memory && PACK_SLOTS.includes(+slot) ? next(past.map((p) => p.text), undefined, live ? 0 : day * PACK_SLOTS.length + PACK_SLOTS.indexOf(+slot)) : null;
+  // A one-off announcement takes its slot in any format, once.
+  const told = !ny && memory ? news(slot, now) : null, fresh = told && next(past.map((p) => p.text), [told]);
+  const pack = fresh || (!ny && packs && memory && PACK_SLOTS.includes(+slot) ? next(past.map((p) => p.text), undefined, live ? 0 : day * PACK_SLOTS.length + PACK_SLOTS.indexOf(+slot)) : null);
   const { items, failed } = pack || ny ? { items: [], failed: [] } : await read(now); if (failed.length) log(`no answer from: ${failed.join(', ')}`);
   const { post, source, by } = ny ? { post: await build(ny), source: null, by: 'newyear' } : pack ? { post: await load(pack), source: null, by: 'pack' } : await write({ kind: KINDS[(day + Number(slot)) % 3], formats, items, recent: past.map((p) => p.text), seed, log });
   // Packs are checked by the tests instead.
