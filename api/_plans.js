@@ -33,14 +33,40 @@ async function call(path, init = {}) {
   return fetch(`${base}/v1/${path}`, { ...init, headers: { Authorization: `Bearer ${await accessToken()}`, 'Content-Type': 'application/json' } });
 }
 
-/** { data, version } of one document, text and number fields only. data is null when it does not exist. */
+/** { data, version } of one document, text, number and true/false fields only. data is null when it does not exist. */
 export async function readDoc(path) {
   const r = await call(`${docs()}/${path.split('/').map(encodeURIComponent).join('/')}`);
   if (r.status === 404) return { data: null, version: null };
   if (!r.ok) throw new Error(`Could not read ${path.split('/')[0]} (${r.status})`);
   const d = await r.json();
-  const data = Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, 'integerValue' in v ? Number(v.integerValue) : v.stringValue ?? v.doubleValue ?? null]));
-  return { data, version: d.updateTime };
+  return { data: plain(d.fields), version: d.updateTime };
+}
+const plain = (fields) => Object.fromEntries(Object.entries(fields || {}).map(([k, v]) => [k, 'integerValue' in v ? Number(v.integerValue) : v.stringValue ?? v.doubleValue ?? v.booleanValue ?? null]));
+const stored = (v) => (typeof v === 'number' ? { integerValue: String(v) } : typeof v === 'boolean' ? { booleanValue: v } : { stringValue: v });
+
+async function query(method, body) {
+  const r = await call(`${docs()}:${method}`, { method: 'POST', body: JSON.stringify(body) });
+  if (!r.ok) throw new Error(`Could not run a ${method} (${r.status})`);
+  return r.json();
+}
+const where = (field, value) => ({ fieldFilter: { field: { fieldPath: field }, op: 'EQUAL', value: stored(value) } });
+
+/** Up to `limit` documents of a collection whose `field` has this value, as [{ id, ...data }], in no set order. */
+export async function findDocs(collection, field, value, limit) {
+  const rows = await query('runQuery', { structuredQuery: { from: [{ collectionId: collection }], where: where(field, value), limit } });
+  return rows.filter((x) => x.document).map(({ document: d }) => ({ id: d.name.split('/').pop(), ...plain(d.fields) }));
+}
+/** How many such documents there are, counting no further than `upTo`. */
+export async function countDocs(collection, field, value, upTo) {
+  const [row] = await query('runAggregationQuery', { structuredAggregationQuery: {
+    structuredQuery: { from: [{ collectionId: collection }], where: where(field, value) },
+    aggregations: [{ alias: 'n', count: { upTo: String(upTo) } }]
+  } });
+  return Number(row.result.aggregateFields.n.integerValue);
+}
+export async function deleteDoc(path) {
+  const r = await call(`${docs()}/${path}`, { method: 'DELETE' });
+  if (!r.ok) throw new Error(`Could not delete (${r.status})`);
 }
 export const readPlan = (uid) => readDoc(`plans/${uid}`);
 
@@ -57,7 +83,7 @@ export async function commit(list) {
     update: {
       name: `${docs()}/${path}`,
       fields: Object.fromEntries(Object.entries(data).filter(([, v]) => v != null)
-        .map(([k, v]) => [k, typeof v === 'number' ? { integerValue: String(v) } : { stringValue: v }]))
+        .map(([k, v]) => [k, stored(v)]))
     },
     updateMask: { fieldPaths: fields },
     currentDocument: version ? { updateTime: version } : { exists: false }

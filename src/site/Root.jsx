@@ -6,6 +6,7 @@ import Home from './Home.jsx';
 import BatchQr from './BatchQr.jsx';
 import { Landing, Hub, Pricing, FaqPage, About, FactsPage, Contact, Developers, Legal, AuthPage, NotFound } from './Pages.jsx';
 import Redeem from './Redeem.jsx';
+import TestimonialForm from './TestimonialForm.jsx';
 import { SecretPage, SecretRead } from './Secret.jsx';
 import { InvitePage } from './Referral.jsx';
 import { BlogIndex, BlogPost, postFor } from './Blog.jsx';
@@ -24,6 +25,7 @@ const Studio = lazy(() => import('../legacy/Studio.jsx'));
 const Dashboard = lazy(() => import('./Dashboard.jsx'));
 const Viewer = lazy(() => import('./Viewer.jsx'));
 const RequestPage = lazy(() => import('./RequestPage.jsx'));
+const TestimonialAdmin = lazy(() => import('./TestimonialAdmin.jsx'));
 const PublicPage = lazy(() => import('./PublicPage.jsx'));
 
 function LocalPage({ page }) {
@@ -69,6 +71,8 @@ export function Routes({ pathname, query }) {
     case '/secret': return <SecretPage />;
     case '/login': return <AuthPage mode="login" query={query} />;
     case '/redeem': return <Redeem query={query} />;
+    case '/testimonial': return <TestimonialForm />;
+    case '/admin/testimonials': return <Suspense fallback={null}><TestimonialAdmin /></Suspense>;
     case '/signup': return <AuthPage mode="signup" query={query} />;
     case '/dashboard': return <Suspense fallback={null}><Dashboard query={query} /></Suspense>;
     default: return <NotFound />;

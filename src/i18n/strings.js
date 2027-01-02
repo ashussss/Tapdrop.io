@@ -66,6 +66,9 @@ export const STRINGS = {
 
   // ---------- Navigation, footer, cookies ----------
   'Guides': ['Guides', 'Guías', 'Guias', 'Guides'],
+  'In their words': ['Unke shabdon mein', 'En sus palabras', 'Nas palavras deles', 'Ils en parlent'],
+  'What people say about Tapdrop': ['Log Tapdrop ke baare mein kya kehte hain', 'Lo que dice la gente sobre Tapdrop', 'O que as pessoas dizem sobre o Tapdrop', 'Ce que les gens disent de Tapdrop'],
+  'Use Tapdrop? Tell us how it went': ['Tapdrop use karte ho? Batao kaisa raha', '¿Usas Tapdrop? Cuéntanos qué tal', 'Usa o Tapdrop? Conte como foi', 'Vous utilisez Tapdrop ? Racontez-nous'],
   'Pricing': ['Pricing', 'Precios', 'Preços', 'Tarifs'],
   'My links': ['Mere links', 'Mis enlaces', 'Meus links', 'Mes liens'],
   'Log in': ['Log in karo', 'Entrar', 'Entrar', 'Se connecter'],
