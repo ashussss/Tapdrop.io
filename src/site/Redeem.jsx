@@ -79,7 +79,7 @@ export default function Redeem({ query }) {
         {user && plan === 'lifetime' && <p className="text-sm text-lime">This account already has Lifetime.</p>}
       </form>
       <p className="mt-6 text-center text-sm text-zinc-400">Stuck? Write to <a href={`mailto:${SUPPORT_EMAIL}`} className="text-lime">{SUPPORT_EMAIL}</a>.</p>
-      <p className="mt-2 text-center text-xs text-zinc-500">By continuing you agree to our <Link to="/terms" className="underline">Terms</Link> and <Link to="/privacy" className="underline">Privacy Policy</Link>.</p>
+      <p className="mt-2 text-center text-xs text-zinc-500">By continuing you agree to our <Link to="/terms" className="underline">Terms</Link> and <Link to="/privacy" className="underline">Privacy Policy</Link>. New accounts get a few tips by email, then one a week. Unsubscribe in one click.</p>
     </section>
   );
 }

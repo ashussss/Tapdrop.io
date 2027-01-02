@@ -11,7 +11,7 @@ async function accessToken() {
   if (EMULATOR) return 'owner';
   if (token && Date.now() < tokenEnds) return token;
   const { client_email, private_key } = account();
-  const assertion = await new SignJWT({ scope: 'https://www.googleapis.com/auth/datastore' })
+  const assertion = await new SignJWT({ scope: 'https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/identitytoolkit' })
     .setProtectedHeader({ alg: 'RS256', typ: 'JWT' })
     .setIssuer(client_email).setAudience(TOKEN_URL).setIssuedAt().setExpirationTime('1h')
     .sign(await importPKCS8(private_key, 'RS256'));
@@ -69,6 +69,23 @@ export async function deleteDoc(path) {
   if (!r.ok) throw new Error(`Could not delete (${r.status})`);
 }
 export const readPlan = (uid) => readDoc(`plans/${uid}`);
+
+/** Every account that is not switched off: { uid, email, emailVerified, name }. */
+export async function listAccounts() {
+  const host = process.env.FIREBASE_AUTH_EMULATOR_HOST; // local testing only
+  const base = host ? `http://${host}/identitytoolkit.googleapis.com` : 'https://identitytoolkit.googleapis.com';
+  const project = EMULATOR ? 'tapdropio' : account().project_id;
+  const out = [];
+  let next = '';
+  do {
+    const r = await fetch(`${base}/v1/projects/${project}/accounts:batchGet?maxResults=1000${next && `&nextPageToken=${encodeURIComponent(next)}`}`, { headers: { Authorization: `Bearer ${await accessToken()}` } });
+    if (!r.ok) throw new Error(`Could not list accounts (${r.status})`);
+    const d = await r.json();
+    for (const u of d.users || []) if (!u.disabled) out.push({ uid: u.localId, email: u.email, emailVerified: u.emailVerified === true, name: u.displayName });
+    next = d.users?.length ? d.nextPageToken || '' : '';
+  } while (next);
+  return out;
+}
 
 const PLAN_FIELDS = ['plan', 'until', 'subscriptionId', 'paymentId', 'customerId', 'email', 'updatedAt'];
 
